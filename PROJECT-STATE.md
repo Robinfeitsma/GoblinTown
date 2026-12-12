@@ -29,8 +29,9 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **Refinements to docs/12 (ranks) and docs/13 (species)**: both approved
-  2026-12-12; the user wants to refine further — ask what.
+- **docs/14 classes (draft)**: going through OQ-1–OQ-6 one by one with the
+  user (class vs free assignment, names, class progress, multiclass source,
+  hero class, Forager/food).
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 

@@ -1,0 +1,151 @@
+---
+title: Classes
+status: draft
+updated: 2026-12-12
+placeholders: true
+supersedes:
+---
+
+# Classes
+
+## Summary
+
+A **role** says broadly what a character does (gatherer, miner, builder,
+warrior, hauler); a **class** says how it does it. Every role splits into
+2–4 classes — a Woodcutter and a Forager are both gatherers, a Shieldbearer
+and a Berserker are both warriors. A character's class is **rolled at
+spawn** (seeded, odds per species, like its rank), and it shapes town
+output, combat abilities and which marks the character can draw when
+promoted (docs/12). Some classes are open only to certain species (docs/13).
+A class can be changed later by retraining at a cost; holding two classes
+at once (**multiclass**) exists but is very rare.
+
+## Links
+
+- Depends on: [Character Ranks](12-character-ranks.md) (spawn roll, marks,
+  role weighting), [Species & Factions](13-species-factions.md) (roles per
+  species), [Idle Loop](03-idle-loop.md) (persistent assignments),
+  [Run System](04-run-system.md) (stances, squad)
+- Related: [Economy Balance](08-economy-balance.md) (output bonuses need a
+  balance row), [Return Report](11-return-report.md) (class in rows)
+
+## Player-facing behavior
+
+| Trigger (what the player does) | State change | Observable outcome |
+|---|---|---|
+| A character spawns (recruit, conquest, rescue, alliance, enemy) | class rolled from its species' class table (seeded RNG) | portrait shows a class icon next to the rank badge |
+| Assigns a character to a role | assignment as today; the class bonus applies only if the class belongs to that role (OQ-1) | role panel shows "3 Woodcutters, 1 Forager" |
+| Starts a retrain to another class | cost paid; the character is unavailable for the retrain time | timer on the character; `ClassChanged` row when done |
+| A character is promoted (docs/12) | its mark is drawn from the pool for its class at the new rank | mark fits the class (a Shieldbearer never draws a pure-damage mark) |
+| Sends a squad on a run | each class acts with its own ability kit | run view shows class abilities firing |
+
+## Design
+
+### Classes per role (proposal, names `PLACEHOLDER`)
+
+| Role | Class | Town effect `PLACEHOLDER` | Combat kit (run system) | Species |
+|---|---|---|---|---|
+| gatherer | **Woodcutter** | wood +25 % | — | goblin |
+| gatherer | **Forager** | produces food instead of wood (first food source) | — | goblin |
+| gatherer | **Scavenger** | wood −25 %, small trickle of odd finds (loot tier L0) | — | goblin |
+| miner | **Digger** | stone +25 % | — | goblin, orc |
+| miner | **Prospector** | stone −25 %, rare ores (future resources) | — | goblin, orc |
+| miner | **Tunneler** | stone normal, +10 % construction speed on nearby sites | breaches walls/doors | goblin, orc |
+| builder | **Carpenter** | wood buildings +25 % progress | — | goblin, orc, troll |
+| builder | **Mason** | stone buildings +25 % progress | — | goblin, orc, troll |
+| builder | **Sapper** | normal progress; builds traps/defences (future) | sets traps in runs | goblin, orc |
+| warrior | **Shieldbearer** | — | holds the line, protects others | goblin, orc, troll |
+| warrior | **Berserker** | — | high damage, ignores retreat stance | orc, troll |
+| warrior | **Skirmisher** | — | fast, flanks, hits the weakest | goblin |
+| warrior | **Slinger** | — | ranged attacks | goblin, orc |
+| warrior | **Siegebreaker** | — | smashes structures and large foes | troll |
+| hauler (future) | **Packbearer** | — | carries more loot out of runs | goblin, troll |
+| hauler (future) | **Runner** | faster deliveries (future logistics) | carries messages/reinforcement calls | goblin |
+
+Classes without a combat kit still fight with their role's baseline
+stance; every species can fight (docs/13).
+
+### Spawn roll
+
+1. The species' **calling** (one of the roles it can work, docs/13) is
+   rolled first, then a class within that role.
+2. Odds come from `data/classes.json` per species; example (goblin,
+   `PLACEHOLDER`): calling gatherer 35 %, miner 20 %, builder 20 %, warrior
+   20 %, hauler 5 %; within gatherer: Woodcutter 50 %, Forager 35 %,
+   Scavenger 15 %.
+3. Highfolk and enemy classes use the same tables (their own species rows),
+   so enemy squads have Shieldbearers and Slingers too.
+
+### Effects
+
+- **Town output:** the class modifies its role's output on top of rank
+  weighting (docs/12):
+  `output = base × rank effect × (100 % + class bonus)`.
+  docs/08 pacing assumes plain output (no class bonus); class bonuses get a
+  docs/08 balance row before implementation. **Forager is the first food
+  producer** — food has none today (docs/08: "reserved for upkeep").
+- **Combat:** each class has an ability kit evaluated in docs/04's stance
+  order; kits scale with the behaviour tier of the character's rank
+  (docs/12 B1–B7).
+- **Marks:** a promotion draws from the mark pool for **(class, new rank)**;
+  if that pool is empty, from the class's pool one rank lower, then from the
+  general pool (docs/12 rule extended).
+- **Species fit:** a class lists the species that can hold it (table); the
+  spawn roll never produces an invalid pair, retraining cannot create one.
+
+### Retraining and multiclass
+
+- **Retrain:** the player moves a character to another class of a role its
+  species can work. Cost: resources + time (`PLACEHOLDER`: 100 of the role's
+  main material, 2 h), the character works and fights for nobody during it;
+  marks stay, class-specific progress resets (OQ-3).
+- **Multiclass (very rare):** a character holds two classes at once and gets
+  both effects (the second at reduced strength, 50 % `PLACEHOLDER`). Sources:
+  a spawn roll (0.5 % `PLACEHOLDER`) or a rare mark at high ranks (OQ-4).
+
+### Data and determinism
+
+- `data/classes.json`: classes, role, species, town effect, combat kit id,
+  mark pool id, spawn odds per species.
+- Class (and second class) is part of each character's saved state
+  (per-character state, docs/12 OQ-1).
+- All rolls use the seeded RNG (H1). Retrain timers are tick counts, so they
+  advance during offline catch-up and finish there (`ClassChanged` row in
+  the return report).
+
+### Edge cases
+
+- **Offline:** retraining continues and completes offline.
+- **Wipe:** class goes wherever the character goes (lost with squad/town
+  goblins, kept by the hero and surviving followers).
+- **Retrain cancelled:** cost is not refunded (`PLACEHOLDER`); old class kept.
+- **Role without a matching class:** a character assigned outside its
+  class's role works as a plain member of that role (OQ-1).
+
+## Open questions
+
+- **OQ-1 (class vs. free assignment):** the class is rolled at spawn and
+  belongs to one role, but the player assigns roles freely (docs/03).
+  Proposal: the class marks the character's **calling**; it can still be
+  assigned to any role its species can work, but the class bonus applies
+  only in its calling's role. Alternative: the class locks the character to
+  that role.
+- **OQ-2 (class names and list):** the table above — keep, rename, add or
+  remove classes?
+- **OQ-3 (class progress):** is there progress inside a class (e.g. a class
+  level or class-only marks) that a retrain resets? Proposal: no separate
+  class level; a retrain only changes the class (marks stay, already drawn).
+- **OQ-4 (multiclass source):** proposal — both a very rare spawn roll and a
+  rare mark at Champion or higher.
+- **OQ-5 (hero class):** the hero is unique. Proposal: the hero has no
+  rolled class; the player chooses one at the first founding and can retrain
+  without cost.
+- **OQ-6 (Forager and food):** introducing a food producer touches docs/08
+  (food capacity 800 exists, no producer or consumer). Proposal: Forager is
+  in the class list now; its rate lands with the upkeep phase.
+
+## Changelog
+
+- 2026-12-12 — Initial draft: classes under every role, rolled at spawn per
+  species, effects on town output, combat kits, mark pools and species fit,
+  retraining, rare multiclass; OQ-1–OQ-6 opened.
