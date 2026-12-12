@@ -274,7 +274,7 @@ Morale points: 1 per maintained building without a clear effect.
   changes (commands) and at builder level-ups that cross a +1 % step. Exact
   (H2).
 
-#### Maintenance — implementation notes (docs/16 step 5, awaiting user approval)
+#### Maintenance — implementation notes (docs/16 step 5, user-approved 2026-12-12)
 
 Landed 2026-12-12; numbers in `data/buildings.json` → `maintenance`
 (`PLACEHOLDER`). Choices the section above did not fix:
@@ -405,6 +405,7 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — Maintenance implementation notes 1–9 approved.
 - 2026-12-12 — Maintenance implemented (docs/16 step 5); implementation notes
   1–9 await approval.
 - 2026-12-12 — Hall ladder gains the hero's burrow as stage 0 (user decision):
