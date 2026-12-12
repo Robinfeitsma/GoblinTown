@@ -80,8 +80,9 @@ kinship; some kinds of characters follow special rules.
 - **When a member deserts, its followers desert with it** and form an
   independent group that can be won back.
 - **Who leads whom in your tribe** (OQ-2): members of rank
-  Elite (8) or higher can lead, up to (rank − 7) × 3 followers
-  `PLACEHOLDER`; a member follows the highest-ranked available leader of
+  Veteran (7) or higher can lead (docs/12: "patrol leaders"), up to
+  (rank − 6) × 3 followers `PLACEHOLDER` — Veteran 3, Elite 6, Hardened 9,
+  Champion 12 … Mythic 27; the hero has no limit; a member follows the highest-ranked available leader of
   its own species, else the hero.
 
 ### What moves alignment (`PLACEHOLDER` amounts)
@@ -137,7 +138,8 @@ kinship; some kinds of characters follow special rules.
   creatures the hero may hold directly — proposal: one per binder class it
   holds (docs/15 limit), `PLACEHOLDER`.
 - **OQ-2 (who leads whom):** RESOLVED 2026-12-12 — kept: Elite+ leads,
-  (rank − 7) × 3 followers, own species first, else the hero.
+  (rank − 7) × 3 followers (changed 2026-12-12: Veteran+, (rank − 6) × 3,
+  to match docs/12's Veteran "patrol leaders"), own species first, else the hero.
 - **OQ-3 (scale and thresholds):** RESOLVED 2026-12-12 — scale and
   thresholds kept; Highfolk never join on alignment alone: over their
   threshold they need a turning event plus a dice roll.
@@ -151,6 +153,8 @@ kinship; some kinds of characters follow special rules.
 
 ## Changelog
 
+- 2026-12-12 — Leaders from Veteran (7), (rank − 6) × 3 followers (user-approved;
+  matches docs/12's Veteran description).
 - 2026-12-12 — **Approved** (OQ-1–OQ-6 resolved); docs/13, 15, 16 and glossary updated.
 - 2026-12-12 — OQ-5 resolved: gifts later, with diplomacy.
 - 2026-12-12 — OQ-4 resolved: starting loyalty rolled within a band per route.
