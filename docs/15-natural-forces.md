@@ -90,8 +90,13 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 - Underground towns are dark or dim, so Deepkin work at full strength;
   Highfolk raiders (later) fight weakened there. On the surface the
   modifiers swap: the climb toward the sun gets harder at the top.
-- Light is a constant of the place, not an event: it adds no timeline
-  events and keeps catch-up linear (H2).
+- **Day and night (OQ-1):** the surface alternates **sunlight** (day) and
+  **dark** (night), 12 h each `PLACEHOLDER`, counted in ticks from the
+  start of the save (never the real clock, H1). Deepkin raid best by night,
+  Highfolk by day. Underground light does not cycle.
+- Light adds no timeline events. On the surface the modifier changes at
+  every day/night boundary, so offline catch-up splits the absence at
+  those ticks (periodic boundaries, like level-ups) and stays exact (H2).
 
 ### Binding (taming)
 
@@ -129,8 +134,8 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 
 ## Open questions
 
-- **OQ-1 (day and night):** does the surface have a day/night cycle (so
-  sunlight comes and goes), or is the surface always daylight/sunlight?
+- **OQ-1 (day and night):** RESOLVED 2026-12-12 — yes: a tick-based
+  day/night cycle on the surface (12 h + 12 h `PLACEHOLDER`).
 - **OQ-2 (spirits vs undead):** does the Necromancer bind both spirits and
   undead, or do spirits need their own binder (e.g. a Spiritcaller)?
 - **OQ-3 (binder species and role):** the table above — keep? And are
@@ -145,6 +150,7 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 
 ## Changelog
 
+- 2026-12-12 — OQ-1 resolved: tick-based day/night cycle on the surface.
 - 2026-12-12 — Initial draft: four kinds (beasts, elder entities,
   spirits/undead, hazards), mixed stances, depth presence, symmetric light
   as the only idle force, binder classes (Beastmaster, Necromancer,
