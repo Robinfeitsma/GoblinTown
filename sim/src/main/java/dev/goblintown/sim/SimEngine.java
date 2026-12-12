@@ -2395,10 +2395,10 @@ public final class SimEngine {
                     + def.stepNumber() + " of ladder " + def.ladderId()
                     + ": upgrade a lower step instead (docs/09 rev. 2)");
         }
-        if (!isUnlockable(def)) {
-            throw new IllegalArgumentException("building type not buildable yet"
-                    + (def.requires() == null ? ": " + def.id()
-                       : " (needs a completed " + def.requires() + "): " + def.id()));
+        String locked = lockReason(def);
+        if (locked != null) {
+            throw new IllegalArgumentException("building type not buildable yet (" + locked + "): "
+                    + def.id());
         }
         if (def.isUnique()) {
             for (Building b : buildSites) {
@@ -2450,31 +2450,48 @@ public final class SimEngine {
             throw new IllegalArgumentException(site.type() + " is the top of its ladder: "
                     + buildingId);
         }
-        if (!isUnlockable(next)) {
-            throw new IllegalArgumentException("upgrade target not unlocked yet"
-                    + (next.requires() == null ? "" : " (needs a completed " + next.requires() + ")")
-                    + ": " + next.id());
+        String locked = lockReason(next);
+        if (locked != null) {
+            throw new IllegalArgumentException("upgrade target not unlocked yet (" + locked + "): "
+                    + next.id());
         }
         pay(next);
         buildSites.set(index, site.upgrading(next.id()));
     }
 
-    private boolean isUnlockable(Buildings.BuildingDef def) {
-        if (def.isStartUnlocked()) {
-            return true;
+    /**
+     * docs/22 gating: null when {@code def} may be built or upgraded to now,
+     * else the first thing missing — the town tier, then each required
+     * building (a completed building of that type or a higher step of its
+     * ladder; a type listed twice needs two).
+     */
+    private String lockReason(Buildings.BuildingDef def) {
+        if (townTier() < def.minTier()) {
+            return "needs town tier " + def.minTier();
         }
-        return def.requires() != null && hasCompletedInstance(def.requires());
-    }
-
-    private boolean hasCompletedInstance(String buildingType) {
-        for (Building site : buildSites) {
-            if (site.complete() && site.type().equals(buildingType)) {
-                return true;
+        Map<String, Integer> needed = new LinkedHashMap<>();
+        for (String required : def.requires()) {
+            needed.merge(required, 1, Integer::sum);
+        }
+        for (Map.Entry<String, Integer> need : needed.entrySet()) {
+            Buildings.BuildingDef want = buildingsTable.type(need.getKey());
+            int have = 0;
+            for (Building b : buildSites) {
+                Buildings.BuildingDef d = buildingsTable.type(b.type());
+                if (b.complete() && d.ladderId().equals(want.ladderId()) && d.stepNumber() >= want.stepNumber()) {
+                    have++;
+                }
+            }
+            if (have < need.getValue()) {
+                return need.getValue() == 1 ? "needs a completed " + want.id()
+                        : "needs " + need.getValue() + " completed " + want.id();
             }
         }
-        return false;
+        if (!def.isStartUnlocked() && def.requires().isEmpty()) {
+            return "locked";
+        }
+        return null;
     }
-
     private void cancelSite(String buildingId) {
         int index = indexOf(buildingId);
         Building site = buildSites.get(index);

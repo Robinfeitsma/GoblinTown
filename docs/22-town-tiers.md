@@ -115,6 +115,23 @@ build order from the CLI) is part of the implementation, as for tier 1.
   the same ladder still counts.
 - **Unique:** the hall ladder stays one per town.
 
+### Implementation notes (awaiting user approval)
+
+Landed 2026-12-12 with the numbers above. Choices the doc did not fix:
+
+1. **Hall step tiers:** each hall step needs the tier of the step before
+   it (chieftain's hall: tier 1, …, dread throne: tier 4).
+2. **Refusal order:** the tier first, then each requirement in table
+   order; "needs 2 completed mansion" when a type is listed twice.
+3. **`requires` in data:** a single id still loads as a one-item list.
+4. **Pacing measured (throwaway greedy bot, one build order, seed
+   20260211):** tier 1 at 62 min, tier 2 at 95 min, tier 3 at 2 h 34,
+   tier 4 at 3 h 52, tier 5 at 4 h 53. Tier 2 meets OQ-4; tiers 3–5 are
+   far faster than 8 h / 1 day / 3 days. The cause is that population and
+   workplaces are unbounded (free burrows, any number of gathering
+   spots), so income grows with the town. Numbers not changed: awaiting
+   the user's choice.
+
 ## Open questions
 
 All resolved 2026-12-12 per the proposals (user):
@@ -135,3 +152,4 @@ All resolved 2026-12-12 per the proposals (user):
 
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–8 resolved per proposals; approved by the user.
+- 2026-12-12 — Implemented; notes 1–4 await approval (pacing choice open).

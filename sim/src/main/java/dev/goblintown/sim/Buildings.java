@@ -74,7 +74,9 @@ public final class Buildings {
             List<CostEntry> cost,
             Long progressCost,
             Boolean startUnlocked,
-            String requires,
+            @com.fasterxml.jackson.annotation.JsonFormat(
+                    with = com.fasterxml.jackson.annotation.JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+            List<String> requires,
             int grantsTier,
             Map<String, Long> capacityBonus,
             String ladder,
@@ -86,11 +88,19 @@ public final class Buildings {
             Boolean unique,
             Boolean recruits,
             Integer rankDemandUpTo,
-            Integer outputBonusPercent) {
+            Integer outputBonusPercent,
+            Integer tier) {
 
         public BuildingDef {
             capacityBonus = capacityBonus == null ? Map.of() : Map.copyOf(capacityBonus);
             cost = cost == null ? List.of() : List.copyOf(cost);
+            requires = requires == null ? List.of() : List.copyOf(requires);
+        }
+
+        /** docs/22: the lowest town tier this step can be built or
+         *  upgraded to at (0 when absent). */
+        public int minTier() {
+            return tier == null ? 0 : tier;
         }
 
         /** Ladder id (docs/09 rev. 2); a building without one is its own
@@ -332,13 +342,18 @@ public final class Buildings {
                         + ": cost amounts must be positive (" + entry.resource() + ")");
             }
         }
-        if (!def.isStartUnlocked() && def.requires == null) {
+        if (!def.isStartUnlocked() && def.requires.isEmpty()) {
             throw new IllegalArgumentException("building " + def.id
                     + ": locked buildings must declare a 'requires' type");
         }
-        if (def.requires != null && !hasType(def.requires)) {
-            throw new IllegalArgumentException("building " + def.id
-                    + " requires unknown building type: " + def.requires);
+        if (def.minTier() < 0) {
+            throw new IllegalArgumentException("building " + def.id + ": negative tier");
+        }
+        for (String required : def.requires) {
+            if (!hasType(required)) {
+                throw new IllegalArgumentException("building " + def.id
+                        + " requires unknown building type: " + required);
+            }
         }
         for (Map.Entry<String, Long> entry : def.capacityBonus().entrySet()) {
             if (!balance.hasResource(entry.getKey())) {

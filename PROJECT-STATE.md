@@ -108,8 +108,9 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    P key, members/deserters, sort/filter, expanded details and job
    buttons incl. Hunt/Retrain; 234 tests green); notes 1–9
    approved; not yet tried on a real display. **docs/22 town tiers
-   APPROVED 2026-12-12** (tiers 2–5, tier + building gating); building it
-   next. Then per docs/02: recruitment follow-ups, world-gen / runs.
+   APPROVED and implemented 2026-12-12** (tiers 2–5, tier + building
+   gating; 243 tests green); notes 1–4 await approval; pacing of tiers 3–5
+   misses OQ-4 (whole ladder ≈ 5 h), user to choose the fix. Then per docs/02: recruitment follow-ups, world-gen / runs.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
@@ -118,7 +119,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
   morale, leader-group food order, hunting/retrain) and docs/21 personnel
   screen drafted and approved; docs/19 housing, docs/20 morale & food and docs/21 personnel screen
-  implemented; 234 tests green.
+  implemented; 234 tests green; docs/22 town tiers drafted, approved and
+  implemented (243 tests).
 - 2026-12-12 (session 5): docs/09 maintenance approved; docs/16 personnel and
   docs/17 allegiance drafted and approved (leaders from Veteran); docs/16
   steps 1–5 implemented (members, save v6/v7, joining, digging, ranks, allegiance, maintenance);

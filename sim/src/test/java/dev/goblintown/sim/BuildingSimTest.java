@@ -150,8 +150,9 @@ class BuildingSimTest {
         assertThat(camp.upgradeTo()).isNull();
         assertThat(engine.roleCapacity("gatherer")).isEqualTo(4);
         assertThat(engine.snapshot().builderAssignments()).isEmpty();
+        // the lumber camp (step 3) waits for town tier 2 (docs/22)
         assertThatThrownBy(() -> engine.execute(new Command.Upgrade(TestSupport.SPOT_ID)))
-                .hasMessageContaining("top of its ladder");
+                .hasMessageContaining("needs town tier 2");
     }
 
     @Test
@@ -305,10 +306,10 @@ class BuildingSimTest {
         raw.buildings = List.of(
                 new Buildings.BuildingDef(
                         "hut", "forager", 1, List.of(new Buildings.CostEntry("food", 1L)),
-                        1L, Boolean.TRUE, null, 0, Map.of(), null, null, null, null, null, null, null, null, null, null),
+                        1L, Boolean.TRUE, null, 0, Map.of(), null, null, null, null, null, null, null, null, null, null, null),
                 new Buildings.BuildingDef(
                         "bunker", null, 0, List.of(new Buildings.CostEntry("food", 1L)),
-                        10L, Boolean.TRUE, null, 0, Map.of("food", 10L), null, null, null, null, null, null, null, null, null, null));
+                        10L, Boolean.TRUE, null, 0, Map.of("food", 10L), null, null, null, null, null, null, null, null, null, null, null));
         return Buildings.of(raw, tinyBalance());
     }
 
@@ -365,7 +366,7 @@ class BuildingSimTest {
         Buildings.Raw raw = new Buildings.Raw();
         raw.buildings = List.of(new Buildings.BuildingDef(
                 "keep", "forager", 0, List.of(new Buildings.CostEntry("food", 1L)),
-                1L, Boolean.TRUE, null, 1, Map.of(), null, null, null, null, null, null, null, null, null, null));
+                1L, Boolean.TRUE, null, 1, Map.of(), null, null, null, null, null, null, null, null, null, null, null));
         Buildings buildings = Buildings.of(raw, balance);
 
         SimEngine live = new SimEngine(balance, buildings,

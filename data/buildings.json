@@ -1,5 +1,5 @@
 {
-  "$comment": "Building table per docs/09-buildings-construction.md (rev. 2, approved 2026-12-12; first building set, all numbers PLACEHOLDER). Abstract slots: no map position. 'ladder'+'step': upgrade ladder; only step 1 can be built fresh, higher steps are reached by upgrading in place, and a higher step REPLACES the lower one's effects. 'basic': free (no cost) and buildable by helpers (any non-builder) at helperSpeedPercent; everything else needs builder-role builders. cost in whole units, deducted upfront; progressCost in progress points: a builder adds 1 per tick (60 t/s), paid steps cost x 10, basic steps 3600. 'hosts'+'slots': role workplaces. 'capacityBonus': resource -> whole units added to the base cap. 'grantsTier': town tier while complete (highest wins). 'residents' and 'defence': stored and shown; their effects land with personnel and raids. 'heroHome': houses the hero only (hall ladder, docs/09); its slot never draws wanderers. 'unique': one instance of the ladder per town. 'recruits': the hall can recruit goblins (docs/16). 'maintenance' (docs/09 §Maintenance, user-approved 2026-12-12): buff = basePercent at builder level 1 + stepPercent per further levelsPerStep levels, capped; idle builders earn idleXpPercent of builder XP; building or maintaining ladder step n pays 100 + (n - 1) x stepXpPercent percent; moralePerBuilding morale per maintained building without a clear effect. 'rankDemandUpTo' / 'outputBonusPercent' (docs/19, user-approved 2026-12-12): a common home satisfies ranks up to rankDemandUpTo (absent = all); residents at demand get outputBonusPercent on production.",
+  "$comment": "Building table per docs/09-buildings-construction.md (rev. 2, approved 2026-12-12; first building set, all numbers PLACEHOLDER). Abstract slots: no map position. 'ladder'+'step': upgrade ladder; only step 1 can be built fresh, higher steps are reached by upgrading in place, and a higher step REPLACES the lower one's effects. 'basic': free (no cost) and buildable by helpers (any non-builder) at helperSpeedPercent; everything else needs builder-role builders. cost in whole units, deducted upfront; progressCost in progress points: a builder adds 1 per tick (60 t/s), paid steps cost x 10, basic steps 3600. 'hosts'+'slots': role workplaces. 'capacityBonus': resource -> whole units added to the base cap. 'grantsTier': town tier while complete (highest wins). 'residents' and 'defence': stored and shown; their effects land with personnel and raids. 'heroHome': houses the hero only (hall ladder, docs/09); its slot never draws wanderers. 'unique': one instance of the ladder per town. 'recruits': the hall can recruit goblins (docs/16). 'maintenance' (docs/09 §Maintenance, user-approved 2026-12-12): buff = basePercent at builder level 1 + stepPercent per further levelsPerStep levels, capped; idle builders earn idleXpPercent of builder XP; building or maintaining ladder step n pays 100 + (n - 1) x stepXpPercent percent; moralePerBuilding morale per maintained building without a clear effect. 'rankDemandUpTo' / 'outputBonusPercent' (docs/19, user-approved 2026-12-12): a common home satisfies ranks up to rankDemandUpTo (absent = all); residents at demand get outputBonusPercent on production. docs/22 (user-approved 2026-12-12): 'tier' = lowest town tier to build or upgrade to this step (default 0); 'requires' = buildings that must stand (that type or a higher step of its ladder; listed twice = two). Tiers 2-5 content PLACEHOLDER.",
   "builderRole": "builder",
   "maintenance": {
     "basePercent": 10,
@@ -36,6 +36,45 @@
       "rankDemandUpTo": 6
     },
     {
+      "id": "house",
+      "ladder": "housing",
+      "step": 3,
+      "tier": 1,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 400
+        },
+        {
+          "resource": "stone",
+          "amount": 200
+        }
+      ],
+      "progressCost": 6000,
+      "residents": 4,
+      "rankDemandUpTo": 9,
+      "outputBonusPercent": 5
+    },
+    {
+      "id": "mansion",
+      "ladder": "housing",
+      "step": 4,
+      "tier": 3,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 1200
+        },
+        {
+          "resource": "stone",
+          "amount": 1000
+        }
+      ],
+      "progressCost": 22000,
+      "residents": 6,
+      "outputBonusPercent": 10
+    },
+    {
       "id": "gathering-spot",
       "ladder": "gatherer",
       "step": 1,
@@ -59,6 +98,25 @@
       "slots": 4
     },
     {
+      "id": "lumber-camp",
+      "ladder": "gatherer",
+      "step": 3,
+      "tier": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 900
+        },
+        {
+          "resource": "stone",
+          "amount": 300
+        }
+      ],
+      "progressCost": 12000,
+      "hosts": "gatherer",
+      "slots": 6
+    },
+    {
       "id": "digging-spot",
       "ladder": "miner",
       "step": 1,
@@ -80,6 +138,25 @@
       "progressCost": 4500,
       "hosts": "miner",
       "slots": 4
+    },
+    {
+      "id": "deep-quarry",
+      "ladder": "miner",
+      "step": 3,
+      "tier": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 900
+        },
+        {
+          "resource": "stone",
+          "amount": 300
+        }
+      ],
+      "progressCost": 12000,
+      "hosts": "miner",
+      "slots": 6
     },
     {
       "id": "builders-lean-to",
@@ -109,6 +186,25 @@
       "slots": 4
     },
     {
+      "id": "masons-guild",
+      "ladder": "builder",
+      "step": 3,
+      "tier": 3,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 800
+        },
+        {
+          "resource": "stone",
+          "amount": 800
+        }
+      ],
+      "progressCost": 16000,
+      "hosts": "builder",
+      "slots": 6
+    },
+    {
       "id": "woodpile",
       "ladder": "wood-storage",
       "step": 1,
@@ -131,6 +227,26 @@
       "progressCost": 3000,
       "capacityBonus": {
         "wood": 600
+      }
+    },
+    {
+      "id": "lumber-store",
+      "ladder": "wood-storage",
+      "step": 3,
+      "tier": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 600
+        },
+        {
+          "resource": "stone",
+          "amount": 200
+        }
+      ],
+      "progressCost": 8000,
+      "capacityBonus": {
+        "wood": 1200
       }
     },
     {
@@ -159,6 +275,26 @@
       }
     },
     {
+      "id": "stone-vault",
+      "ladder": "stone-storage",
+      "step": 3,
+      "tier": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 600
+        },
+        {
+          "resource": "stone",
+          "amount": 300
+        }
+      ],
+      "progressCost": 9000,
+      "capacityBonus": {
+        "stone": 800
+      }
+    },
+    {
       "id": "food-cache",
       "ladder": "food-storage",
       "step": 1,
@@ -181,6 +317,26 @@
       "progressCost": 3000,
       "capacityBonus": {
         "food": 400
+      }
+    },
+    {
+      "id": "granary",
+      "ladder": "food-storage",
+      "step": 3,
+      "tier": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 600
+        },
+        {
+          "resource": "stone",
+          "amount": 200
+        }
+      ],
+      "progressCost": 8000,
+      "capacityBonus": {
+        "food": 800
       }
     },
     {
@@ -209,6 +365,112 @@
       ],
       "progressCost": 7500,
       "grantsTier": 1,
+      "residents": 1,
+      "heroHome": true,
+      "unique": true,
+      "recruits": true
+    },
+    {
+      "id": "chieftains-hall",
+      "ladder": "hall",
+      "step": 3,
+      "tier": 1,
+      "requires": [
+        "house",
+        "wood-shed",
+        "stone-yard"
+      ],
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 1200
+        },
+        {
+          "resource": "stone",
+          "amount": 800
+        }
+      ],
+      "progressCost": 20000,
+      "grantsTier": 2,
+      "residents": 1,
+      "heroHome": true,
+      "unique": true,
+      "recruits": true
+    },
+    {
+      "id": "warlords-keep",
+      "ladder": "hall",
+      "step": 4,
+      "tier": 2,
+      "requires": [
+        "lumber-camp",
+        "deep-quarry",
+        "builders-yard"
+      ],
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 2000
+        },
+        {
+          "resource": "stone",
+          "amount": 1400
+        }
+      ],
+      "progressCost": 34000,
+      "grantsTier": 3,
+      "residents": 1,
+      "heroHome": true,
+      "unique": true,
+      "recruits": true
+    },
+    {
+      "id": "overlords-citadel",
+      "ladder": "hall",
+      "step": 5,
+      "tier": 3,
+      "requires": [
+        "mansion",
+        "masons-guild"
+      ],
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 3500
+        },
+        {
+          "resource": "stone",
+          "amount": 2500
+        }
+      ],
+      "progressCost": 60000,
+      "grantsTier": 4,
+      "residents": 1,
+      "heroHome": true,
+      "unique": true,
+      "recruits": true
+    },
+    {
+      "id": "dread-throne",
+      "ladder": "hall",
+      "step": 6,
+      "tier": 4,
+      "requires": [
+        "mansion",
+        "mansion"
+      ],
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 6000
+        },
+        {
+          "resource": "stone",
+          "amount": 4500
+        }
+      ],
+      "progressCost": 105000,
+      "grantsTier": 5,
       "residents": 1,
       "heroHome": true,
       "unique": true,
