@@ -55,6 +55,17 @@ kinship; some kinds of characters follow special rules.
   | ≤ −60 | hostile on sight in runs |
 
 - Stored per character with its **leader id** (the character it follows).
+- **New members' starting loyalty (OQ-4):** a seeded roll within a band
+  that depends on the route `PLACEHOLDER`:
+
+  | Route | Band |
+  |---|---|
+  | home-drawn wanderer | +40 … +60 |
+  | hall recruit | +30 … +50 |
+  | rescued | +60 … +80 |
+  | joined with its leader | its own counter (unchanged) |
+  | scattered member returning | its own counter (unchanged) |
+  | turned Highfolk | +60 … +70 |
 
 ### The chain
 
@@ -130,8 +141,8 @@ kinship; some kinds of characters follow special rules.
 - **OQ-3 (scale and thresholds):** RESOLVED 2026-12-12 — scale and
   thresholds kept; Highfolk never join on alignment alone: over their
   threshold they need a turning event plus a dice roll.
-- **OQ-4 (new members' starting loyalty):** home-drawn wanderers and hall
-  recruits start at +50 (just above desertion, below "devoted")?
+- **OQ-4 (new members' starting loyalty):** RESOLVED 2026-12-12 — a
+  seeded roll within a band per route (§The counter).
 - **OQ-5 (gifts):** a gift command now (resources → alignment of a
   character or tribe), or later with diplomacy?
 - **OQ-6 (implementation order):** add `alignment` and `leaderId` to the
@@ -140,6 +151,7 @@ kinship; some kinds of characters follow special rules.
 
 ## Changelog
 
+- 2026-12-12 — OQ-4 resolved: starting loyalty rolled within a band per route.
 - 2026-12-12 — OQ-3 resolved: scale kept; Highfolk need a turning event + roll.
 - 2026-12-12 — OQ-2 resolved: leadership rule kept.
 - 2026-12-12 — OQ-1 resolved: Highfolk can turn (dark dwarves/elves); direct binding
