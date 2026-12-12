@@ -203,6 +203,9 @@ placement, the user wants:
 - **light areas** — light buildings light an area, not the whole town;
 - **terrain / tunnels** — dug into rock vs open cavern; needs for water,
   depth or a surface opening.
+- **space as a cost** — every building takes room; room is limited and a
+  sprawling town is harder to defend (the brake on spamming free basic
+  buildings, OQ-5).
 
 These get their own design doc with world-gen.
 
@@ -226,9 +229,10 @@ ladder.
 
 ## Open questions
 
-- **OQ-5 (basic list):** proposal — basic = burrow, gathering spot,
-  digging spot, builder's lean-to, woodpile, stone pile, food cache. Limit
-  on how many basic buildings exist? Proposal: none.
+- **OQ-5 (basic list):** RESOLVED 2026-12-12 — basic = burrow, gathering
+  spot, digging spot, builder's lean-to, woodpile, stone pile, food cache;
+  no count limit. Intent for the grid phase (user): spamming basic
+  buildings costs **space**, which becomes limited and harder to defend.
 - **OQ-6 (founding supplies):** with free basic buildings, the founding
   stock of 450 wood (= one wood camp, docs/09 rev. 1 changelog) is no longer
   needed to start. Proposal: keep 450 wood as a head start (pays for the
@@ -251,6 +255,7 @@ ladder.
 
 ## Changelog
 
+- 2026-12-12 — OQ-5 resolved: 7 basic buildings, no limit; space is the future brake.
 - 2026-12-12 — Draft revision 2 (user requests): builder role vs basic
   buildings, free basic buildings (no softlock), in-place ladders,
   housing with rank demands, workplaces/storage/defence/light/binder
