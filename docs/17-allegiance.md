@@ -89,9 +89,9 @@ kinship; some kinds of characters follow special rules.
 | Character | Rule |
 |---|---|
 | hero | fixed at +100; never deserts |
-| Highfolk | can rise only to the thrall level (docs/13 OQ-5): over the threshold they become a thrall through a Slaver, never a free member |
+| Highfolk | **can turn** (user, 2026-12-12): over their own, higher join threshold they defect as free members. Humans turn most easily (join at +70 `PLACEHOLDER`); dwarves very rarely (+90, gains ×0.5) and turn into **dark dwarves**; elves even more rarely (+95, gains ×0.25) and turn into **dark elves**. Below that they can still be taken as thralls by a Slaver |
 | bound creatures (docs/15) | their alignment **is** the loyalty-roll base: the loyalty chance when their binder falls is derived from it |
-| wild beasts, spirits, undead, elder entities | cannot join by alignment alone; only through their binder class |
+| wild beasts, spirits, undead, elder entities | join by alignment alone (**directly bound**) only if the **hero** holds the matching binder class (user, 2026-12-12): a Necromancer hero binds undead directly, a Beastmaster hero beasts, a Shaman hero spirits, a Demonsinger hero elder entities. A directly bound creature is bound to the hero. Otherwise only through a binder in a run (docs/15) |
 | scattered members (docs/16) | keep their alignment; a high one makes them return sooner |
 | alliances (docs/13) | an alliance's level follows the alignment of the allied tribe's chief |
 
@@ -116,7 +116,15 @@ kinship; some kinds of characters follow special rules.
 
 ## Open questions
 
-- **OQ-1 (special rules):** the table above — keep, change, add?
+- **OQ-1 (special rules):** RESOLVED 2026-12-12 — kept, with two user
+  changes: Highfolk can turn (humans easily; dwarves very rarely, as dark
+  dwarves; elves even more rarely, as dark elves), and creatures bind
+  directly by alignment only if the hero holds the matching binder class.
+  Consequences on approval: docs/13 OQ-5's exception widens (turned
+  Highfolk are free members; dark dwarf and dark elf as species variants);
+  docs/15 gains direct binding by the hero. Open detail: how many
+  creatures the hero may hold directly — proposal: one per binder class it
+  holds (docs/15 limit), `PLACEHOLDER`.
 - **OQ-2 (who leads whom):** rank Elite+ leads, (rank − 7) × 3 followers,
   same species first — keep?
 - **OQ-3 (scale and thresholds):** −100…+100, join at +60, desert below +20
@@ -131,6 +139,8 @@ kinship; some kinds of characters follow special rules.
 
 ## Changelog
 
+- 2026-12-12 — OQ-1 resolved: Highfolk can turn (dark dwarves/elves); direct binding
+  needs the hero's matching class.
 - 2026-12-12 — Initial draft (user request): alignment counter on every
   character, loyalty for members (can drop, desertion), allegiance chain
   (followers join and desert with their leader), sources, special rules;
