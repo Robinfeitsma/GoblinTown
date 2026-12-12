@@ -105,6 +105,30 @@ second) · job · home · loyalty bar · morale · warning icons.
 - **Hero:** always the first row; its loyalty shows "fixed"; no
   `Unassign` while it digs.
 
+### Implementation notes (awaiting user approval)
+
+Landed 2026-12-12. Choices the doc did not fix:
+
+1. **Job buttons only on the expanded member:** each button is a dry run
+   of the sim, so only the open row gets them — a large roster stays
+   cheap. Clicking a member's line opens it; clicking again closes it;
+   one open at a time.
+2. **Warnings are words, not icons:** an orange line such as
+   "! homeless, hungry" under the member (no icon art yet).
+3. **Sorts:** rank (highest first), name, job (by its text), loyalty
+   (lowest first, so the wavering are on top), group (meal-line order);
+   the hero always first. Filters: all, idle, with warnings. Neither is
+   saved.
+4. **Sites:** one button per open site ("Site: Burrow") instead of a
+   pop-up list.
+5. **The hero** shows "Loyalty fixed" and never gets warnings.
+6. **Numbers shown:** drift per hour with one decimal (display only);
+   "next in" for a rank uses the work renown rate at the current job.
+7. **Deserters tab:** name, rank, loyalty and followers who left with it.
+8. **The workers strip** stays under both panels.
+9. **Sim queries added (read only, no new rules):** drift parts, morale
+   parts, meal-line order, idle-too-long.
+
 ## Open questions
 
 - **OQ-1 (where):** RESOLVED 2026-12-12 — shares the right half with the
@@ -119,3 +143,4 @@ second) · job · home · loyalty bar · morale · warning icons.
 
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–5 resolved per proposals; approved by the user.
+- 2026-12-12 — Implemented; implementation notes 1–9 await approval.

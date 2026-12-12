@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -34,7 +35,9 @@ import java.util.function.Supplier;
 
 /**
  * The town HUD (docs/10, OQ-3: scene2d widgets) with the construction panel
- * and time controls (docs/18). Reads snapshots and a {@link TownPanelModel};
+ * and time controls (docs/18) and the personnel panel (docs/21), one at a
+ * time on the right half. Reads snapshots, a {@link TownPanelModel} and a
+ * {@link PersonnelPanelModel};
  * every button sends one {@link Command} through the {@link GameSession}
  * (input → commands; the screen owns no game truth). Without a bound
  * session (tests, fixtures) it is the read-only stock/tier skeleton.
@@ -46,6 +49,11 @@ final class TownHudView implements com.badlogic.gdx.Screen {
     private static final float MESSAGE_SECONDS = 4f;
 
     enum Tab { BUILD, SITES, TOWN }
+
+    /** Which panel the right half shows (docs/21: one at a time). */
+    enum Mode { CONSTRUCTION, PERSONNEL }
+
+    enum PersonnelTab { MEMBERS, DESERTERS }
 
     private Stage stage;
     private Label stockLine;
@@ -71,6 +79,14 @@ final class TownHudView implements com.badlogic.gdx.Screen {
     private final List<Runnable> updaters = new ArrayList<>();
     private TownPanelModel model;
     private Tab tab = Tab.BUILD;
+    private Table tabs;
+    private final List<Runnable> tabSync = new ArrayList<>();
+    private Mode mode = Mode.CONSTRUCTION;
+    private PersonnelTab personnelTab = PersonnelTab.MEMBERS;
+    private PersonnelPanelModel.Sort sort = PersonnelPanelModel.Sort.RANK;
+    private PersonnelPanelModel.Filter filter = PersonnelPanelModel.Filter.ALL;
+    private String expandedId;
+    private PersonnelPanelModel personnel;
     private String structure = "";
     private float sinceRefresh = REFRESH_SECONDS;
     private float messageLeft;
@@ -159,29 +175,26 @@ final class TownHudView implements com.badlogic.gdx.Screen {
         toggle.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                panel.setVisible(!panel.isVisible());
+                toggle(Mode.CONSTRUCTION);
             }
         });
         top.add(toggle).padLeft(16);
+        TextButton people = new TextButton("Personnel (P)", buttonStyle);
+        people.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                toggle(Mode.PERSONNEL);
+            }
+        });
+        top.add(people).padLeft(4);
         stage.addActor(top);
         syncSpeed();
 
         panel = new Table();
         panel.setBackground(tint(0.07f, 0.07f, 0.08f, 0.92f));
         panel.top().pad(8);
-        Table tabs = new Table();
-        for (Tab t : Tab.values()) {
-            TextButton b = new TextButton(TownPanelModel.name(t.name().toLowerCase()), buttonStyle);
-            b.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    tab = t;
-                    refresh(true);
-                }
-            });
-            tabButtons.add(b);
-            tabs.add(b).width(90).padRight(4);
-        }
+        tabs = new Table();
+        rebuildTabs();
         panel.add(tabs).left().row();
         content = new Table();
         content.top().left();
@@ -201,7 +214,11 @@ final class TownHudView implements com.badlogic.gdx.Screen {
             @Override
             public boolean keyDown(InputEvent event, int keycode) {
                 if (keycode == Input.Keys.B) {
-                    panel.setVisible(!panel.isVisible());
+                    toggle(Mode.CONSTRUCTION);
+                    return true;
+                }
+                if (keycode == Input.Keys.P) {
+                    toggle(Mode.PERSONNEL);
                     return true;
                 }
                 if (keycode == Input.Keys.SPACE) {
@@ -212,6 +229,72 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                 return false;
             }
         });
+    }
+
+    /** docs/21 §Rules: B construction, P personnel, one panel at a time;
+     *  the same key again hides it. */
+    private void toggle(Mode wanted) {
+        if (panel.isVisible() && mode == wanted) {
+            panel.setVisible(false);
+            return;
+        }
+        panel.setVisible(true);
+        if (mode != wanted) {
+            mode = wanted;
+            rebuildTabs();
+        }
+        refresh(true);
+    }
+
+    /** The tab row of the current panel: Build / Sites / Town, or
+     *  Members / Deserters with the sort and filter choices (docs/21). */
+    private void rebuildTabs() {
+        tabs.clearChildren();
+        tabButtons.clear();
+        tabSync.clear();
+        if (mode == Mode.CONSTRUCTION) {
+            for (Tab t : Tab.values()) {
+                tabs.add(choice(TownPanelModel.name(t.name().toLowerCase()), () -> tab == t, () -> tab = t))
+                        .width(90).padRight(4);
+            }
+            return;
+        }
+        for (PersonnelTab t : PersonnelTab.values()) {
+            tabs.add(choice(TownPanelModel.name(t.name().toLowerCase()), () -> personnelTab == t,
+                    () -> personnelTab = t)).width(90).padRight(4);
+        }
+        tabs.row();
+        Table sorts = new Table();
+        sorts.add(new Label("sort", dimStyle)).padRight(4);
+        for (PersonnelPanelModel.Sort o : PersonnelPanelModel.Sort.values()) {
+            sorts.add(choice(TownPanelModel.name(o.name().toLowerCase()), () -> sort == o, () -> sort = o))
+                    .padRight(2);
+        }
+        sorts.add(new Label("  show", dimStyle)).padRight(4);
+        for (PersonnelPanelModel.Filter f : PersonnelPanelModel.Filter.values()) {
+            sorts.add(choice(TownPanelModel.name(f.name().toLowerCase()), () -> filter == f, () -> filter = f))
+                    .padRight(2);
+        }
+        tabs.add(sorts).colspan(PersonnelTab.values().length).left().padTop(4);
+    }
+
+    /** A toggle-like button: checked while {@code on} holds; a click runs
+     *  {@code pick} and redraws. */
+    private TextButton choice(String text, Supplier<Boolean> on, Runnable pick) {
+        TextButton b = new TextButton(text, buttonStyle);
+        b.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                pick.run();
+                refresh(true);
+            }
+        });
+        tabButtons.add(b);
+        tabSync.add(() -> {
+            b.setProgrammaticChangeEvents(false);
+            b.setChecked(on.get());
+        });
+        return b;
     }
 
     private Drawable tint(float r, float g, float b) {
@@ -251,9 +334,15 @@ final class TownHudView implements com.badlogic.gdx.Screen {
      *  and enabled states in place. */
     private void refresh(boolean force) {
         model = TownPanelModel.of(session.engine(), balance, buildings, people);
-        for (int i = 0; i < tabButtons.size(); i++) {
-            tabButtons.get(i).setProgrammaticChangeEvents(false);
-            tabButtons.get(i).setChecked(Tab.values()[i] == tab);
+        if (mode == Mode.PERSONNEL) {
+            personnel = PersonnelPanelModel.of(session.engine(), balance, buildings, people, sort, filter,
+                    expandedId);
+            if (expandedId != null && personnel.members().stream().noneMatch(m -> m.id().equals(expandedId))) {
+                expandedId = null; // deserted or filtered away: the expansion closes (docs/21)
+            }
+        }
+        for (Runnable sync : tabSync) {
+            sync.run();
         }
         String key = structureKey();
         if (force || !key.equals(structure)) {
@@ -267,6 +356,23 @@ final class TownHudView implements com.badlogic.gdx.Screen {
     }
 
     private String structureKey() {
+        if (mode == Mode.PERSONNEL) {
+            StringBuilder sb = new StringBuilder("P").append(personnelTab).append(sort).append(filter)
+                    .append(expandedId);
+            if (personnelTab == PersonnelTab.MEMBERS) {
+                for (PersonnelPanelModel.MemberRow r : personnel.members()) {
+                    sb.append('|').append(r.id()).append(r.details().size()).append(':').append(r.jobs().size());
+                }
+            } else {
+                for (PersonnelPanelModel.DeserterRow r : personnel.deserters()) {
+                    sb.append('|').append(r.id());
+                }
+            }
+            for (TownPanelModel.RoleRow r : model.roles()) {
+                sb.append('#').append(r.role());
+            }
+            return sb.toString();
+        }
         StringBuilder sb = new StringBuilder(tab.name());
         switch (tab) {
             case BUILD:
@@ -295,6 +401,11 @@ final class TownHudView implements com.badlogic.gdx.Screen {
         updaters.clear();
         content.clearChildren();
         strip.clearChildren();
+        if (mode == Mode.PERSONNEL) {
+            rebuildPersonnel();
+            rebuildStrip();
+            return;
+        }
         switch (tab) {
             case BUILD:
                 for (int i = 0; i < model.build().size(); i++) {
@@ -358,6 +469,64 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                     content.add().height(8).row();
                 }
         }
+        rebuildStrip();
+    }
+
+    /** docs/21 layout: one line per member (click to expand), warnings in
+     *  orange; the expanded member shows its detail lines and job buttons. */
+    private void rebuildPersonnel() {
+        Label.LabelStyle warnStyle = new Label.LabelStyle(font, new Color(1f, 0.6f, 0.4f, 1f));
+        if (personnelTab == PersonnelTab.DESERTERS) {
+            for (int i = 0; i < personnel.deserters().size(); i++) {
+                int row = i;
+                content.add(label(() -> personnel.deserters().get(row).text(), textStyle)).left().row();
+            }
+            if (personnel.deserters().isEmpty()) {
+                content.add(new Label("Nobody has deserted.", dimStyle)).left();
+            }
+            return;
+        }
+        for (int i = 0; i < personnel.members().size(); i++) {
+            int row = i;
+            Supplier<PersonnelPanelModel.MemberRow> r = () -> personnel.members().get(row);
+            String id = r.get().id();
+            Label summary = label(() -> r.get().summary(), textStyle);
+            summary.setWrap(true);
+            summary.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    expandedId = id.equals(expandedId) ? null : id;
+                    refresh(true);
+                }
+            });
+            content.add(summary).left().fillX().expandX().row();
+            content.add(label(() -> r.get().warnings().isEmpty() ? "" : "! " + String.join(", ",
+                    r.get().warnings()), warnStyle)).left().row();
+            for (int d = 0; d < r.get().details().size(); d++) {
+                int line = d;
+                Label detail = label(() -> r.get().details().get(line), dimStyle);
+                detail.setWrap(true);
+                content.add(detail).left().fillX().padLeft(12).row();
+            }
+            if (!r.get().jobs().isEmpty()) {
+                Table jobs = new Table();
+                for (int j = 0; j < r.get().jobs().size(); j++) {
+                    int job = j;
+                    jobs.add(button(() -> r.get().jobs().get(job))).padRight(4).padBottom(2);
+                    if (j % 4 == 3) {
+                        jobs.row();
+                    }
+                }
+                content.add(jobs).left().padLeft(12).row();
+            }
+            content.add().height(6).row();
+        }
+        if (personnel.members().isEmpty()) {
+            content.add(new Label("Nobody matches.", dimStyle)).left();
+        }
+    }
+
+    private void rebuildStrip() {
         for (int i = 0; i < model.roles().size(); i++) {
             int row = i;
             Supplier<TownPanelModel.RoleRow> r = () -> model.roles().get(row);
@@ -522,6 +691,28 @@ final class TownHudView implements com.badlogic.gdx.Screen {
     void refreshForTest(Tab newTab) {
         tab = newTab;
         refresh(true);
+    }
+
+    /** Test seams for the personnel panel (docs/21). */
+    void toggleForTest(Mode wanted) {
+        toggle(wanted);
+    }
+
+    void expandForTest(String memberId) {
+        expandedId = memberId;
+        refresh(true);
+    }
+
+    PersonnelPanelModel personnelForTest() {
+        return personnel;
+    }
+
+    boolean panelVisibleForTest() {
+        return panel.isVisible();
+    }
+
+    Mode modeForTest() {
+        return mode;
     }
 
     Table contentForTest() {

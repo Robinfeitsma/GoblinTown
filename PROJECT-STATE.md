@@ -104,8 +104,12 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    notes 1–8 approved. **Morale & food DONE 2026-12-12** (docs/20;
    eating from the chief's burrow, meal line by leader group, saturation,
    per-member morale, births, hunting/retrain; save v9; 230 tests green);
-   notes 1–11 approved. Next: docs/21 personnel screen (adds the
-   Hunt / Retrain buttons).
+   notes 1–11 approved. **Personnel screen DONE 2026-12-12** (docs/21;
+   P key, members/deserters, sort/filter, expanded details and job
+   buttons incl. Hunt/Retrain; 234 tests green); notes 1–9 await
+   approval; not yet tried on a real display. Next: per docs/02 —
+   recruitment/personnel follow-ups, town tier content, world-gen (each
+   needs a doc).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
@@ -113,7 +117,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
   morale, leader-group food order, hunting/retrain) and docs/21 personnel
-  screen drafted and approved; docs/19 housing and docs/20 morale & food implemented.
+  screen drafted and approved; docs/19 housing, docs/20 morale & food and docs/21 personnel screen
+  implemented; 234 tests green.
 - 2026-12-12 (session 5): docs/09 maintenance approved; docs/16 personnel and
   docs/17 allegiance drafted and approved (leaders from Veteran); docs/16
   steps 1–5 implemented (members, save v6/v7, joining, digging, ranks, allegiance, maintenance);

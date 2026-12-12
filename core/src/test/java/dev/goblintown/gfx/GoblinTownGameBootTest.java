@@ -112,6 +112,23 @@ class GoblinTownGameBootTest {
         assertThat(session.speed()).isZero();
         press(hud, "x4");
         assertThat(session.speed()).isEqualTo(4);
+
+        // docs/21: the personnel panel takes the right half; P again hides it
+        press(hud, "Personnel (P)");
+        assertThat(hud.modeForTest()).isEqualTo(TownHudView.Mode.PERSONNEL);
+        assertThat(hud.panelVisibleForTest()).isTrue();
+        assertThat(hud.personnelForTest().members()).hasSize(1);
+        hud.expandForTest("m-000001");
+        assertThat(hud.personnelForTest().members().get(0).details()).contains("Loyalty fixed (the hero)");
+        TextButton miner = find(hud.contentForTest(), "Miner");
+        assertThat(miner).isNotNull();
+        assertThat(miner.isDisabled()).isTrue(); // the hero digs its burrow first (sim refusal)
+        press(hud, "Deserters");
+        assertThat(find(hud.contentForTest(), "Miner")).isNull();
+        press(hud, "Construction (B)");
+        assertThat(hud.modeForTest()).isEqualTo(TownHudView.Mode.CONSTRUCTION);
+        press(hud, "Construction (B)");
+        assertThat(hud.panelVisibleForTest()).isFalse();
         game.dispose();
     }
 

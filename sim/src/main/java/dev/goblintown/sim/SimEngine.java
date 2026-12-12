@@ -1854,40 +1854,102 @@ public final class SimEngine {
      * the member has been idle longer than the grace. The hero is fixed.
      */
     private long driftRate(Member m, Map<String, Member> byId, long atTick) {
+        return driftParts(m, byId, atTick).total();
+    }
+
+    /** A member's loyalty drift per tick split by cause (docs/21 shows the
+     *  parts; docs/17, docs/19, docs/20 define them), Q32.32 per tick. */
+    public record DriftParts(long leader, long idle, long housing, long fed, long morale) {
+        public long total() {
+            return leader + idle + housing + fed + morale;
+        }
+    }
+
+    private DriftParts driftParts(Member m, Map<String, Member> byId, long atTick) {
         if (m.hero()) {
-            return 0;
+            return new DriftParts(0, 0, 0, 0, 0);
         }
         People.Allegiance a = people.allegiance();
-        long rate = 0;
+        long leaderPart = 0;
+        long idlePart = 0;
+        long housingPart = 0;
+        long fedPart = 0;
+        long moralePart = 0;
         Member leader = m.leaderId() == null ? null : byId.get(m.leaderId());
         if (leader != null) {
             long kin = leader.species().equals(m.species()) ? a.kinPercent() : 100;
-            rate += Fixed.fromUnits(a.pullPerHour()) * people.rank(leader.rank()).multiplier() * kin
+            leaderPart = Fixed.fromUnits(a.pullPerHour()) * people.rank(leader.rank()).multiplier() * kin
                     / (100L * 100L * HOUR_TICKS);
         }
         if (!hasJob(m) && atTick > m.jobSinceTick() + a.idleGraceSeconds() * Balance.TICKS_PER_SECOND) {
-            rate -= Fixed.fromUnits(a.idleLossPerHour()) / HOUR_TICKS;
+            idlePart = -(Fixed.fromUnits(a.idleLossPerHour()) / HOUR_TICKS);
         }
         // docs/19 §3: homeless (above the free rank) or housed below demand
         Buildings.BuildingDef home = homeDef(m);
         if (home == null) {
             if (m.rank() > a.homelessFreeUpToRank()) {
-                rate -= Fixed.fromUnits(a.homelessLossPerHour()) / HOUR_TICKS;
+                housingPart = -(Fixed.fromUnits(a.homelessLossPerHour()) / HOUR_TICKS);
             }
         } else if (!home.satisfies(m.rank())) {
-            rate -= Fixed.fromUnits(a.belowDemandLossPerHour()) / HOUR_TICKS;
+            housingPart = -(Fixed.fromUnits(a.belowDemandLossPerHour()) / HOUR_TICKS);
         }
         if (moraleActive()) {
             // docs/19 §3 / docs/20 §4: not hungry and housed at demand rises;
             // low morale falls
             if (!hungry(m) && home != null && home.satisfies(m.rank())) {
-                rate += Fixed.fromUnits(a.wellHousedGainPerHourPercent()) / (100L * HOUR_TICKS);
+                fedPart = Fixed.fromUnits(a.wellHousedGainPerHourPercent()) / (100L * HOUR_TICKS);
             }
             if (moraleOf(m, townMorale()) < people.morale().lowBelow()) {
-                rate -= Fixed.fromUnits(people.morale().lowLossPerHourPercent()) / (100L * HOUR_TICKS);
+                moralePart = -(Fixed.fromUnits(people.morale().lowLossPerHourPercent()) / (100L * HOUR_TICKS));
             }
         }
-        return rate;
+        return new DriftParts(leaderPart, idlePart, housingPart, fedPart, moralePart);
+    }
+
+    /** The member's drift parts now (per tick, Q32.32), or null for an
+     *  unknown id or without allegiance rules (docs/21). */
+    public DriftParts driftPartsOf(String memberId) {
+        Member m = memberById(memberId);
+        if (m == null || !people.enabled()) {
+            return null;
+        }
+        return driftParts(m, membersById(), tick + 1);
+    }
+
+    /** A member's morale split into the town part, food and home (docs/20
+     *  §3, shown by docs/21); null for an unknown id or without morale. */
+    public record MoraleParts(int town, int food, int home) {
+        public int total() {
+            return town + food + home;
+        }
+    }
+
+    public MoraleParts moralePartsOf(String memberId) {
+        Member m = memberById(memberId);
+        if (m == null || !moraleActive()) {
+            return null;
+        }
+        People.Morale rules = people.morale();
+        int town = townMorale();
+        int food = hungry(m) ? rules.hungry() : rules.fed();
+        int home = moraleOf(m, town) - town - food;
+        return new MoraleParts(town, food, home);
+    }
+
+    /** Member ids in meal-line order (docs/20 §1; shown by docs/21). */
+    public List<String> mealLineIds() {
+        List<String> ids = new ArrayList<>();
+        for (Member m : mealLine()) {
+            ids.add(m.id());
+        }
+        return ids;
+    }
+
+    /** True when an idle member has passed the idle grace (docs/17 rule 3). */
+    public boolean idleTooLong(String memberId) {
+        Member m = memberById(memberId);
+        return m != null && people.enabled() && !m.hero() && !hasJob(m)
+                && tick + 1 > m.jobSinceTick() + people.allegiance().idleGraceSeconds() * Balance.TICKS_PER_SECOND;
     }
 
     private Map<String, Member> membersById() {
