@@ -242,7 +242,7 @@ Concept user-approved 2026-12-12; numbers `PLACEHOLDER`, details marked
   | storage (`capacityBonus`) | its capacity bonus |
   | wall, gate, obstacle (`defence`) | its defence |
   | housing (`residents`) | rest (effect lands with personnel) |
-  | hall and others | none **(proposal)** |
+  | hall and others without a clear effect | **morale** (user, 2026-12-12): town morale points, stored and shown; the morale effect lands with a morale system |
 
 - **Who:** builders not on a site **maintain automatically**, one builder
   per complete building, in building creation order (deterministic). The
@@ -256,6 +256,12 @@ Concept user-approved 2026-12-12; numbers `PLACEHOLDER`, details marked
   idle builders (no site, nothing left to maintain) earn a small fraction
   so they never go fully stale: 10 % **(proposal)**. This replaces
   implementation choice 3 (XP whenever the role has workers).
+- **Advanced buildings give more XP** (user, 2026-12-12): building or
+  maintaining a higher ladder step pays more — ×1 for step 1, +50 % per
+  step above it (step 2 ×1.5, step 3 ×2; hall steps likewise)
+  **(proposal)**. XP belongs to the role (docs/08: one pool), so the role
+  gains at the **highest** multiplier among its current jobs
+  **(proposal)**.
 - **Offline/determinism:** the buff is constant between events; catch-up
   re-segments where it changes — at completions (already), at assignment
   changes (commands) and at builder level-ups that cross a +1 % step. Exact
@@ -358,6 +364,8 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — Maintenance: user adds morale buff for buildings without a clear
+  effect, and more XP for advanced buildings (multiplier per ladder step).
 - 2026-12-12 — Maintenance section (builders' endgame job): concept user-approved;
   numbers and marked details proposed.
 - 2026-12-12 — First building set implemented in the sim (save v5, 117 tests).
