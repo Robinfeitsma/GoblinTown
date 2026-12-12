@@ -1,6 +1,6 @@
 ---
 title: Personnel Screen
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: false
 supersedes:
@@ -90,6 +90,10 @@ second) · job · home · loyalty bar · morale · warning icons.
 - **Panels:** `B` opens construction, `P` personnel; one panel at a time;
   the same key again hides it.
 - No new commands, numbers or save fields.
+- **Not the character sheet:** this screen is the town roster (jobs,
+  homes, food, loyalty). The character sheet — stats, marks, equipment,
+  skills and wounds for runs (docs/12) — is a separate doc that comes with
+  the stats and run systems; the expanded row may link to it then.
 
 ### Edge cases
 
@@ -103,18 +107,15 @@ second) · job · home · loyalty bar · morale · warning icons.
 
 ## Open questions
 
-- **OQ-1 (where):** proposal: shares the right half with the construction
-  panel (one at a time). Alternative: a full-screen roster.
-- **OQ-2 (deserters tab):** proposal: include it read-only now.
-  Alternative: leave it out until diplomacy.
-- **OQ-3 (drift breakdown):** proposal: show the parts. Alternative: only
-  the total per hour.
-- **OQ-5 (team sort):** proposal: an extra sort "by leader group",
-  showing groups in food order (docs/20 OQ-8).
-- **OQ-4 (order with docs/19–20):** proposal: build the screen **after**
-  housing and morale, so its warnings and loyalty parts are real from
-  the start. Alternative: build it first, warnings added later.
+- **OQ-1 (where):** RESOLVED 2026-12-12 — shares the right half with the
+  construction panel, one at a time.
+- **OQ-2 (deserters tab):** RESOLVED 2026-12-12 — included, read only.
+- **OQ-3 (drift breakdown):** RESOLVED 2026-12-12 — show the parts.
+- **OQ-4 (order):** RESOLVED 2026-12-12 — built after housing and morale.
+- **OQ-5 (team sort):** RESOLVED 2026-12-12 — extra sort by leader group
+  in food order.
 
 ## Changelog
 
 - 2026-12-12 — Initial draft.
+- 2026-12-12 — OQ-1–5 resolved per proposals; approved by the user.

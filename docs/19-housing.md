@@ -1,6 +1,6 @@
 ---
 title: Housing and Rank Demands
-status: review
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -156,3 +156,4 @@ construction, before arrivals; same-tick moves sort by rank then id.
 - 2026-12-12 — OQ-1–7 resolved; Wretch homeless without penalty; +0.5
   loyalty needs suitable home and food (morale doc); maintained share
   moves to morale.
+- 2026-12-12 — Approved by the user.

@@ -1,6 +1,6 @@
 ---
 title: Morale and Food Upkeep
-status: review
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -206,3 +206,4 @@ unfed set) → saturation crossings → morale → births → arrivals.
   group; morale reaches production through a stat later; hunting and
   retraining as the no-Forager way out.
 - 2026-12-12 — OQ-3 (below demand −3), OQ-6–9 resolved; all OQs closed.
+- 2026-12-12 — Approved by the user.
