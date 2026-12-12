@@ -96,7 +96,7 @@ migration (v→v+1), never a logic edit.
 
 ## Changelog
 
-- 2026-12-12 — Note: role rates are per minute since docs/08 rev. 2
+- 2026-12-12 — Note (user-approved): role rates are per minute since docs/08 rev. 2
   (convention unchanged).
 - 2026-11-22 — **Approved** by the user (explicit confirmation).
 - 2026-11-22 — Initial draft, submitted for review together with the Phase-1

@@ -164,7 +164,7 @@ values in construction-acceptance tests when wired.
 
 ## Changelog
 
-- 2026-12-12 — Note added to §Player economy check: figures superseded by
+- 2026-12-12 — Note (user-approved) added to §Player economy check: figures superseded by
   docs/08 rev. 2 (per-minute rates); `passive.unitsPerSecond` (reserved,
   unimplemented) will follow the per-minute unit when it lands.
 - 2026-11-22 — **Approved by user review**: OQ-1 abstract slots, OQ-2 full
