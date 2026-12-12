@@ -32,7 +32,8 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/16-personnel.md`](docs/16-personnel.md) | approved | Every member an individual; hero starts alone; joining by homes (free), hall (food), rescue; homeless dig burrows; wipe scatters members; Foragers make food; seeded names; save v6; implemented in four steps |
 | [`docs/17-allegiance.md`](docs/17-allegiance.md) | approved | Alignment on every character (joining / loyalty, desertion), allegiance chain (followers join and desert with their leader), Highfolk can turn (dark dwarves/elves) via event + roll, direct binding by the hero's class |
 | [`docs/18-construction-screen.md`](docs/18-construction-screen.md) | approved | First order-giving screen: build / sites / town tabs, builders, helpers, hero, upgrades, cancel, workers strip; every button is one sim command |
-| [`docs/19-housing.md`](docs/19-housing.md) | draft | Housing effects: rank demands per home step, −10 % below demand, output bonus, loyalty drift from housing, automatic moves |
+| [`docs/19-housing.md`](docs/19-housing.md) | review | Housing effects: rank demands per home step, −10 % below demand, output bonus, loyalty drift from housing, automatic moves |
+| [`docs/20-morale.md`](docs/20-morale.md) | draft | Morale score (maintenance, food, housing), food upkeep (members eat from the goblin hall on), low-morale loyalty loss, births in high morale |
 
 ### Archive
 

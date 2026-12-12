@@ -1,6 +1,6 @@
 ---
 title: Housing and Rank Demands
-status: draft
+status: review
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -14,8 +14,8 @@ Every member already has a home or digs one (docs/16 step 2). This doc
 gives homes their effect. Each housing step satisfies ranks up to a limit
 (the **rank demand**, docs/09 OQ-8). A member housed below its rank's
 demand works 10 % slower and slowly loses loyalty. A member housed well
-gets the home's output bonus, and in a well-kept town its loyalty slowly
-rises. Members move to better homes by themselves when a slot that
+gets the home's output bonus, and when it is also fed its loyalty slowly
+rises. The lowest rank (Wretch) may be homeless without penalty. Members move to better homes by themselves when a slot that
 satisfies them is free. Rest (wound recovery) waits for the run system.
 
 ## Links
@@ -34,8 +34,8 @@ satisfies them is free. Rest (wound recovery) waits for the run system.
 |---|---|---|
 | A member is promoted past what its home satisfies | its housing factor drops to −10 %; its loyalty drifts down | slower production in the workers strip; warning on the member (personnel screen) |
 | The player upgrades a burrow to a hovel (or builds a better home) | free slots that satisfy higher ranks open | below-demand members move in by themselves; their old slot draws a wanderer |
-| A member lives at or above its demand in a well-kept town | its loyalty drifts up a little | alignment bar rises (personnel screen) |
-| A member is homeless | it digs a burrow (docs/09 OQ-10); its loyalty drifts down meanwhile | digging shows on Sites |
+| A member lives at or above its demand and is fed | its loyalty drifts up a little | alignment bar rises (personnel screen) |
+| A member is homeless | it digs a burrow (docs/09 OQ-10); its loyalty drifts down meanwhile, unless it is a Wretch | digging shows on Sites |
 
 ## Design
 
@@ -49,7 +49,7 @@ satisfies them is free. Rest (wound recovery) waits for the run system.
 | hovel | 2 | Seasoned (6) | — |
 | house (not built yet) | 4 | Hardened (9) | +5 % |
 | mansion (not built yet) | 6 | all (15) | +10 % |
-| hero's burrow / hall ladder | hero only | all — see OQ-1 | — |
+| hero's burrow / hall ladder | hero only | all (OQ-1) | — |
 
 A member is **at demand** when its rank ≤ the home step's limit, else
 **below demand**. Only burrow and hovel exist in the first building set,
@@ -75,10 +75,14 @@ memberRate    = roleRate × rankEffect × housingFactor × maintenanceBuff
 
 | Condition | Drift | Notes |
 |---|---|---|
-| homeless (digging its burrow) | −1 per hour | same size as idling |
+| homeless (digging its burrow), rank Rabble (2) or higher | −1 per hour | same size as idling |
+| homeless Wretch (rank 1) | 0 | the lowest rank expects nothing (user, 2026-12-12) |
 | housed below demand | −1 per hour | net +0 under a goblin hero's pull |
-| housed at demand **and** the town is well kept | +0.5 per hour | "well kept": at least half of all complete buildings maintained (OQ-4) |
+| housed at demand **and fed** | +0.5 per hour | "fed" comes with food upkeep in the morale doc (OQ-4); until then this row has no effect |
 | otherwise | 0 | |
+
+A Wretch counts as at demand in any home, so a housed Wretch that is fed
+gains the +0.5 too.
 
 Drift terms add up with the leader's pull and the idle loss; the total
 still stops at +100. The hero never drifts (fixed at +100).
@@ -103,7 +107,8 @@ effect until the run system has wounds.
 - `data/buildings.json`, housing steps: `rankDemandUpTo` (rank number),
   `outputBonusPercent` (0 when absent).
 - `data/personnel.json` → `allegiance`: `homelessLossPerHour`,
-  `belowDemandLossPerHour`, `wellHousedGainPerHour`, `wellKeptPercent`;
+  `belowDemandLossPerHour`, `wellHousedGainPerHour`,
+  `homelessFreeUpToRank` (1);
   `housing`: `belowDemandPercent` (−10).
 - No save change: at-demand, factor and drift are derived from rank,
   `homeId` and the building table.
@@ -128,24 +133,26 @@ construction, before arrivals; same-tick moves sort by rank then id.
 
 ## Open questions
 
-- **OQ-1 (hero's demand):** the hero lives in the hall ladder. Proposal:
-  the hero is always at demand there and gets no output bonus.
-- **OQ-2 (Veterans without houses):** with only burrow and hovel, every
-  Veteran+ member is below demand and loses 1 loyalty per hour against a
-  pull of about +1/h. Proposal: accept it (a reason to build houses
-  later). Alternative: bring the house (step 3) into the building set now.
-- **OQ-3 (building speed):** proposal: the housing factor does not touch
-  building or helper speed, like rank.
-- **OQ-4 (well kept):** proposal: ≥ 50 % of complete buildings maintained.
-  Alternative: tie it to morale (next doc).
-- **OQ-5 (who takes which slot):** proposal above (lowest satisfying step,
-  highest rank first). Alternative: simply the oldest free slot of any
-  better home.
-- **OQ-6 (player moves):** proposal: no command now; the personnel screen
-  may add one later.
-- **OQ-7 (report rows):** proposal: no row for moves; the drift shows on
-  the personnel screen.
+- **OQ-1 (hero's demand):** RESOLVED 2026-12-12 — the hero is always at
+  demand in the hall ladder and gets no output bonus.
+- **OQ-2 (Veterans without houses):** RESOLVED 2026-12-12 — accepted:
+  Veteran+ stay below demand until houses are built.
+- **OQ-3 (building speed):** RESOLVED 2026-12-12 — the housing factor does
+  not touch building or helper speed.
+- **OQ-4 (well kept):** RESOLVED 2026-12-12 (user) — "half of the
+  buildings maintained" counts toward **morale** instead (morale doc). The
+  +0.5 loyalty needs a home that suits the rank **and** being fed; "fed"
+  is defined with food upkeep in the morale doc.
+- **OQ-5 (who takes which slot):** RESOLVED 2026-12-12 — the lowest step
+  that satisfies the mover, highest rank first.
+- **OQ-6 (player moves):** RESOLVED 2026-12-12 — no command now.
+- **OQ-7 (report rows):** RESOLVED 2026-12-12 — no row for moves.
+- **Lowest rank** (user, 2026-12-12): a Wretch may be homeless without
+  loyalty loss.
 
 ## Changelog
 
 - 2026-12-12 — Initial draft.
+- 2026-12-12 — OQ-1–7 resolved; Wretch homeless without penalty; +0.5
+  loyalty needs suitable home and food (morale doc); maintained share
+  moves to morale.
