@@ -155,8 +155,9 @@ holds retaliates. A seeded loyalty roll decides how:
   | spirit | 40 % |
   | elder entity | 20 % |
 
-  Rank gap penalty: −10 % `PLACEHOLDER` for each rank the creature is
-  above the lowest rank of its kind's range, capped so loyalty never drops
+  Rank gap penalty: −10 % `PLACEHOLDER` for each rank the creature has
+  climbed since it was bound (the closer it gets to its binder, the more
+  it chafes), capped so loyalty never drops
   below 5 % or rises above 95 %. **Modifiers** — buffs, debuffs and skills
   (e.g. a Banner-bearer nearby, a Shaman ward, a curse) — raise or lower the
   chance; they are defined with the run system's kits.
