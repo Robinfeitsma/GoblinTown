@@ -29,6 +29,11 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/12 rev. 2 (draft)**: 15 ranks; decide OQ-8 (caps: Overlord for all,
+  hero to Mythic?) and OQ-9 (names).
+- **docs/13 species & factions (draft)**: decide OQ-1 side names, OQ-2
+  independent orc/troll depths, OQ-3 roles per species, OQ-4 wipes end
+  alliances?, OQ-5 surface folk joining, OQ-6 glossary terms.
 - **docs/12 character ranks**: all OQs resolved 2026-12-12 (every goblin
   ranked; "earned follower" rename done; enemies climb; Warlord cap, hero to
   Dread; names kept; rank weighted per role for production/combat; renown
@@ -97,7 +102,8 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
   + desktop persistence (docs/11 step 3); README cmd 7 fixed; docs/08 rev. 2
   drafted, approved + implemented (save v4; 99 tests); docs/12 character
   ranks drafted, OQ-1–OQ-7 resolved with the user; foundingSupplies ratified;
-  validation-4 frame budget deferred.
+  validation-4 frame budget deferred; docs/12 approved, rev. 2 (15 ranks)
+  and docs/13 species & factions drafted.
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).
