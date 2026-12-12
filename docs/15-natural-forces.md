@@ -18,7 +18,8 @@ and undead, and natural hazards. The first three are creatures with ranks
 creature and applies to both sides alike. Some can be **bound** to the
 tribe by a matching binder class: a Beastmaster tames beasts, a Necromancer
 raises undead, a Shaman binds spirits, a Demonsinger binds elder
-entities. For now the only force
+entities, and a Slaver binds defeated enemies of the other side as thralls.
+When a binder falls, its bound creatures roll for loyalty. For now the only force
 that acts on an idle town is **light**: Deepkin are weakened in sunlight,
 Highfolk in darkness. Natural events (floods, raids, cave-ins) come later.
 
@@ -101,38 +102,79 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 
 ### Binding (taming)
 
-| Binder class | Binds | Species `PLACEHOLDER` | Role |
-|---|---|---|---|
-| **Beastmaster** | wild beasts | goblin, orc | warrior |
-| **Necromancer** | undead (bodies) | goblin | **mystic** |
-| **Shaman** (moves from warrior, docs/14) | spirits (bodiless); keeps healing and wards | goblin, orc, troll | **mystic** |
-| **Demonsinger** | elder entities | goblin, troll | **mystic** |
+| Binder class | Binds | Side | Species `PLACEHOLDER` | Role |
+|---|---|---|---|---|
+| **Beastmaster** | wild beasts | both | goblin, orc, human, elf | warrior |
+| **Slaver** | defeated characters of the **opposing side** (thralls) | both | goblin, orc, human, dwarf | warrior |
+| **Necromancer** | undead (bodies) | Deepkin only | goblin | **mystic** |
+| **Shaman** (moves from warrior, docs/14) | spirits (bodiless); keeps healing and wards | Deepkin only | goblin, orc, troll | **mystic** |
+| **Demonsinger** | elder entities | Deepkin only | goblin, troll | **mystic** |
 
+- **Binders are Deepkin, with two exceptions (OQ-6):** the mystic binders
+  exist only among Deepkin; Highfolk cannot bind spirits, undead or elder
+  entities. Beastmasters and Slavers exist on **both** sides — Highfolk
+  squads can field beasts, and a Highfolk Slaver can take your goblins as
+  thralls in a run.
 - **Mystic** is a new role (OQ-3): the casters — Necromancer, Shaman and
   Demonsinger. Mystics fight in squads; their town work (e.g. rituals,
   research) is designed later. Species that can be mystics: goblin, orc,
   troll (per class as in the table).
+- **Thralls (Slaver):** a bound character of the opposing side. For the
+  player that means Highfolk thralls: they fight in runs and **also work in
+  town** in roles their species can work (docs/13 roles table). They are
+  bound, never free members: they keep their species, rank and class, count
+  against their Slaver's one binding, and do not raise the tribe's
+  headcount for joining or alliances. A goblin taken by a Highfolk Slaver is
+  lost to the tribe like a death in that run (rescue: run system).
 - A binding is attempted when the binder's squad defeats a bindable
   creature in a run; success chance falls with the creature's rank above the
   binder's (`PLACEHOLDER`: 50 % at equal rank, −15 % per rank above).
 - A bound creature keeps its rank and can climb (renown, docs/12); it can
   never outrank its binder (it stops one rank below).
 - Each binder holds one bound creature at a time (OQ-4).
-- **Elder entities break free (OQ-5):** if a Demonsinger is downed in a
-  run, its bound elder entity breaks free at once and fights the squad for
-  the rest of that fight. If it survives, it is gone from the tribe and
-  returns to the wild in that stratum (where, per docs/12, it can climb as
-  an enemy). Other bound creatures are simply released when their binder
-  falls.
 - Bound beasts can work in town in roles that fit them (e.g. hauler);
-  undead and elder entities fight only.
+  thralls work as above; undead, spirits and elder entities fight only.
+
+### When a binder falls: loyalty roll (OQ-5)
+
+When a binder is downed or killed in a run, **every** bound creature it
+holds retaliates. A seeded loyalty roll decides how:
+
+| Roll | Behaviour for the rest of the fight |
+|---|---|
+| **Loyal** | attacks the opposing force (opfor) |
+| **Broken** | turns on **both** sides |
+
+- **Loyalty chance** = base per kind − rank gap penalty ± modifiers:
+
+  | Kind | Base loyalty `PLACEHOLDER` |
+  |---|---|
+  | wild beast | 80 % |
+  | thrall | 60 % |
+  | undead | 50 % |
+  | spirit | 40 % |
+  | elder entity | 20 % |
+
+  Rank gap penalty: −10 % `PLACEHOLDER` for each rank the creature is
+  above the lowest rank of its kind's range, capped so loyalty never drops
+  below 5 % or rises above 95 %. **Modifiers** — buffs, debuffs and skills
+  (e.g. a Banner-bearer nearby, a Shaman ward, a curse) — raise or lower the
+  chance; they are defined with the run system's kits.
+- **Afterwards:**
+  - Loyal, and the binder **survives** (only downed, recovers): the creature
+    stays bound.
+  - Loyal, and the binder **dies**: the creature is released after the
+    fight (it leaves; a thrall flees home).
+  - Broken: if it survives the fight it returns to the wild in that stratum
+    (where, per docs/12, it can climb as an enemy); a broken thrall rejoins
+    its own side.
 
 ### Data and determinism
 
 - `data/creatures.json`: creature types, kind, stance, depth presence,
   rank range, bindable flag. `data/light.json` (or a block in an existing
   table): light levels and side modifiers.
-- Binding rolls use the seeded RNG (H1); light modifiers are integer
+- Binding and loyalty rolls use the seeded RNG (H1); light modifiers are integer
   percent (DR-0003).
 
 ### Edge cases
@@ -140,8 +182,9 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 - **Offline:** only light applies; no creature activity, no events.
 - **Wipe:** a bound creature shares its binder's fate (lost with squad
   goblins, kept with surviving followers/hero).
-- **Binder dies or retrains:** the bound creature is released (it leaves;
-  no fight).
+- **Binder dies in a run:** loyalty roll (§When a binder falls).
+- **Binder dies outside a run or retrains:** the bound creature is released
+  (it leaves; no fight; a thrall flees home).
 - **Hazards in runs:** designed with the run system; not in this phase.
 
 ## Open questions
@@ -155,16 +198,26 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
   Demonsinger; Beastmaster stays a warrior class. Species as in the table.
 - **OQ-4 (binding limits):** RESOLVED 2026-12-12 — one bound creature per
   binder; it stays at least one rank below its binder.
-- **OQ-5 (Demonsinger risk):** RESOLVED 2026-12-12 — a bound elder entity
-  breaks free and turns on the squad if its Demonsinger falls in a run.
-- **OQ-6 (approval consequences):** on approval, docs/14 gains the mystic role
-  (Necromancer, Demonsinger, Shaman moved from warrior with spirit binding)
-  and the Beastmaster warrior class; docs/13's roles table gains mystic
-  (goblin, orc, troll); the glossary gains Natural forces, Kind,
-  Stance, Light level, Binder.
+- **OQ-5 (Demonsinger risk):** RESOLVED 2026-12-12, widened by the user
+  in OQ-6 — every bound creature retaliates when its binder falls; a loyalty
+  roll (base per kind, rank gap, buffs/debuffs/skills) decides loyal or
+  broken; loyal creatures stay if the binder survives.
+- **OQ-6 (approval consequences):** user changes 2026-12-12 — mystic
+  binders are Deepkin only; Beastmaster and the new **Slaver** exist on both
+  sides; thralls also work in town. On approval:
+  - docs/14 gains the mystic role (Necromancer, Demonsinger, Shaman moved
+    from warrior with spirit binding) and the warrior classes Beastmaster
+    and Slaver, also for Highfolk species;
+  - docs/13's roles table gains mystic (goblin, orc, troll); its OQ-5
+    ("Highfolk don't join this phase") gains the exception that Highfolk
+    can serve as bound thralls, never as free members;
+  - the glossary gains Natural forces, Kind, Stance, Light level, Binder,
+    Mystic, Thrall, Loyalty roll.
 
 ## Changelog
 
+- 2026-12-12 — User changes at approval: Slaver and thralls; mystic binders
+  Deepkin only; loyalty roll for every bound creature when its binder falls.
 - 2026-12-12 — OQ-5 resolved: elder entities break free if their Demonsinger falls.
 - 2026-12-12 — OQ-4 resolved: one creature per binder, one rank below it.
 - 2026-12-12 — OQ-3 resolved: new mystic role (Necromancer, Shaman, Demonsinger).
