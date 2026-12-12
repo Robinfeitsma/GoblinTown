@@ -1,0 +1,107 @@
+package dev.goblintown.gfx;
+
+import dev.goblintown.sim.Balance;
+import dev.goblintown.sim.ReturnReport;
+import dev.goblintown.sim.event.SimEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Text form of a {@link ReturnReport} for the headless tool (docs/11
+ * §Headline, §Timeline). Headless has no save timestamp, so every time is
+ * printed relative to the start of the reported span as {@code +HH:MM:SS}.
+ * The headline prints first, then every timeline row (no pagination).
+ */
+final class ReportText {
+
+    static final String EMPTY_TIMELINE = "Nothing happened while you were away.";
+
+    private ReportText() {
+    }
+
+    static List<String> lines(ReturnReport report, long startTick) {
+        List<String> lines = new ArrayList<>();
+        lines.add("report  " + headline(report, startTick));
+        if (report.events().isEmpty()) {
+            lines.add("row     " + EMPTY_TIMELINE);
+        }
+        for (SimEvent event : report.events()) {
+            lines.add("row     " + relative(event.tick() - startTick) + "  " + rowText(event));
+        }
+        return lines;
+    }
+
+    /** docs/11 §Headline: parts joined with " · ", empty parts omitted. */
+    static String headline(ReturnReport report, long startTick) {
+        List<String> parts = new ArrayList<>();
+        parts.add("Away " + away(report.elapsedTicks()));
+
+        List<String> deltas = new ArrayList<>();
+        for (Map.Entry<String, Long> delta : report.stockpileDelta().entrySet()) {
+            if (delta.getValue() != 0) {
+                deltas.add(String.format(Locale.ROOT, "%+,d %s", delta.getValue(), delta.getKey()));
+            }
+        }
+        if (!deltas.isEmpty()) {
+            parts.add(String.join(", ", deltas));
+        }
+        if (report.buildingsFinished() > 0) {
+            parts.add(count(report.buildingsFinished(), "building finished", "buildings finished"));
+        }
+        if (report.levelUps() > 0) {
+            parts.add(count(report.levelUps(), "level-up", "level-ups"));
+        }
+        if (report.tierReached()) {
+            parts.add("Town tier " + report.tierAfter() + " reached");
+        }
+        for (Map.Entry<String, ReturnReport.FullSince> full : report.storageFull().entrySet()) {
+            if (full.getValue() instanceof ReturnReport.FullSince.AtTick at) {
+                parts.add(full.getKey() + " full since " + relative(at.tick() - startTick));
+            } else {
+                parts.add(full.getKey() + " full all along");
+            }
+        }
+        return String.join(" · ", parts);
+    }
+
+    /** docs/11 §Timeline row texts; an unknown event type fails loudly. */
+    static String rowText(SimEvent event) {
+        if (event instanceof SimEvent.BuildingFinished finished) {
+            return finished.buildingType() + " finished (" + finished.buildingId() + ")";
+        }
+        if (event instanceof SimEvent.RoleLevelUp levelUp) {
+            return levelUp.roleId() + " reached level " + levelUp.newLevel();
+        }
+        if (event instanceof SimEvent.StockpileFull full) {
+            return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.SiteCancelled cancelled) {
+            return "construction cancelled (" + cancelled.buildingId() + ")";
+        }
+        throw new IllegalStateException("no row text for event type "
+                + event.getClass().getSimpleName() + " (docs/11 §Timeline)");
+    }
+
+    /** "8h 12m" / "5m" — minutes floor. */
+    static String away(long ticks) {
+        long minutes = ticks / Balance.TICKS_PER_SECOND / 60;
+        long hours = minutes / 60;
+        return hours > 0
+                ? String.format(Locale.ROOT, "%dh %02dm", hours, minutes % 60)
+                : minutes + "m";
+    }
+
+    /** "+HH:MM:SS" from a tick offset, seconds floor. */
+    static String relative(long tickOffset) {
+        long seconds = tickOffset / Balance.TICKS_PER_SECOND;
+        return String.format(Locale.ROOT, "+%02d:%02d:%02d",
+                seconds / 3600, (seconds / 60) % 60, seconds % 60);
+    }
+
+    private static String count(int n, String one, String many) {
+        return n + " " + (n == 1 ? one : many);
+    }
+}

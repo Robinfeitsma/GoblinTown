@@ -234,6 +234,11 @@ All resolved 2026-12-12 (user: "go with the proposals").
 
 ## Changelog
 
+- 2026-12-12 — `:headless --report` implemented. Clarifications for approval:
+  under one hour the time away prints as `Away 5m` (no `0h`); negative deltas
+  print with a minus (`-450 wood`, e.g. a build inside the span); headless
+  lines are prefixed `report  ` (headline) and `row     ` (timeline rows,
+  including the empty-timeline message); `--report` may be given once.
 - 2026-12-12 — Save v3 implemented. Clarifications for approval: hash values
   change once with the version bump (timestamp itself never hashed);
   pre-v3 timestamp fields ignored; headless saves carry no timestamp.

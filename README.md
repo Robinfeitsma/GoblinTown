@@ -98,7 +98,8 @@ graph, so the simulation physically cannot reach the engine (H11, M1–M6).
    `--load <save.gz>`, `--build <type>`, `--build-assign <id=count>`,
    `--build-unassign <id=count>`, `--cancel <buildingId>`,
    `--assign <role=count>` (repeatable), `--unassign <role=count>`,
-   `--ticks <n>`, `--catch-up <n>`, `--save <file>`, `--timeline`.
+   `--ticks <n>`, `--catch-up <n>`, `--save <file>`, `--timeline`,
+   `--report` (docs/11: marks where the return report starts; printed at the end).
 
 ## Repo housekeeping
 

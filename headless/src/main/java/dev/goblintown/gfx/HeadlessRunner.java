@@ -2,6 +2,7 @@ package dev.goblintown.gfx;
 
 import dev.goblintown.sim.Balance;
 import dev.goblintown.sim.GameState;
+import dev.goblintown.sim.ReturnReport;
 import dev.goblintown.sim.SaveCodec;
 import dev.goblintown.sim.SimEngine;
 import dev.goblintown.sim.command.Command;
@@ -34,6 +35,9 @@ import java.util.List;
  *   --catch-up <n>          advance n ticks in closed form (H2)
  *   --save <file>           write the resulting state as a gzipped save
  *   --timeline              print the full event timeline
+ *   --report                return-report marker (docs/11): snapshot the
+ *                           state HERE (argument order); after the last
+ *                           step print the report from here to the end
  *
  * Prints the state hash last — two runs are reproducible iff their hashes
  * match (H1). Exit code 0 on success.
@@ -52,7 +56,7 @@ final class HeadlessRunner {
             // steps run in ARGUMENT ORDER: commands and tick/catch-up batches
             // interleave exactly the way the user wrote them (the foundation
             // flow is sequential: build → staff → wait → staff roles → wait)
-            List<Object> steps = new ArrayList<>(); // Command | TickBatch
+            List<Object> steps = new ArrayList<>(); // Command | TickBatch | ReportMark
 
             for (int i = 0; i < args.length; i++) {
                 String arg = args[i];
@@ -83,6 +87,12 @@ final class HeadlessRunner {
                     case "--catch-up" -> steps.add(new TickBatch(Integer.parseInt(next(args, ++i, arg)), true));
                     case "--save" -> savePath = Path.of(next(args, ++i, arg));
                     case "--timeline" -> timeline = true;
+                    case "--report" -> {
+                        if (steps.contains(ReportMark.INSTANCE)) {
+                            throw new IllegalArgumentException("--report may be given once");
+                        }
+                        steps.add(ReportMark.INSTANCE);
+                    }
                     default -> throw new IllegalArgumentException("unknown option: " + arg);
                 }
             }
@@ -107,9 +117,12 @@ final class HeadlessRunner {
                 engine = SimEngine.newGame(balance, buildings, seed);
             }
             long startTick = engine.tick();
+            GameState reportStart = null;
             for (Object step : steps) {
                 if (step instanceof Command command) {
                     engine.execute(command);
+                } else if (step == ReportMark.INSTANCE) {
+                    reportStart = engine.snapshot();
                 } else {
                     TickBatch batch = (TickBatch) step;
                     if (batch.ticks() <= 0) {
@@ -132,6 +145,12 @@ final class HeadlessRunner {
             if (timeline) {
                 for (dev.goblintown.sim.event.SimEvent event : end.events()) {
                     out.println("event   " + event);
+                }
+            }
+            if (reportStart != null) {
+                ReturnReport report = ReturnReport.between(reportStart, end, balance, buildings);
+                for (String line : ReportText.lines(report, reportStart.tick())) {
+                    out.println(line);
                 }
             }
             if (savePath != null) {
@@ -206,6 +225,9 @@ final class HeadlessRunner {
             throw new IllegalArgumentException(option + " expects role=count, got: " + value);
         }
     }
+
+    /** An ordered CLI step: the return-report start point (docs/11). */
+    private enum ReportMark { INSTANCE }
 
     /** An ordered CLI step: advance some ticks, per-tick or closed-form. */
     private record TickBatch(int ticks, boolean catchUp) {

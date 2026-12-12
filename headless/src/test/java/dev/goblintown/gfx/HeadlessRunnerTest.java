@@ -2,9 +2,12 @@ package dev.goblintown.gfx;
 
 import dev.goblintown.sim.Balance;
 import dev.goblintown.sim.Buildings;
+import dev.goblintown.sim.GameState;
+import dev.goblintown.sim.ReturnReport;
 import dev.goblintown.sim.SaveCodec;
 import dev.goblintown.sim.SimEngine;
 import dev.goblintown.sim.command.Command;
+import dev.goblintown.sim.event.SimEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -14,8 +17,10 @@ import java.io.PrintStream;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * CLI-level tests for the reproduction tool (rules/03 §10: "headless runs —
@@ -186,5 +191,77 @@ class HeadlessRunnerTest {
                 new PrintStream(buffer))).isEqualTo(1); // unreadable table = parse failure
         assertThat(runner.run(new String[]{"--load", "/nope.gz"},
                 new PrintStream(buffer))).isEqualTo(2);
+    }
+
+    // ---- docs/11 return report: --report -----------------------------
+
+    @Test
+    void reportPrintsHeadlineAndEveryTimelineRow() throws Exception {
+        String output = run(withTables(
+                "--seed", "20260211",
+                "--build", "wood-camp",
+                "--build-assign", "wood-camp-000001=8",
+                "--ticks", "563",
+                "--assign", "gatherer=4",
+                "--report",
+                "--catch-up", "20000"));
+
+        // the same span through the sim directly: counts come from the sim,
+        // the wood figures from docs/08 (4 gatherers x 3 wood/s = 12 wood/s
+        // → the 900-wood cap fills after 75 s = +00:01:15)
+        Balance balance = Balance.fromJson(table("/economy.json"));
+        Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
+        SimEngine engine = SimEngine.newGame(balance, buildings, 20260211L);
+        engine.execute(new Command.Build("wood-camp"));
+        engine.execute(new Command.AssignBuilders("wood-camp-000001", 8));
+        engine.tick(563);
+        engine.execute(new Command.AssignWorkers("gatherer", 4));
+        GameState before = engine.snapshot();
+        engine.catchUp(20_000);
+        ReturnReport report = ReturnReport.between(before, engine.snapshot(), balance, buildings);
+
+        // 20 000 ticks = 333 s → "5m" (minutes floor)
+        assertThat(output).contains("report  Away 5m · +900 wood · "
+                + report.levelUps() + " level-ups · wood full since +00:01:15\n");
+        List<String> rows = output.lines().filter(l -> l.startsWith("row     ")).toList();
+        assertThat(rows).hasSize(report.events().size());
+        assertThat(rows).contains("row     +00:01:15  wood storage full");
+        // the report never changes the run itself: hash as without --report
+        String plain = run(withTables(
+                "--seed", "20260211",
+                "--build", "wood-camp",
+                "--build-assign", "wood-camp-000001=8",
+                "--ticks", "563",
+                "--assign", "gatherer=4",
+                "--catch-up", "20000"));
+        assertThat(hashOf(output)).isEqualTo(hashOf(plain));
+    }
+
+    @Test
+    void reportOverAnEmptySpanSaysNothingHappened() throws Exception {
+        String output = run(withTables("--seed", "1", "--report"));
+        assertThat(output).contains("report  Away 0m\n");
+        assertThat(output).contains("row     " + ReportText.EMPTY_TIMELINE);
+    }
+
+    @Test
+    void reportMayBeGivenOnlyOnce() throws Exception {
+        String output = runFailing(withTables("--report", "--ticks", "1", "--report"));
+        assertThat(output).contains("--report may be given once");
+    }
+
+    @Test
+    void reportTextFollowsDocs11() {
+        assertThat(ReportText.away(0)).isEqualTo("0m");
+        assertThat(ReportText.away((8L * 3600 + 12 * 60 + 59) * 60)).isEqualTo("8h 12m");
+        assertThat(ReportText.relative((3L * 3600 + 5 * 60 + 9) * 60 + 59)).isEqualTo("+03:05:09");
+        assertThat(ReportText.rowText(new SimEvent.BuildingFinished(1, "wood-camp-000001", "wood-camp")))
+                .isEqualTo("wood-camp finished (wood-camp-000001)");
+        assertThat(ReportText.rowText(new SimEvent.RoleLevelUp(1, "gatherer", 3)))
+                .isEqualTo("gatherer reached level 3");
+        assertThat(ReportText.rowText(new SimEvent.StockpileFull(1, "wood")))
+                .isEqualTo("wood storage full");
+        assertThat(ReportText.rowText(new SimEvent.SiteCancelled(1, "food-larder-000001")))
+                .isEqualTo("construction cancelled (food-larder-000001)");
     }
 }
