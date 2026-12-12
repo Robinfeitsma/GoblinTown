@@ -29,6 +29,8 @@ Tests: 110 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/09 rev. 2 (draft)**: OQ-5–OQ-12 one by one with the user, then
+  approval (archive rev. 1). The construction screen waits for it.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 

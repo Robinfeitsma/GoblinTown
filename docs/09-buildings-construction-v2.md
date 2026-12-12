@@ -1,0 +1,257 @@
+---
+title: Buildings & Construction — revision 2
+status: draft
+updated: 2026-12-12
+placeholders: true
+supersedes: 09-buildings-construction.md
+---
+
+# Buildings & Construction — revision 2
+
+## Summary
+
+Buildings are the town layer of the founding-wipe cycle: they host role
+characters, store material, house the population and gate town tiers.
+Revision 2 keeps revision 1's construction core (cost upfront, linear
+progress, full refund on cancel, abstract slots, wipe deletes the town) and
+adds four things the user asked for on 2026-12-12:
+
+1. **Builder is a real role** that can build everything at full speed;
+   **any other character** can build only **basic** buildings, slower.
+2. **Basic buildings are free** — together with (1) this means a town that
+   lost every builder and every resource can always rebuild from nothing
+   (no softlock).
+3. **Ladders:** most buildings upgrade in place step by step — a burrow
+   becomes a hovel, a house, a mansion; a gathering spot becomes a wood camp,
+   then a lumber camp.
+4. **More buildings:** housing, role workplaces, storage, defence, light and
+   binder buildings (docs/13–15).
+
+Placement stays as abstract slots until world-gen; the layout effects the
+user wants then are recorded as intent (§Placement).
+
+## Links
+
+- Supersedes: [revision 1](09-buildings-construction.md) (approved
+  2026-11-22; its resolved OQ-1–OQ-3 still apply unless changed here).
+- Depends on: [Idle Loop](03-idle-loop.md), [Economy Balance](08-economy-balance.md),
+  [Core Game Loop](02-core-loop.md), [Character Ranks](12-character-ranks.md)
+  (rank demands), [Species & Factions](13-species-factions.md),
+  [Classes](14-classes.md) (builder classes, healer, mystic, binders),
+  [Natural Forces](15-natural-forces.md) (light, bound creatures)
+- Feeds: `data/buildings.json` (schema extended below), `town-tiers.json`
+
+## Player-facing behavior
+
+| Trigger (what the player does) | State change | Observable outcome |
+|---|---|---|
+| Picks a building to build | validated (unlocked, affordable — basic: always affordable) then site created | site with progress bar; cost deducted upfront (none for basic) |
+| Assigns builders to a site | builder-role characters add full progress | progress bar fills at full speed |
+| Assigns other characters to a **basic** site | they add progress at reduced speed | slower progress; non-basic sites refuse them |
+| Picks **Upgrade** on a complete building | next ladder step's cost deducted; building becomes an upgrade site **and keeps working at its current level** | progress bar on the building; on completion it shows the new level |
+| Cancels a site or an upgrade | full refund of the deducted cost (rev. 1 OQ-2) | site removed / building stays at its current level |
+| Wipe occurs | whole town layer deleted (L4) | basic buildings can be rebuilt for free at once |
+
+## Design
+
+### Builders and basic buildings
+
+| Who builds | Can build | Speed | XP |
+|---|---|---|---|
+| **builder role** (any builder class) | every building | 1 progress/tick (rev. 1 rate), class bonuses on top (docs/14: Carpenter, Mason +25 %) | builder XP while building (OQ-9) |
+| **any other character** | **basic** buildings only | 50 % `PLACEHOLDER` | none |
+
+- Building replaces revision 1's "builder is a labor mode of any goblin"
+  for everyone except basic buildings; the docs/09 rev. 1 ↔ docs/13/14
+  conflict is resolved in favour of a real builder role.
+- A character is either working its role, building, or idle — never two
+  at once (rev. 1 worker-accounting rule stands).
+- **Basic** is a flag per building type: **free** (no resource cost) and
+  buildable by anyone. Basic buildings are the first step of the essential
+  ladders — enough to house, feed and produce, and to grow builders again
+  (OQ-5).
+
+### Ladders (upgrade in place)
+
+- A **ladder** is an ordered list of building types: step 1, step 2, ….
+  Each step has its own cost, `progressCost`, slots and effects.
+- **Upgrade:** on a complete building at step n, the player pays step
+  n+1's cost; the building becomes an upgrade site with progress 0 and
+  **keeps working at step n** until progress reaches step n+1's
+  `progressCost`; then it becomes step n+1 (same building id). Builders
+  rules as above (upgrading a basic step to a non-basic one needs builders).
+- Cancelling an upgrade refunds its cost in full; the building stays at
+  step n.
+- No skipping steps, no downgrades. Single-level buildings have a ladder
+  of one.
+
+### Building catalogue (names and numbers `PLACEHOLDER`)
+
+**Housing** — burrow → hovel → house → mansion
+
+| Step | Basic | Residents | Rest (recovery speed) | Output bonus for residents | Satisfies ranks up to (OQ-8) |
+|---|---|---|---|---|---|
+| burrow | ✔ free | 1 | ×1 | — | Grunt (3) |
+| hovel | — | 2 | ×1.25 | — | Seasoned (6) |
+| house | — | 4 | ×1.5 | +5 % | Hardened (9) |
+| mansion | — | 6 | ×2 | +10 % | all (15) |
+
+- Every character needs a home slot (population capacity, lands with
+  recruitment/personnel). Rest speeds wound recovery between runs (with the
+  run system). **Rank demand:** a character housed below what its rank
+  satisfies works at −10 % `PLACEHOLDER` instead of getting the bonus.
+
+**Role workplaces** (host the role; slots grow per step)
+
+| Role | Ladder | Basic step |
+|---|---|---|
+| gatherer | gathering spot (2) → wood camp (4) → lumber camp (6) | gathering spot |
+| miner | digging spot (2) → stone quarry (4) → deep quarry (6) | digging spot |
+| builder | builder's lean-to (2) → builder's yard (4) → masons' guild (6) | builder's lean-to |
+| warrior | training pit (4) → barracks (8) → war hall (12) | — |
+| healer | healer's hut (2) → infirmary (4) | — |
+| mystic | ritual circle (1) → shrine (2) → temple (4) | — |
+| hauler (future) | haul depot (4) → caravan yard (8) | — |
+
+Revision 1's wood camp and stone quarry become step 2 of their ladders
+(same costs: 450 wood each).
+
+**Storage** (capacity on top of docs/08 base caps)
+
+| Resource | Ladder | Capacity per step |
+|---|---|---|
+| wood | woodpile (basic) → wood shed → lumber store | +300 / +600 / +1,200 |
+| stone | stone pile (basic) → stone yard → stone vault | +200 / +400 / +800 |
+| food | food cache (basic) → food larder → granary | +200 / +400 / +800 |
+
+Revision 1's food larder (300 wood, +400 food) becomes step 2 of the food
+ladder.
+
+**Defence** (effects land with raids; built now for later)
+
+| Ladder | Notes |
+|---|---|
+| palisade → wall → fortification | town defence value per step |
+| trap pit (single) | built by Sappers only (docs/14) |
+| lookout → watchtower | warns of raids (future) |
+
+**Light** — torch post → fungus lamp → glowstone
+
+- Raises the town's light from **dark** to **dim** (docs/15). In the slot
+  phase light is town-wide: one complete light building of any step makes
+  the town dim; higher steps are needed for larger towns (`PLACEHOLDER`
+  coverage per step; areas arrive with the grid). Deepkin work the same in
+  dark and dim; Highfolk thralls lose only −10 % instead of −25 %.
+- Comfort/morale buildings: intent only, until a morale system exists.
+
+**Binder buildings** (keep bound creatures between runs, docs/15)
+
+| Building | Keeps | Ladder (capacity) |
+|---|---|---|
+| beast pen | bound beasts | pen (2) → kennels (4) → menagerie (8) |
+| thrall quarters | thralls | quarters (2) → compound (4) |
+| bone pit | undead | single (4) |
+| spirit totem | spirits | single (4) |
+| singing well | elder entities | single (1) |
+
+A bound creature without a free place stays with its binder in runs but
+cannot work in town (OQ-12).
+
+**Unique**
+
+- **goblin hall** (tier gate, rev. 1) — proposal: its ladder **is** the town
+  tier ladder: goblin hall (tier 1) → chieftain's hall (tier 2) → warlord's
+  keep (tier 3) (OQ-7).
+
+### buildings.json schema (extends rev. 1)
+
+```json
+{
+  "id": "hovel",
+  "ladder": "housing",
+  "step": 2,
+  "basic": false,
+  "residents": 2,
+  "cost": [{ "resource": "wood", "amount": 150 }],
+  "progressCost": 1500,
+  "startUnlocked": true,
+  "grantsTier": 0
+}
+```
+
+| New field | Meaning |
+|---|---|
+| `ladder`, `step` | ladder id and position (1 = first); upgrades go to the same ladder's `step + 1` |
+| `basic` | free (empty `cost`) and buildable by anyone at reduced speed |
+| `residents` | housing capacity |
+| `restMultiplier`, `outputBonusPercent`, `rankDemandUpTo` | housing effects |
+| `keeps` | binder buildings: kind + capacity |
+| `light` | light building: coverage |
+
+Existing fields (`hosts`, `slots`, `cost`, `progressCost`, `startUnlocked`,
+`requires`, `grantsTier`, `capacityBonus`) keep their rev. 1 meaning.
+`data/buildings.json` is migrated when this revision is implemented; save
+version bumps (a building's `step`, upgrade progress).
+
+### Placement (unchanged for now; intent for world-gen)
+
+Buildings stay **abstract slots** (rev. 1 OQ-1). With world-gen and grid
+placement, the user wants:
+
+- **hero aura** — buildings near the hero work better (docs/03);
+- **adjacency bonuses** — e.g. sawmill next to the wood camp;
+- **light areas** — light buildings light an area, not the whole town;
+- **terrain / tunnels** — dug into rock vs open cavern; needs for water,
+  depth or a surface opening.
+
+These get their own design doc with world-gen.
+
+### Town tiers
+
+Unchanged mechanic (rev. 1); with OQ-7 the tier gate becomes the hall
+ladder.
+
+## Edge cases
+
+- **Offline:** construction and upgrades progress linearly ⇒ closed-form
+  catch-up stays exact (rev. 1). A completed upgrade changes slots/caps at
+  that tick; catch-up splits there like at a building completion.
+- **All builders dead / stockpile empty:** basic buildings are free and
+  anyone can build them ⇒ the town can always restart (user requirement).
+- **Upgrading a building whose workers are assigned:** they keep working at
+  the current step; extra slots open at completion.
+- **Wipe mid-upgrade:** deleted with the town, no refund (rev. 1 rule).
+- **Housing shortfall:** characters without a home slot — effect lands
+  with personnel (OQ-10).
+
+## Open questions
+
+- **OQ-5 (basic list):** proposal — basic = burrow, gathering spot,
+  digging spot, builder's lean-to, woodpile, stone pile, food cache. Limit
+  on how many basic buildings exist? Proposal: none.
+- **OQ-6 (founding supplies):** with free basic buildings, the founding
+  stock of 450 wood (= one wood camp, docs/09 rev. 1 changelog) is no longer
+  needed to start. Proposal: keep 450 wood as a head start (pays for the
+  first non-basic step), or drop it to 0?
+- **OQ-7 (hall = tier ladder):** the goblin hall's ladder is the town tier
+  ladder — keep?
+- **OQ-8 (rank demands):** burrow up to Grunt, hovel up to Seasoned,
+  house up to Hardened, mansion all; below demand −10 % output — keep?
+- **OQ-9 (builder XP):** builders earn builder XP while building at a rate
+  in `data/economy.json` (docs/08 gains a builder row) — the same XP rate
+  as gatherers `PLACEHOLDER`?
+- **OQ-10 (homeless):** what does a character without a home slot suffer?
+  Proposal: −25 % output and no rest; decided with the personnel doc.
+- **OQ-11 (upgrade progress costs):** `progressCost` = cost in units × 10
+  as in rev. 1; free basic steps use a fixed small `progressCost`
+  (e.g. 600 = 10 s with one builder) — keep?
+- **OQ-12 (bound creatures without a place):** stays with its binder in
+  runs, cannot work in town — keep?
+- **OQ-4 (repair, rev. 1):** still deferred with combat.
+
+## Changelog
+
+- 2026-12-12 — Draft revision 2 (user requests): builder role vs basic
+  buildings, free basic buildings (no softlock), in-place ladders,
+  housing with rank demands, workplaces/storage/defence/light/binder
+  buildings, placement intent for world-gen; OQ-5–OQ-12 opened.
