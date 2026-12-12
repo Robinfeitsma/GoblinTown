@@ -177,11 +177,17 @@ binding flags (docs/15).
 
   | Step | Building | Town tier |
   |---|---|---|
-  | 1 | goblin hall | 1 |
-  | 2 | chieftain's hall | 2 |
-  | 3 | warlord's keep | 3 |
-  | 4 | overlord's citadel | 4 |
-  | 5 | dread throne | 5 |
+  | 1 | **hero's burrow** (stage 0, user 2026-12-12) | 0 |
+  | 2 | goblin hall | 1 |
+  | 3 | chieftain's hall | 2 |
+  | 4 | warlord's keep | 3 |
+  | 5 | overlord's citadel | 4 |
+  | 6 | dread throne | 5 |
+
+  The **hero's burrow** is the hero's home (user, 2026-12-12): the
+  homeless hero digs it at the founding (docs/16), it is basic and free
+  like a burrow, and it upgrades in place into the goblin hall. Every hall
+  step houses the hero only — its slot never draws wanderers.
 
   Each step may also require other buildings (`requires`, e.g. tier 2
   needs a house and a training pit); requirements and costs are set with
@@ -210,7 +216,8 @@ ladder a higher step **replaces** the lower one's effect (a wood shed gives
 | stone storage | 2 | stone yard | — | 300 wood | 3,000 | stone +400 |
 | food storage | 1 | food cache | ✔ | — | 3,600 | food +200 |
 | food storage | 2 | food larder | — | 300 wood | 3,000 | food +400 |
-| hall | 1 | goblin hall | — | 450 wood + 300 stone | 7,500 | town tier 1 |
+| hall | 1 | hero's burrow | ✔ | — | 3,600 | the hero's home (1 resident, hero only) |
+| hall | 2 | goblin hall | — | 450 wood + 300 stone | 7,500 | town tier 1 |
 | wall | 1 | rubble wall | ✔ | — | 3,600 | defence 1 |
 | wall | 2 | palisade | — | 200 wood | 2,000 | defence 3 |
 | gate | 1 | rough gate | — | 150 wood | 1,500 | defence 1 |
@@ -364,6 +371,8 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — Hall ladder gains the hero's burrow as stage 0 (user decision):
+  the hero's home, dug at the founding, upgrades into the goblin hall.
 - 2026-12-12 — Maintenance details approved (buff +10 %/+1 % per 10 levels/cap 25 %,
   idle XP 10 %, upgrades not maintained, XP ×1.5 per step above 1, highest
   multiplier, 1 morale point).
