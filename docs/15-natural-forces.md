@@ -117,7 +117,7 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
   binder's (`PLACEHOLDER`: 50 % at equal rank, −15 % per rank above).
 - A bound creature keeps its rank and can climb (renown, docs/12); it can
   never outrank its binder (it stops one rank below).
-- Each binder holds one bound creature at a time (`PLACEHOLDER`).
+- Each binder holds one bound creature at a time (OQ-4).
 - Bound beasts can work in town in roles that fit them (e.g. hauler);
   undead and elder entities fight only.
 
@@ -147,8 +147,8 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 - **OQ-3 (binder species and role):** RESOLVED 2026-12-12 — a new
   **mystic** role holds Necromancer, Shaman (moved from warrior) and
   Demonsinger; Beastmaster stays a warrior class. Species as in the table.
-- **OQ-4 (binding limits):** one bound creature per binder, never above the
-  binder's rank minus one — keep?
+- **OQ-4 (binding limits):** RESOLVED 2026-12-12 — one bound creature per
+  binder; it stays at least one rank below its binder.
 - **OQ-5 (Demonsinger risk):** can a bound elder entity break free (e.g. if
   its binder is defeated, it turns on the squad)?
 - **OQ-6 (approval consequences):** on approval, docs/14 gains the mystic role
@@ -159,6 +159,7 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 
 ## Changelog
 
+- 2026-12-12 — OQ-4 resolved: one creature per binder, one rank below it.
 - 2026-12-12 — OQ-3 resolved: new mystic role (Necromancer, Shaman, Demonsinger).
 - 2026-12-12 — OQ-2 resolved: Shaman binds spirits; Necromancer undead only.
 - 2026-12-12 — OQ-1 resolved: tick-based day/night cycle on the surface.
