@@ -10,42 +10,46 @@ supersedes:
 
 ## Summary
 
-Morale is one whole number for the whole town. It already counts
-maintained hall and comfort buildings (docs/09); this doc adds the other
-sources — a well-kept town, food, homes — and gives morale its effects.
-Members now **eat**: food that Foragers gather is consumed per minute, and
-a member is **fed** while the town has food. A town in high morale grows
-by itself through **births** and fights better; a town in low morale loses
-loyalty and fights worse. All
-numbers are `PLACEHOLDER`.
+Every member has its own **saturation** (how well fed it is) and its own
+**morale**. Members eat once the goblin hall stands: food from Foragers is
+shared out, leaders first, and a member that goes without loses
+saturation and then morale. A member's morale adds up a town part
+(maintained buildings) and its own part (saturation, home). High morale
+raises a member's combat stats, low morale lowers them and costs loyalty;
+a town whose average morale is high grows by **births**. A town without
+Foragers can send gatherers hunting at half rate, and a gatherer that has
+hunted for a while may retrain as a Forager. All numbers are
+`PLACEHOLDER`.
 
 ## Links
 
 - Depends on: [Buildings & Construction](09-buildings-construction.md)
   (maintenance, morale points), [Personnel](16-personnel.md) (OQ-4
-  births, OQ-7 upkeep), [Allegiance](17-allegiance.md) (drift),
-  [Housing](19-housing.md) (fed + suitable home → +0.5/h, OQ-4),
+  births, OQ-7 upkeep), [Allegiance](17-allegiance.md) (leader groups,
+  drift), [Housing](19-housing.md) (fed + suitable home → +0.5/h),
   [Economy & Balance](08-economy-balance.md) (Forager food 18/min)
 - Related: [Species & Factions](13-species-factions.md) (troll upkeep),
   [Classes](14-classes.md) (Forager, Battle-shaman),
+  [Character Ranks](12-character-ranks.md) (stat formula),
   [Return Report](11-return-report.md), [Construction Screen](18-construction-screen.md)
 
 ## Player-facing behavior
 
 | Trigger (what the player does) | State change | Observable outcome |
 |---|---|---|
-| Puts Foragers to work | food stock grows by production − upkeep | workers strip shows food per minute net of eating |
-| Lets the food run out | members are unfed; morale drops | "Hungry" warning on the strip; `TownHungry` report row |
-| Keeps buildings maintained | morale rises | morale number on the strip |
-| Holds high morale long enough | a goblin is born | `MemberBorn` row "<name> was born" |
-| Lets morale fall low | every member's loyalty drifts down | alignment bars fall (personnel screen) |
-| Sends a squad on a run (run system, later) | the squad carries the town's morale band | combat stats ±10 % shown on the run plan |
+| Puts Foragers (or hunters) to work | food stock grows by production − eating | workers strip shows food per minute net of eating |
+| Lets the food run short | the last groups in line go unfed; their saturation falls | "Hungry n" on the strip; `MembersHungry` report row |
+| Keeps buildings maintained | every member's morale rises | average morale on the strip; each member's morale on the personnel screen |
+| Keeps average morale high | a goblin is born now and then | `MemberBorn` row "<name> was born" |
+| Lets a member's morale fall low | its loyalty drifts down; it fights worse | alignment bar falls (personnel screen) |
+| Sends a gatherer hunting | it gathers food at half a Forager's rate | food per minute rises |
+| A gatherer has hunted long enough | a respec offer appears | `Retrain as Forager` button on that member |
 
 ## Design
 
 ### Rules and formulas
 
-**1. Food upkeep**
+**1. Eating**
 
 | Eater | Food per minute `PLACEHOLDER` |
 |---|---|
@@ -54,101 +58,140 @@ numbers are `PLACEHOLDER`.
 | troll | 16 (×8) |
 
 - One Forager (18/min) feeds 9 goblins.
-- Upkeep **starts when the goblin hall stands** (town tier 1, OQ-1).
-  Before that, members feed themselves (no upkeep, always fed): a new
-  founding starts from zero food and may have no Forager.
-- `net food per tick = Forager production − Σ upkeep` (Q32.32, constant
-  between events). Stock rises to its cap or falls to 0.
-- **Fed:** the whole town is fed while the food stock is above 0, or
-  while production ≥ upkeep. When the stock hits 0 and production is
-  lower, the town is **hungry**: everyone is unfed, production is eaten
-  as it comes and the stock stays at 0 (OQ-2). The tick the stock runs
-  out is computed in advance, so catch-up splits there.
+- Eating **starts when the goblin hall stands** (town tier 1, OQ-1).
+  Before that members feed themselves and stay full.
+- **Share order when food is short** (user, 2026-12-12): food goes by
+  **leader group** (docs/17 chain), the group of the highest-ranked
+  leader first. Within a group the leader eats first, then its followers,
+  hungriest first (lowest saturation; ties by member id). The hero's
+  group is served by the same rule (the hero has the highest rank). See
+  OQ-8.
+- While the stock is above 0, everyone eats. When it is 0 and production
+  is lower than eating, production feeds members in share order; the
+  ones it cannot cover are **unfed**. The set of unfed members only
+  changes at events (the stock runs out, a member joins / leaves /
+  changes leader, production changes), so catch-up stays linear.
 
-**2. Morale score** (town-wide integer, recomputed at events)
+**2. Saturation (per member)**
 
-| Source | Points `PLACEHOLDER` |
+| Rule | Value `PLACEHOLDER` |
 |---|---|
-| each maintained morale building (docs/09, exists) | +1 |
-| at least half of all complete buildings maintained (user, docs/19 OQ-4) | +5 |
-| town fed (with upkeep running) | +5 |
-| town hungry | −10 |
-| homeless members, Rabble and up (docs/19: Wretches excepted) | −1 each |
-| members housed below demand | −1 each (OQ-3) |
+| range | 0 … 100 |
+| fed | rises 25 per hour, up to 100 |
+| unfed | falls 25 per hour, down to 0 (full → empty in 4 h) |
+| **hungry** | below 50 |
 
-**3. Morale bands and effects**
+Saturation is Q32.32 and changes linearly between events; the tick a
+member crosses 50 is computed in advance (a catch-up split point).
 
-| Band `PLACEHOLDER` | Effect |
+**3. Morale (per member)** — recomputed at events
+
+| Part | Source | Points `PLACEHOLDER` |
+|---|---|---|
+| town | each maintained morale building (docs/09) | +1 |
+| town | at least half of all complete buildings maintained (docs/19 OQ-4) | +5 |
+| own | not hungry (saturation ≥ 50) | +5 |
+| own | hungry | −10 |
+| own | homeless, Rabble and up (docs/19: Wretches excepted) | −5 |
+| own | housed below its rank demand | −5 |
+
+**4. Morale bands (per member)**
+
+| Band `PLACEHOLDER` | Effect on that member |
 |---|---|
-| low: below 0 | every member's loyalty −0.5 per hour (adds to docs/17 drift); **combat −10 %** |
+| low: below 0 | loyalty −0.5 per hour (adds to docs/17 drift); combat −10 % |
 | normal: 0 … 9 | none |
-| high: 10 and up | **births**: one goblin per hour of unbroken high morale while the town is fed; **combat +10 %** |
+| high: 10 and up | combat +10 % |
 
-- **Births** (docs/16 OQ-4): the newborn is a goblin of rank **Wretch**
-  (1) with loyalty +60 … +80 (seeded roll); name and class rolled like a
-  wanderer. It arrives **homeless** — as a Wretch it loses nothing for it
-  (docs/19) and digs a burrow like any homeless member. The birth timer
-  restarts at each birth and resets when morale leaves the band.
-- **Fed → loyalty:** a fed member in a home that suits its rank gains
-  +0.5 per hour (docs/19 §3).
-- **Combat** (user, 2026-12-12): morale buffs and debuffs the combat
-  stats of members on a run — +10 % at high, −10 % at low `PLACEHOLDER`,
-  applied like a mark bonus in docs/12's stat formula. The squad takes
-  the town's band **at departure** and keeps it for the whole run
-  (deterministic; the town may change meanwhile). The effect lands with
-  the run system; until then it is stored nowhere and shown nowhere.
-  In-run morale (Battle-shaman rallies, docs/14) is a run-system topic.
-- Morale does not change production (OQ-4).
+- **Combat** (user, 2026-12-12): applied like a mark bonus in docs/12's
+  stat formula. A member on a run keeps the band it had **at departure**
+  for the whole run. Lands with the run system.
+- **Stats** (user, 2026-12-12): morale will also buff and debuff stats;
+  which stats and how much is decided with the stats system. Production
+  is affected **through that stat**, not directly — so no production
+  effect in this doc (OQ-4).
+- **Fed → loyalty:** a member that is not hungry and lives in a home
+  that suits its rank gains +0.5 per hour (docs/19 §3).
+
+**5. Births** (docs/16 OQ-4)
+
+- While the **town average** morale is 10 or more (the high band) and
+  nobody is hungry, one goblin is born per full hour `PLACEHOLDER`; the
+  timer resets when either condition breaks.
+- The newborn is a goblin **Wretch** (rank 1) with loyalty +60 … +80
+  (seeded); name and class rolled like a wanderer; it arrives full
+  (saturation 100) and **homeless** — as a Wretch it loses nothing for
+  that and digs a burrow.
+
+**6. Hunting and retraining** (user, 2026-12-12; softlock rule)
+
+- Any gatherer can be switched to **hunting**: it produces food at
+  **half a Forager's rate** (9/min `PLACEHOLDER`) instead of wood. It
+  still earns gatherer XP and renown.
+- After **2 hours** `PLACEHOLDER` of hunting (counted per member, kept
+  when it stops), the member gets a **Retrain as Forager** option: its
+  main class becomes Forager. Cost: OQ-9.
+- General rule (user): any class whose absence can softlock the town gets
+  a similar way out — but each case is decided with the user first.
 
 ### Data and save
 
 - `data/personnel.json` → `upkeep`: food per minute per species,
-  `startsAtTier` (1); `morale`: points per source, band limits,
-  `lowLossPerHour`, `birthEverySeconds`, `birthRank`, `birthLoyalty`.
+  `startsAtTier`; `saturation`: rise and fall per hour, hungry line;
+  `morale`: points per part, band limits, `lowLossPerHour`,
+  `birthEverySeconds`, `birthRank`, `birthLoyalty`; `hunting`:
+  `ratePercent` (50), `retrainAfterSeconds`.
 - `data/buildings.json` → `maintenance.moralePerBuilding` moves into the
   morale block (same value).
-- **Save v9:** `highMoraleSince` (tick, or none) for the birth timer.
-  Hunger and morale are derived, not saved.
+- **Save v9:** per member `saturation` (Q32.32) and `huntedTicks`; the
+  gatherer job gains a hunting flag; town `highMoraleSince` (tick or
+  none). Morale and the share order are derived, not saved.
 
 ### Determinism
 
-Morale changes only at events (maintenance change, completion, member
-joins / leaves / moves / promoted, food runs out or recovers). Food runs
-out at a computable tick, births at `highMoraleSince + birthEvery`, so
-both are catch-up split points like completions. Same-tick order:
-… construct → food (hunger start/stop) → morale → births → arrivals.
+Morale, the unfed set and every rate change only at events (maintenance,
+completion, joins, leaves, moves, promotions, leader changes, the stock
+running out or recovering, a saturation crossing 50, the retrain
+threshold). Each of these ticks is computable, so catch-up splits there
+as for completions. Same-tick order: … construct → eating (stock,
+unfed set) → saturation crossings → morale → births → arrivals.
 
 ### Edge cases
 
-- **Offline:** eating, hunger, births and the low-morale drift all happen
-  during catch-up; the return report lists them.
+- **Offline:** eating, hunger, births, hunting and the low-morale drift
+  happen during catch-up; the return report lists hunger and births.
 - **Food cap full:** extra food is lost as today (`StockpileFull`).
-- **Hall lost / downgraded below tier 1:** upkeep stops; members feed
-  themselves again.
-- **Hall recruitment** (50 food) competes with eating; it is refused only
-  for lack of food, as today.
-- **No Forager at all:** after the hall stands the town turns hungry once
-  its food is gone (OQ-5).
+- **Hall lost / below tier 1:** eating stops; saturation rises back.
+- **Hall recruitment** (50 food) competes with eating; refused only for
+  lack of food, as today.
+- **A leader deserts:** its followers form a group with whoever leads
+  them next (docs/17 recompute), and the share order follows.
 
 ## Open questions
 
 - **OQ-1 (when eating starts):** proposal: with the goblin hall.
-  Alternative: from the first goblin.
-- **OQ-2 (partial food):** proposal: all-or-nothing (the whole town is
-  fed or hungry). Alternative: the lowest ranks go hungry first.
+- **OQ-2 (partial food):** RESOLVED 2026-12-12 — per member: each has its
+  own saturation; morale loss when it is too low.
 - **OQ-3 (housing in morale):** proposal: homeless (Rabble and up) and
-  below-demand members cost 1 morale each. Alternative: housing only
-  works through loyalty (docs/19).
-- **OQ-4 (morale effects):** user, 2026-12-12: morale also buffs and
-  debuffs **combat** (±10 % `PLACEHOLDER`, with the run system).
-  Production: proposal none. Alternative: ±5 %.
-- **OQ-5 (no Forager):** proposal: accept the risk for now. Alternative:
-  any gatherer may gather food at half the Forager rate.
+  below-demand each −5 on that member's own morale.
+- **OQ-4 (morale and production):** RESOLVED 2026-12-12 — through a stat
+  buff, decided with the stats system; no direct effect.
+- **OQ-5 (no Forager):** RESOLVED 2026-12-12 — hunting at half rate, then
+  a retrain offer.
 - **OQ-6 (births without a free home):** proposal: allowed; newborns
-  arrive homeless as Wretches. Alternative: only while a slot is free.
+  arrive homeless as Wretches.
 - **OQ-7 (numbers):** all `PLACEHOLDER` as drafted.
+- **OQ-8 (share order, check):** read as "groups by their leader's rank,
+  highest first; in a group the leader, then hungriest first". Confirm.
+- **OQ-9 (retrain cost):** proposal: free (the hunting time is the cost).
+  Alternative: food or another resource.
+- **OQ-10 (morale scope):** RESOLVED 2026-12-12 — per member; the town
+  shows the average.
 
 ## Changelog
 
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — Morale also buffs/debuffs combat (user); OQs still open.
+- 2026-12-12 — User: per-member saturation and morale; share by leader
+  group; morale reaches production through a stat later; hunting and
+  retraining as the no-Forager way out.
