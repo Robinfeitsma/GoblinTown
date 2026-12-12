@@ -107,6 +107,9 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 - **Mystic** — the caster role (Shaman, Necromancer, Demonsinger); Deepkin only.
 - **Thrall** — a defeated character of the opposing side bound by a Slaver; fights and works, never a free member.
 - **Loyalty roll** — the seeded roll a bound creature makes when its binder falls: loyal (fights the enemy) or broken (fights both sides).
+- **Basic building** — a free building anyone can build (slowly); guarantees a town can always restart (docs/09).
+- **Ladder** — the ordered upgrade steps of a building type, upgraded in place (e.g. burrow → hovel → house → mansion).
+- **Rank demand** — the minimum housing a character's rank expects; housed below it, the character works worse.
 - **Role knowledge** — meta-permanent record that a role has been unlocked; survives wipes.
 - **Town layer** — the reset layer: buildings, layout, stockpile, squad goblins.
 - **Wipe** — deletion of the town layer after a failed run or voluntary migration.
@@ -117,6 +120,7 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 
 ## Changelog
 
+- 2026-12-12 — Glossary: Basic building, Ladder, Rank demand (docs/09 rev. 2, user-approved).
 - 2026-12-12 — Glossary: Natural forces, Kind, Stance, Light level, Binder, Mystic, Thrall, Loyalty roll (docs/15, user-approved).
 - 2026-12-12 — Glossary: Class, Calling, Hybrid class, Multiclass added (docs/14, user-approved).
 - 2026-12-12 — Glossary: Rank lists 15 ranks; Species, Side, Deepkin, Highfolk, Independent tribe, Alliance added (docs/12 rev. 2, docs/13; user-approved).
