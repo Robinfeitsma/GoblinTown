@@ -20,7 +20,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.StockpileFull.class),
         @JsonSubTypes.Type(SimEvent.SiteCancelled.class),
         @JsonSubTypes.Type(SimEvent.BuildingUpgraded.class),
-        @JsonSubTypes.Type(SimEvent.MemberJoined.class)
+        @JsonSubTypes.Type(SimEvent.MemberJoined.class),
+        @JsonSubTypes.Type(SimEvent.CharacterPromoted.class)
 })
 public sealed interface SimEvent {
 
@@ -61,6 +62,13 @@ public sealed interface SimEvent {
      *  free home ({@link #ROUTE_HOME}) or recruited at the hall
      *  ({@link #ROUTE_HALL}). */
     record MemberJoined(long tick, String memberId, String name, String route) implements SimEvent {
+    }
+
+    /** A member's renown reached the next rank's threshold at {@code tick}
+     *  (docs/12: the town-work trickle promotes at the crossing tick, also
+     *  offline). Marks arrive with the run system. */
+    record CharacterPromoted(long tick, String memberId, String name, int rank, String rankName)
+            implements SimEvent {
     }
 
     /** Joining route: a free home slot drew a wanderer (docs/16 OQ-2). */

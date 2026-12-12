@@ -164,6 +164,7 @@ final class HeadlessRunner {
                     Files.newInputStream(buildingsPath.resolveSibling("personnel.json")),
                     Files.newInputStream(buildingsPath.resolveSibling("classes.json")),
                     Files.newInputStream(buildingsPath.resolveSibling("names.json")),
+                    Files.newInputStream(buildingsPath.resolveSibling("ranks.json")),
                     balance, buildings);
             SimEngine engine;
             if (loadPath != null) {

@@ -48,7 +48,7 @@ Key invariants:
 - **Determinism (H1/H2)**: ticks are the only time in `sim` (60 ticks/s, `Balance.TICKS_PER_SECOND`); no clock, no float/double (`NoFloatingPointInSimTest` enforces), no I/O outside the save layer, no static mutable singletons. Speed controls only change ticks-per-frame.
 - **Fixed point (DR-0003)**: Q32.32 in `long` via `Fixed`. Per-tick rates are truncated once at load — compute expected test values via `amountPerTickFixed()`, not by hand.
 - **Catch-up must equal tick-by-tick exactly**, including event timeline byte-identity (`CatchUpEquivalenceTest`).
-- **Data tables (H5)**: all game constants live in `data/*.json` (`economy.json`, `buildings.json`; people tables `personnel.json`, `classes.json`, `names.json`, read by the CLI from the buildings table's folder). `data/` is on the `sim` and `headless` test classpaths, so tests use the real shipped tables; synthetic tables only for edge cases. Expected values derive from design docs + real tables.
+- **Data tables (H5)**: all game constants live in `data/*.json` (`economy.json`, `buildings.json`; people tables `personnel.json`, `classes.json`, `names.json`, `ranks.json`, read by the CLI from the buildings table's folder). `data/` is on the `sim` and `headless` test classpaths, so tests use the real shipped tables; synthetic tables only for edge cases. Expected values derive from design docs + real tables.
 - Canonical save JSON sorts keys alphabetically; `SaveCodec.stateHash` is the determinism hash.
 - Engine never owns state: renderers read sim snapshots, input becomes commands, the game loop calls `sim.tick(n)`.
 

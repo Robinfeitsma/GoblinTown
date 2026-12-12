@@ -110,7 +110,7 @@ final class TestSupport {
     /** The people tables from data/ (docs/16). */
     static People people() {
         return People.fromJson(resource("/personnel.json"), resource("/classes.json"),
-                resource("/names.json"), balance(), buildings());
+                resource("/names.json"), resource("/ranks.json"), balance(), buildings());
     }
 
     private static java.io.InputStream resource(String name) {

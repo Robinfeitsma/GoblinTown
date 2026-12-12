@@ -51,8 +51,13 @@ import java.util.Map;
  * (wanderers) and the hall (recruits); a homeless member digs its own home
  * before working again; Foragers make food. Arrivals are events at
  * computable ticks — catch-up segments end at the earliest completion OR
- * arrival, so the closed form stays exact. Tick phases: roles →
+ * arrival, so the closed form stays exact. Tick phases: roles → renown →
  * construction → arrivals.
+ *
+ * <p>Ranks (docs/12, docs/16 step 3): each working member adds its own
+ * rate, scaled by its rank through the role's production weight; every
+ * member with any job earns renown and is promoted on the tick it crosses
+ * the next threshold. Promotions are catch-up boundaries too.
  */
 public final class SimEngine {
 
@@ -98,9 +103,10 @@ public final class SimEngine {
     private final List<Member> members;
     private long nextMemberSerial;
     private Long recruitDueTick;
-    /** Derived: role → resource → working members making it (a class may
-     *  make another resource than its role, docs/14 Forager). */
-    private final Map<String, Map<String, Integer>> producers = new LinkedHashMap<>();
+    /** Derived: role → resource → summed Q32.32 per-tick rate of the
+     *  working members making it (rank-scaled, docs/12; a class may make
+     *  another resource than its role, docs/14 Forager). */
+    private final Map<String, Map<String, Long>> producers = new LinkedHashMap<>();
     private final Map<String, Integer> resourceIndex = new HashMap<>();
 
     /**
@@ -367,7 +373,8 @@ public final class SimEngine {
         long remaining = n;
         while (remaining > 0) {
             tick = start;
-            long boundary = Math.min(earliestCompletionOffset(), earliestArrivalOffset()); // ≥ 1
+            long boundary = Math.min(Math.min(earliestCompletionOffset(), earliestArrivalOffset()),
+                    earliestPromotionOffset()); // ≥ 1
             long length = Math.min(remaining, boundary);
             for (Balance.RoleDef role : balance.roles()) {
                 int workers = assignments.get(role.id());
@@ -376,6 +383,7 @@ public final class SimEngine {
                 }
             }
             produceSegment(start, length);
+            accrueRenown(length);
             // construction phase for each of the `length` ticks (index loop:
             // entries are REPLACED in place here, never removed)
             for (int i = 0; i < buildSites.size(); i++) {
@@ -390,6 +398,7 @@ public final class SimEngine {
                 buildSites.set(i, site.withProgress(progressed));
             }
             tick = start + length;
+            promotions(start + length);
             completeReachingSites(start + length);
             arrivals(start + length);
             start += length;
@@ -415,10 +424,12 @@ public final class SimEngine {
                 continue;
             }
             accrueXp(role, workers);
-            for (Map.Entry<String, Integer> made : producers.get(role.id()).entrySet()) {
-                produce(role, made.getKey(), made.getValue());
+            for (Map.Entry<String, Long> made : producers.get(role.id()).entrySet()) {
+                produce(made.getKey(), made.getValue());
             }
         }
+        accrueRenown(1);
+        promotions(tick);
         construct();
         arrivals(tick);
     }
@@ -441,14 +452,14 @@ public final class SimEngine {
         roleLevel.put(role.id(), level);
     }
 
-    private void produce(Balance.RoleDef role, String resourceId, int workers) {
+    private void produce(String resourceId, long gainPerTick) {
         Balance.ResourceDef resource = balance.resource(resourceId);
         long cap = effectiveCap(resource.id());
         long amount = stockpile.get(resource.id());
         if (amount >= cap) {
             return;
         }
-        long next = amount + (long) workers * role.amountPerTickFixed();
+        long next = amount + gainPerTick;
         if (next >= cap) {
             events.add(new SimEvent.StockpileFull(tick, resource.id()));
             next = cap;
@@ -581,18 +592,16 @@ public final class SimEngine {
      */
     private void produceSegment(long segmentStart, long length) {
         for (Balance.RoleDef role : balance.roles()) {
-            for (Map.Entry<String, Integer> made : producers.get(role.id()).entrySet()) {
-                produceSegment(role, made.getKey(), made.getValue(), segmentStart, length);
+            for (Map.Entry<String, Long> made : producers.get(role.id()).entrySet()) {
+                produceSegment(made.getKey(), made.getValue(), segmentStart, length);
             }
         }
     }
 
-    private void produceSegment(Balance.RoleDef role, String resourceId, int workers,
-                                long segmentStart, long length) {
+    private void produceSegment(String resourceId, long gainPerTick, long segmentStart, long length) {
         Balance.ResourceDef resource = balance.resource(resourceId);
         long cap = effectiveCap(resource.id());
         long amount = stockpile.get(resource.id());
-        long gainPerTick = (long) workers * role.amountPerTickFixed();
         if (amount < cap && gainPerTick > 0) {
             long fillOffset = Fixed.ceilDiv(cap - amount, gainPerTick);
             if (fillOffset <= length) {
@@ -879,6 +888,91 @@ public final class SimEngine {
         return balance.role(m.roleId()).produces();
     }
 
+    /** A working member's per-tick output, Q32.32: the role's rate scaled
+     *  by {@code 100 % + (multiplier(rank) − 100 %) × weight} (docs/12
+     *  OQ-6), integer percent, truncated once. Grunt = the role's rate. */
+    private long memberRate(Member m) {
+        Balance.RoleDef role = balance.role(m.roleId());
+        if (!people.enabled() || role.rankWeightPercent() == 0) {
+            return role.amountPerTickFixed();
+        }
+        int multiplier = people.rank(m.rank()).multiplier();
+        int effective = 100 + (multiplier - 100) * role.rankWeightPercent() / 100;
+        return role.amountPerTickFixed() * effective / 100;
+    }
+
+    /** True while a member earns renown: any job (docs/16 step 3) — a role,
+     *  building, helping or digging. */
+    private static boolean hasJob(Member m) {
+        return m.roleId() != null || m.siteId() != null;
+    }
+
+    /** Adds {@code ticks} of the work trickle to every member with a job. */
+    private void accrueRenown(long ticks) {
+        if (!people.enabled()) {
+            return;
+        }
+        long gain = people.workRenownPerTickFixed() * ticks;
+        if (gain == 0) {
+            return;
+        }
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            if (hasJob(m)) {
+                members.set(i, m.withRenown(m.renown() + gain));
+            }
+        }
+    }
+
+    private boolean promotable(Member m) {
+        return m.rank() < people.rankCap(m.hero())
+                && m.renown() >= Fixed.fromUnits(people.rank(m.rank() + 1).renown());
+    }
+
+    /** Promotes every member whose renown reached its next rank (id order,
+     *  one rung per pass until none is left); output changes from the next
+     *  tick. */
+    private void promotions(long atTick) {
+        if (!people.enabled()) {
+            return;
+        }
+        boolean changed = false;
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            while (promotable(m)) {
+                m = m.withRank(m.rank() + 1);
+                members.set(i, m);
+                events.add(new SimEvent.CharacterPromoted(atTick, m.id(), m.name(), m.rank(),
+                        people.rank(m.rank()).name()));
+                changed = true;
+            }
+        }
+        if (changed) {
+            recount();
+        }
+    }
+
+    /** Ticks (≥ 1) until the next promotion by the work trickle; MAX when
+     *  none can happen. */
+    private long earliestPromotionOffset() {
+        if (!people.enabled()) {
+            return Long.MAX_VALUE;
+        }
+        long gain = people.workRenownPerTickFixed();
+        if (gain <= 0) {
+            return Long.MAX_VALUE;
+        }
+        long earliest = Long.MAX_VALUE;
+        for (Member m : members) {
+            if (!hasJob(m) || m.rank() >= people.rankCap(m.hero())) {
+                continue;
+            }
+            long needed = Fixed.fromUnits(people.rank(m.rank() + 1).renown()) - m.renown();
+            earliest = Math.min(earliest, Math.max(1, Fixed.ceilDiv(needed, gain)));
+        }
+        return earliest;
+    }
+
     /** Creates a fresh step-1 site of {@code type} (no checks, no cost: the
      *  free homes the engine digs on its own). */
     private String addSite(String type) {
@@ -1019,7 +1113,7 @@ public final class SimEngine {
         }
         producers.clear();
         for (Balance.RoleDef role : balance.roles()) {
-            producers.put(role.id(), new java.util.TreeMap<>(
+            producers.put(role.id(), new java.util.TreeMap<String, Long>(
                     Comparator.comparingInt(r -> resourceIndex.getOrDefault(r, Integer.MAX_VALUE))));
         }
         Map<String, Integer> onSiteBuild = new HashMap<>();
@@ -1029,7 +1123,7 @@ public final class SimEngine {
                 assignments.merge(m.roleId(), 1, Integer::sum);
                 String made = balance.hasRole(m.roleId()) ? producedBy(m) : null;
                 if (made != null) {
-                    producers.get(m.roleId()).merge(made, 1, Integer::sum);
+                    producers.get(m.roleId()).merge(made, memberRate(m), Long::sum);
                 }
             }
             if (m.siteId() != null) {
@@ -1422,6 +1516,9 @@ public final class SimEngine {
         if (event instanceof SimEvent.MemberJoined) {
             return Integer.MAX_VALUE / 2 + 1; // arrivals phase runs after construction
         }
+        if (event instanceof SimEvent.CharacterPromoted) {
+            return Integer.MAX_VALUE / 4; // renown phase: after roles, before construction
+        }
         return Integer.MAX_VALUE; // SiteCancelled (command-time, last resort)
     }
 
@@ -1447,6 +1544,9 @@ public final class SimEngine {
         if (event instanceof SimEvent.MemberJoined) {
             return 3; // arrivals: member serial order, below
         }
+        if (event instanceof SimEvent.CharacterPromoted) {
+            return 5; // renown phase: member serial order, below
+        }
         return 4; // SiteCancelled
     }
 
@@ -1463,6 +1563,8 @@ public final class SimEngine {
             id = upgraded.buildingId();
         } else if (event instanceof SimEvent.MemberJoined joined) {
             id = joined.memberId(); // arrivals run in serial order
+        } else if (event instanceof SimEvent.CharacterPromoted promoted) {
+            id = promoted.memberId(); // promotions run in serial order
         } else if (event instanceof SimEvent.StockpileFull full) {
             // one role may fill two resources in a tick (Forager): the role
             // loop produces them in resource-table order

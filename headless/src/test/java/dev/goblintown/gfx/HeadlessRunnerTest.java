@@ -100,7 +100,7 @@ class HeadlessRunnerTest {
     private static final long FOUNDING_END = 25_200;
 
     private static People people(Balance balance, Buildings buildings) {
-        return People.fromJson(table("/personnel.json"), table("/classes.json"), table("/names.json"),
+        return People.fromJson(table("/personnel.json"), table("/classes.json"), table("/names.json"), table("/ranks.json"),
                 balance, buildings);
     }
 
@@ -168,16 +168,16 @@ class HeadlessRunnerTest {
 
     @Test
     void cliUpgradesInPlaceWithTheHero() throws Exception {
-        // 2 gatherers × 18 wood/min: 450 wood after 45 000 ticks (+100 for
-        // truncation); the Mason hero builds the wood camp alone: 4 500
-        // points at 1 per tick
+        // seed 7 rolls two Wretch gatherers: 18 wood/min × 88 % each (docs/12
+        // rank weight 20 %) → 450 wood after ~51 100 ticks; wait 60 000. The
+        // Mason hero builds the wood camp alone: 4 500 points at 1 per tick
         String output = run(founded(7,
-                "--ticks", "45100",
+                "--ticks", "60000",
                 "--upgrade", "gathering-spot-000002",
                 "--assign-site", "m-000001=gathering-spot-000002",
                 "--ticks", "4500",
                 "--timeline"));
-        long expected = FOUNDING_END + 45_100 + 4_500;
+        long expected = FOUNDING_END + 60_000 + 4_500;
         assertThat(output).contains("BuildingUpgraded[tick=" + expected
                 + ", buildingId=gathering-spot-000002, fromType=gathering-spot, toType=wood-camp]");
         // a gatherer can't build a non-basic site; builders need the role
@@ -282,23 +282,26 @@ class HeadlessRunnerTest {
         // seed 99 rolls a Woodcutter and a Shieldbearer: both gatherers make
         // wood (a class only changes its own calling's output, docs/14)
         // the same span through the sim directly: counts come from the sim,
-        // the wood figures from docs/08 rev. 2 (2 gatherers x 18 wood/min =
-        // 36 wood/min → the 900-wood cap fills after 25 min = +00:25:00)
+        // the wood figures from docs/08 rev. 2 and docs/12 (18 wood/min ×
+        // 110 % + 18 = 37.8 wood/min → the 900-wood cap fills at tick
+        // offset 85 715 = +00:23:48)
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
         SimEngine engine = foundedEngine(balance, buildings, 99L);
         GameState before = engine.snapshot();
         assertThat(before.members()).extracting(m -> m.classId())
                 .containsExactly("mason", "woodcutter", "shieldbearer");
+        // a Marked (150 % → 110 % output) and a Grunt (100 %): 37.8 wood/min
+        assertThat(before.members()).extracting(m -> m.rank()).containsExactly(3, 5, 3);
         engine.catchUp(100_000);
         ReturnReport report = ReturnReport.between(before, engine.snapshot(), balance, buildings);
 
         // 100 000 ticks = 1 666 s → "27m" (minutes floor)
         assertThat(output).contains("report  Away 27m · +900 wood · "
-                + report.levelUps() + " level-ups · wood full since +00:25:00\n");
+                + report.levelUps() + " level-ups · wood full since +00:23:48\n");
         List<String> rows = output.lines().filter(l -> l.startsWith("row     ")).toList();
         assertThat(rows).hasSize(report.events().size());
-        assertThat(rows).contains("row     +00:25:00  wood storage full");
+        assertThat(rows).contains("row     +00:23:48  wood storage full");
         // the report never changes the run itself: hash as without --report
         String plain = run(founded(99, "--catch-up", "100000"));
         assertThat(hashOf(output)).isEqualTo(hashOf(plain));

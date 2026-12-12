@@ -243,6 +243,36 @@ split elsewhere, hybrids ⅓. Choices the docs did not fix:
     hall at about tick 81,000 and finishes it at about 88,500 (≈ 25 min);
     docs/08 P4 aims at 10–20 min. Numbers stay `PLACEHOLDER`.
 
+### Implementation notes — step 3 (awaiting user approval)
+
+Step 3 landed 2026-12-12. User decisions taken into it: any job earns the
+renown trickle (a role, building, helping, digging); rank does not change
+building speed for now; no marks until the run system has mark pools
+(the row reads `<name> rose to <rank>`); housing rank demands come later
+with housing effects. Choices the docs did not fix:
+
+1. **Data:** the ladder lives in `data/ranks.json` (names, multipliers,
+   cumulative renown, behaviour and loot tiers, caps, renown per hour);
+   the production weight per role in `data/economy.json`
+   (`rankWeightProduction`: gatherer and miner 20 %, absent = 0).
+2. **Arithmetic:** a member's rate is the role's Q32.32 rate × the
+   effective percent, truncated once; a Grunt gets exactly the role's
+   rate. Renown is Q32.32; the per-tick gain (1 per hour) is truncated
+   once, so a promotion lands a few ticks after the exact hour.
+3. **Tick order:** roles → renown → construction → arrivals. A tick's
+   renown counts the job held at the tick's start; a promotion changes
+   output from the next tick. Same-tick promotions sort by member id.
+4. **Thresholds are cumulative from zero** (docs/12): a member spawned as
+   Marked starts at 0 renown and needs 260 to become Seasoned.
+5. **The hero** earns renown and is promoted like anyone, up to Mythic.
+6. **Return report:** `CharacterPromoted` row `<name> rose to <rank>` and
+   headline part "N promotions" (docs/12 §Return report, without marks).
+7. **Pacing:** three-quarters of goblins spawn as Wretch or Rabble (88 % /
+   92 % output), so the early game is a little slower: in the test build
+   order the goblin hall is affordable around tick 81,000 on some seeds,
+   later on others (or with a Forager rolled). Numbers stay
+   `PLACEHOLDER`.
+
 ## Open questions
 
 - **OQ-1 (founding size):** RESOLVED 2026-12-12 — **zero**: the hero
@@ -271,6 +301,8 @@ split elsewhere, hybrids ⅓. Choices the docs did not fix:
 
 ## Changelog
 
+- 2026-12-12 — Step 3 implemented (rank-scaled output, renown trickle, promotions);
+  implementation notes 1–7 await approval.
 - 2026-12-12 — Step 2 implementation notes 1–11 approved.
 - 2026-12-12 — Step 2 implemented (hero alone, joining, digging, Foragers, names,
   save v7); implementation notes 1–11 await approval.

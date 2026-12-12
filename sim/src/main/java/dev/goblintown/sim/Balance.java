@@ -51,7 +51,21 @@ public final class Balance {
             long unitsPerMinute,
             long xpPerSecond,
             long levelUpBaseXp,
-            long levelUpXpGrowth) {
+            long levelUpXpGrowth,
+            Integer rankWeightProduction) {
+
+        /** Without a rank weight (synthetic tables): rank never changes
+         *  output. */
+        public RoleDef(String id, String produces, long unitsPerMinute, long xpPerSecond,
+                       long levelUpBaseXp, long levelUpXpGrowth) {
+            this(id, produces, unitsPerMinute, xpPerSecond, levelUpBaseXp, levelUpXpGrowth, null);
+        }
+
+        /** docs/12 OQ-6: share of a rank's multiplier that reaches this
+         *  role's output, integer percent (0 when absent). */
+        public int rankWeightPercent() {
+            return rankWeightProduction == null ? 0 : rankWeightProduction;
+        }
 
         /** Per-tick production in Q32.32 fixed: rate·ONE/(60·60), truncated
          *  once, identically on every load (DR-0003; docs/08 rev. 2: rates

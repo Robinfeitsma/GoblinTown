@@ -1,0 +1,128 @@
+{
+  "$comment": "Rank ladder per docs/12 rev. 2 (approved). 'renown': cumulative renown needed to be promoted INTO this rank. 'multiplier': stat multiplier, integer percent. Caps: docs/12 OQ-8. 'workRenownPerHour': renown per hour of any job (docs/12 OQ-7; docs/16 step 3). All numbers except Grunt's 100 % are PLACEHOLDER.",
+  "memberCap": 12,
+  "heroCap": 15,
+  "workRenownPerHour": 1,
+  "ranks": [
+    {
+      "rank": 1,
+      "name": "Wretch",
+      "multiplier": 40,
+      "renown": 0,
+      "behaviour": "B1",
+      "loot": "L0"
+    },
+    {
+      "rank": 2,
+      "name": "Rabble",
+      "multiplier": 60,
+      "renown": 10,
+      "behaviour": "B1",
+      "loot": "L0"
+    },
+    {
+      "rank": 3,
+      "name": "Grunt",
+      "multiplier": 100,
+      "renown": 30,
+      "behaviour": "B2",
+      "loot": "L1"
+    },
+    {
+      "rank": 4,
+      "name": "Blooded",
+      "multiplier": 125,
+      "renown": 80,
+      "behaviour": "B2",
+      "loot": "L1"
+    },
+    {
+      "rank": 5,
+      "name": "Marked",
+      "multiplier": 150,
+      "renown": 150,
+      "behaviour": "B3",
+      "loot": "L2"
+    },
+    {
+      "rank": 6,
+      "name": "Seasoned",
+      "multiplier": 185,
+      "renown": 260,
+      "behaviour": "B3",
+      "loot": "L2"
+    },
+    {
+      "rank": 7,
+      "name": "Veteran",
+      "multiplier": 220,
+      "renown": 380,
+      "behaviour": "B4",
+      "loot": "L3"
+    },
+    {
+      "rank": 8,
+      "name": "Elite",
+      "multiplier": 260,
+      "renown": 500,
+      "behaviour": "B4",
+      "loot": "L3"
+    },
+    {
+      "rank": 9,
+      "name": "Hardened",
+      "multiplier": 310,
+      "renown": 800,
+      "behaviour": "B4",
+      "loot": "L4"
+    },
+    {
+      "rank": 10,
+      "name": "Champion",
+      "multiplier": 400,
+      "renown": 1500,
+      "behaviour": "B5",
+      "loot": "L4"
+    },
+    {
+      "rank": 11,
+      "name": "Warlord",
+      "multiplier": 520,
+      "renown": 4000,
+      "behaviour": "B6",
+      "loot": "L5"
+    },
+    {
+      "rank": 12,
+      "name": "Overlord",
+      "multiplier": 680,
+      "renown": 6500,
+      "behaviour": "B6",
+      "loot": "L5"
+    },
+    {
+      "rank": 13,
+      "name": "Dread",
+      "multiplier": 900,
+      "renown": 10000,
+      "behaviour": "B7",
+      "loot": "L6"
+    },
+    {
+      "rank": 14,
+      "name": "Ancient",
+      "multiplier": 1200,
+      "renown": 15000,
+      "behaviour": "B7",
+      "loot": "L6"
+    },
+    {
+      "rank": 15,
+      "name": "Mythic",
+      "multiplier": 1600,
+      "renown": 25000,
+      "behaviour": "B7",
+      "loot": "L7"
+    }
+  ]
+}

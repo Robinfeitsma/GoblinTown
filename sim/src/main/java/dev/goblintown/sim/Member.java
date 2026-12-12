@@ -90,6 +90,16 @@ public record Member(
                 roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
     }
 
+    public Member withRenown(long newRenown) {
+        return new Member(id, name, species, classId, secondClassId, rank, newRenown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+    }
+
+    public Member withRank(int newRank) {
+        return new Member(id, name, species, classId, secondClassId, newRank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+    }
+
     public Member withName(String newName) {
         return new Member(id, newName, species, classId, secondClassId, rank, renown, marks,
                 roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);

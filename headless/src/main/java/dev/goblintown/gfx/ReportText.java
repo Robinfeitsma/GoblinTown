@@ -57,6 +57,9 @@ final class ReportText {
         if (report.membersJoined() > 0) {
             parts.add(count(report.membersJoined(), "goblin joined", "goblins joined"));
         }
+        if (report.promotions() > 0) {
+            parts.add(count(report.promotions(), "promotion", "promotions"));
+        }
         if (report.levelUps() > 0) {
             parts.add(count(report.levelUps(), "level-up", "level-ups"));
         }
@@ -83,6 +86,9 @@ final class ReportText {
         }
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.CharacterPromoted promoted) {
+            return promoted.name() + " rose to " + promoted.rankName(); // docs/12; marks later
         }
         if (event instanceof SimEvent.MemberJoined joined) {
             return joined.name() + " joined ("

@@ -15,7 +15,8 @@ import java.util.Map;
  * The people tables (H5): {@code data/personnel.json} (joining, starting
  * loyalty, spawn-rank odds — docs/16, docs/17, docs/13),
  * {@code data/classes.json} (classes and spawn odds — docs/14) and
- * {@code data/names.json} (names — docs/16 OQ-8). Validated against the
+ * {@code data/names.json} (names — docs/16 OQ-8), {@code data/ranks.json}
+ * (the rank ladder — docs/12). Validated against the
  * economy and building tables at load (rules/02 §2).
  *
  * <p>{@link #none()} is the role-only stand-in for synthetic tests: no
@@ -47,6 +48,20 @@ public final class People {
         }
     }
 
+    /** One rung of the ladder (docs/12): multiplier in percent, cumulative
+     *  renown to be promoted into it. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record RankDef(int rank, String name, int multiplier, long renown, String behaviour, String loot) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    static final class RanksRaw {
+        public int memberCap;
+        public int heroCap;
+        public long workRenownPerHour;
+        public List<RankDef> ranks;
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     static final class PersonnelRaw {
         public String homelessDigs;
@@ -72,11 +87,15 @@ public final class People {
     private final List<ClassDef> classes;
     private final Map<String, ClassDef> classesById;
     private final Map<String, List<String>> names;
+    private final List<RankDef> ranks;
+    private final int memberCap;
+    private final int heroCap;
+    private final long workRenownPerHour;
 
     private People(boolean enabled, String homelessDigs, Route wanderer, Route hallRecruit,
                    Map<String, Map<Integer, Integer>> rankOdds,
                    Map<String, Map<String, Integer>> callings, int multiclassPermille,
-                   List<ClassDef> classes, Map<String, List<String>> names) {
+                   List<ClassDef> classes, Map<String, List<String>> names, RanksRaw ranks) {
         this.enabled = enabled;
         this.homelessDigs = homelessDigs;
         this.wanderer = wanderer;
@@ -92,19 +111,24 @@ public final class People {
             }
         }
         this.names = names;
+        this.ranks = ranks == null ? List.of() : List.copyOf(ranks.ranks);
+        this.memberCap = ranks == null ? 0 : ranks.memberCap;
+        this.heroCap = ranks == null ? 0 : ranks.heroCap;
+        this.workRenownPerHour = ranks == null ? 0 : ranks.workRenownPerHour;
     }
 
     /** Role-only tables (synthetic tests): no joining, no rolls. */
     public static People none() {
-        return new People(false, null, null, null, Map.of(), Map.of(), 0, List.of(), Map.of());
+        return new People(false, null, null, null, Map.of(), Map.of(), 0, List.of(), Map.of(), null);
     }
 
     public static People fromJson(InputStream personnel, InputStream classesJson, InputStream namesJson,
-                                  Balance balance, Buildings buildings) {
+                                  InputStream ranksJson, Balance balance, Buildings buildings) {
         ObjectMapper mapper = new ObjectMapper();
         try {
             PersonnelRaw p = mapper.readValue(personnel, PersonnelRaw.class);
             ClassesRaw c = mapper.readValue(classesJson, ClassesRaw.class);
+            RanksRaw ladder = mapper.readValue(ranksJson, RanksRaw.class);
             Map<String, Object> rawNames = mapper.readValue(namesJson,
                     new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() { });
             Map<String, List<String>> names = new LinkedHashMap<>();
@@ -134,7 +158,7 @@ public final class People {
                 odds.put(e.getKey(), byRank);
             }
             People people = new People(true, p.homelessDigs, p.wanderer, p.hallRecruit, odds,
-                    c.callings, c.multiclassPermille, c.classes, names);
+                    c.callings, c.multiclassPermille, c.classes, names, ladder);
             people.validate(balance, buildings);
             return people;
         } catch (IOException e) {
@@ -177,6 +201,21 @@ public final class People {
                 }
             }
         }
+        if (ranks.isEmpty()) {
+            throw new IllegalArgumentException("ranks: the ladder is empty");
+        }
+        long previous = -1;
+        for (int i = 0; i < ranks.size(); i++) {
+            RankDef rank = ranks.get(i);
+            if (rank.rank() != i + 1 || rank.multiplier() <= 0 || rank.renown() <= previous) {
+                throw new IllegalArgumentException("ranks: rung " + (i + 1)
+                        + " must be numbered in order, with a positive multiplier and rising renown");
+            }
+            previous = rank.renown();
+        }
+        if (memberCap < 1 || heroCap < memberCap || heroCap > ranks.size() || workRenownPerHour < 0) {
+            throw new IllegalArgumentException("ranks: caps must satisfy 1 ≤ memberCap ≤ heroCap ≤ ladder");
+        }
         if (multiclassPermille < 0 || multiclassPermille > 1000) {
             throw new IllegalArgumentException("multiclassPermille must be 0..1000");
         }
@@ -184,6 +223,20 @@ public final class People {
 
     public boolean enabled() {
         return enabled;
+    }
+
+    public RankDef rank(int rank) {
+        return ranks.get(rank - 1);
+    }
+
+    /** docs/12 OQ-8: everyone caps at Overlord, the hero at Mythic. */
+    public int rankCap(boolean hero) {
+        return hero ? heroCap : memberCap;
+    }
+
+    /** Renown per tick of any job, Q32.32 (docs/12 OQ-7, truncated once). */
+    public long workRenownPerTickFixed() {
+        return Fixed.fromUnits(workRenownPerHour) / (3600L * Balance.TICKS_PER_SECOND);
     }
 
     public String homelessDigs() {
