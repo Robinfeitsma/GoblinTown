@@ -29,7 +29,7 @@ GoblinTown: idle / roguelite / isometric RTS-like RPG, libGDX + Java (DR-0001). 
 ./gradlew :headless:run --args="--seed 20260211 --assign gatherer=4 --ticks 60000 --catch-up 1668000 --timeline"
 ```
 
-Headless CLI options execute **in argument order** (commands interleave with time advances): `--balance`, `--buildings`, `--seed`, `--load`, `--build`, `--build-assign id=n` (builder-role workers), `--build-unassign`, `--build-help id=n` (helpers, basic buildings only), `--build-unhelp`, `--upgrade id`, `--cancel`, `--assign role=n`, `--unassign`, `--assign-member m-000001=role`, `--unassign-member id`, `--ticks`, `--catch-up`, `--save`, `--report`, `--timeline`. Any reported state should be reproducible from seed + command list.
+Headless CLI options execute **in argument order** (commands interleave with time advances): `--balance`, `--buildings`, `--seed`, `--load`, `--build`, `--build-assign id=n` (builder-role workers), `--build-unassign`, `--build-help id=n` (helpers, basic buildings only), `--build-unhelp`, `--upgrade id`, `--cancel`, `--assign role=n`, `--unassign`, `--assign-member m-000001=role`, `--unassign-member id`, `--hero-classes main,second`, `--assign-site m-000001=buildingId`, `--recruit`, `--ticks`, `--catch-up`, `--save`, `--report`, `--timeline`. Any reported state should be reproducible from seed + command list.
 
 JDK: Gradle wrapper 9.9.2 is committed; the JDK (Temurin 21) is set via `org.gradle.java.home` in `~/.gradle/gradle.properties`. Compile target is `--release 17`.
 
@@ -48,7 +48,7 @@ Key invariants:
 - **Determinism (H1/H2)**: ticks are the only time in `sim` (60 ticks/s, `Balance.TICKS_PER_SECOND`); no clock, no float/double (`NoFloatingPointInSimTest` enforces), no I/O outside the save layer, no static mutable singletons. Speed controls only change ticks-per-frame.
 - **Fixed point (DR-0003)**: Q32.32 in `long` via `Fixed`. Per-tick rates are truncated once at load — compute expected test values via `amountPerTickFixed()`, not by hand.
 - **Catch-up must equal tick-by-tick exactly**, including event timeline byte-identity (`CatchUpEquivalenceTest`).
-- **Data tables (H5)**: all game constants live in `data/*.json` (`economy.json`, `buildings.json`). `data/` is on the `sim` and `headless` test classpaths, so tests use the real shipped tables; synthetic tables only for edge cases. Expected values derive from design docs + real tables.
+- **Data tables (H5)**: all game constants live in `data/*.json` (`economy.json`, `buildings.json`; people tables `personnel.json`, `classes.json`, `names.json`, read by the CLI from the buildings table's folder). `data/` is on the `sim` and `headless` test classpaths, so tests use the real shipped tables; synthetic tables only for edge cases. Expected values derive from design docs + real tables.
 - Canonical save JSON sorts keys alphabetically; `SaveCodec.stateHash` is the determinism hash.
 - Engine never owns state: renderers read sim snapshots, input becomes commands, the game loop calls `sim.tick(n)`.
 

@@ -48,6 +48,8 @@ import java.util.Map;
  *                           states: the engine then materializes members
  *                           from the counts (docs/16 OQ-6)
  * @param nextMemberSerial   monotonically increasing serial for member ids
+ * @param recruitDueTick     tick the pending hall recruit arrives
+ *                           (docs/16), or {@code null} when none is pending
  */
 public record GameState(
         long tick,
@@ -62,7 +64,8 @@ public record GameState(
         Map<String, Integer> helperAssignments,
         long nextBuildingSerial,
         List<Member> members,
-        long nextMemberSerial) {
+        long nextMemberSerial,
+        Long recruitDueTick) {
 
     public GameState {
         // pre-v5 shapes and hand-built test states may omit helpers
@@ -77,7 +80,7 @@ public record GameState(
                      Map<String, Integer> builderAssignments,
                      Map<String, Integer> helperAssignments, long nextBuildingSerial) {
         this(tick, stockpile, assignments, roleXp, roleLevel, rngState, events, buildings,
-                builderAssignments, helperAssignments, nextBuildingSerial, null, 0L);
+                builderAssignments, helperAssignments, nextBuildingSerial, null, 0L, null);
     }
 
     public static GameState initial(Balance balance, long seed) {
@@ -101,7 +104,7 @@ public record GameState(
         members.add(Personnel.hero(0L));
         return new GameState(0L, stock, assigned, xp, level, seed, new ArrayList<>(),
                 new ArrayList<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), 1L,
-                members, 2L);
+                members, 2L, null);
     }
 
     /** Deep copy — used by tests and by the save/restore path. */
@@ -111,6 +114,6 @@ public record GameState(
                 new ArrayList<>(events), new ArrayList<>(buildings),
                 new LinkedHashMap<>(builderAssignments), new LinkedHashMap<>(helperAssignments),
                 nextBuildingSerial, members == null ? null : new ArrayList<>(members),
-                nextMemberSerial);
+                nextMemberSerial, recruitDueTick);
     }
 }

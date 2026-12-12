@@ -3,6 +3,7 @@ package dev.goblintown.gfx;
 import dev.goblintown.sim.Balance;
 import dev.goblintown.sim.Buildings;
 import dev.goblintown.sim.GameState;
+import dev.goblintown.sim.People;
 import dev.goblintown.sim.ReturnReport;
 import dev.goblintown.sim.SaveCodec;
 import dev.goblintown.sim.SimEngine;
@@ -75,13 +76,33 @@ class HeadlessRunnerTest {
         return Balance.class.getResourceAsStream(name);
     }
 
-    /** The founding (docs/09 rev. 2): a gathering spot built by 8 helpers
-     *  (3 600 points ÷ 4 per tick = 900 ticks), then 2 gatherers. */
+    /**
+     * The founding (docs/16 step 2): the hero alone, a Mason (full speed,
+     * 3 600 ticks per basic building), digs its home, then builds a
+     * gathering spot and two burrows; each burrow draws a wanderer 10 800
+     * ticks (3 min) after it completes — at 21 600 and 25 200. Both become
+     * gatherers at tick 25 200.
+     */
     private static final String[] FOUNDING = {
+            "--hero-classes", "mason,woodcutter",
+            "--ticks", "3600",
             "--build", "gathering-spot",
-            "--build-help", "gathering-spot-000001=8",
-            "--ticks", "900",
+            "--assign-site", "m-000001=gathering-spot-000002",
+            "--ticks", "3600",
+            "--build", "burrow",
+            "--assign-site", "m-000001=burrow-000003",
+            "--ticks", "3600",
+            "--build", "burrow",
+            "--assign-site", "m-000001=burrow-000004",
+            "--ticks", "14400",
             "--assign", "gatherer=2"};
+
+    private static final long FOUNDING_END = 25_200;
+
+    private static People people(Balance balance, Buildings buildings) {
+        return People.fromJson(table("/personnel.json"), table("/classes.json"), table("/names.json"),
+                balance, buildings);
+    }
 
     private static String[] args(String[] head, String... tail) {
         String[] all = new String[head.length + tail.length];
@@ -95,10 +116,18 @@ class HeadlessRunnerTest {
     }
 
     private static SimEngine foundedEngine(Balance balance, Buildings buildings, long seed) {
-        SimEngine engine = SimEngine.newGame(balance, buildings, seed);
+        SimEngine engine = SimEngine.newGame(balance, buildings, people(balance, buildings), seed);
+        engine.execute(new Command.ChooseHeroClasses("mason", "woodcutter"));
+        engine.tick(3600);
         engine.execute(new Command.Build("gathering-spot"));
-        engine.execute(new Command.AssignHelpers("gathering-spot-000001", 8));
-        engine.tick(900);
+        engine.execute(new Command.AssignMemberToSite("m-000001", "gathering-spot-000002"));
+        engine.tick(3600);
+        engine.execute(new Command.Build("burrow"));
+        engine.execute(new Command.AssignMemberToSite("m-000001", "burrow-000003"));
+        engine.tick(3600);
+        engine.execute(new Command.Build("burrow"));
+        engine.execute(new Command.AssignMemberToSite("m-000001", "burrow-000004"));
+        engine.tick(14400);
         engine.execute(new Command.AssignWorkers("gatherer", 2));
         return engine;
     }
@@ -107,7 +136,8 @@ class HeadlessRunnerTest {
     void cliMatchesTheEngineBitForBit() throws Exception {
         String cliOutput = run(founded(20260211, "--ticks", "6000"));
         assertThat(cliOutput).contains("tier    0");
-        assertThat(cliOutput).contains("defence 0  residents 0");
+        assertThat(cliOutput).contains("defence 0  residents 3"); // hero's burrow + 2 burrows
+        assertThat(cliOutput).contains("members 3  idle 1"); // the hero
 
         // the same world built directly through the engine API
         Balance balance = Balance.fromJson(table("/economy.json"));
@@ -120,52 +150,50 @@ class HeadlessRunnerTest {
 
     @Test
     void cliCatchUpEqualsCliTickCountingIncludingConstruction() throws Exception {
-        // the founding site completes inside a closed-form window on one side
+        // the same founding with every wait in closed form: the hero's
+        // burrow, three sites and two wanderer arrivals land inside catch-up
+        // windows (docs/16: arrivals are catch-up events)
         String live = run(founded(20260211, "--ticks", "6000"));
-        String blended = run(withTables(
-                "--seed", "20260211",
-                "--build", "gathering-spot",
-                "--build-help", "gathering-spot-000001=8",
-                "--catch-up", "900",
-                "--assign", "gatherer=2",
-                "--catch-up", "6000"));
-
+        String[] blendedFounding = FOUNDING.clone();
+        for (int i = 0; i < blendedFounding.length; i++) {
+            if (blendedFounding[i].equals("--ticks")) {
+                blendedFounding[i] = "--catch-up";
+            }
+        }
+        String blended = run(withTables(args(args(new String[]{"--seed", "20260211"}, blendedFounding),
+                "--catch-up", "6000")));
         assertThat(hashOf(blended)).as("CLI catch-up vs CLI tick-counting")
                 .isEqualTo(hashOf(live));
     }
 
     @Test
-    void cliUpgradesInPlaceWithBuilders() throws Exception {
-        // lean-to for builder slots, 46 000 ticks of 2 gatherers (36/min →
-        // 450 wood at 45 000), then the spot becomes a wood camp: 4 500
-        // points ÷ 2 builders = 2 250 ticks
+    void cliUpgradesInPlaceWithTheHero() throws Exception {
+        // 2 gatherers × 18 wood/min: 450 wood after 45 000 ticks (+100 for
+        // truncation); the Mason hero builds the wood camp alone: 4 500
+        // points at 1 per tick
         String output = run(founded(7,
-                "--build", "builders-lean-to",
-                "--build-help", "builders-lean-to-000002=8",
-                "--ticks", "900",
-                "--assign", "builder=2",
                 "--ticks", "45100",
-                "--upgrade", "gathering-spot-000001",
-                "--build-assign", "gathering-spot-000001=2",
-                "--ticks", "2250",
+                "--upgrade", "gathering-spot-000002",
+                "--assign-site", "m-000001=gathering-spot-000002",
+                "--ticks", "4500",
                 "--timeline"));
-        assertThat(output).contains("BuildingUpgraded[tick=49150, buildingId=gathering-spot-000001,"
-                + " fromType=gathering-spot, toType=wood-camp]");
-        // helpers can't build a non-basic step; builders need the role
-        runFailing(founded(7, "--build", "trench", "--build-help", "trench-000002=1"));
-        runFailing(founded(7, "--build", "trench", "--build-assign", "trench-000002=1"));
+        long expected = FOUNDING_END + 45_100 + 4_500;
+        assertThat(output).contains("BuildingUpgraded[tick=" + expected
+                + ", buildingId=gathering-spot-000002, fromType=gathering-spot, toType=wood-camp]");
+        // a gatherer can't build a non-basic site; builders need the role
+        runFailing(founded(7, "--build", "trench", "--assign-site", "m-000002=trench-000005"));
+        runFailing(founded(7, "--build", "trench", "--build-assign", "trench-000005=1"));
     }
 
     @Test
     void cliAssignsNamedMembersIncludingTheHero() throws Exception {
-        // founding: hero + 8 helpers (stood down); the 2 gatherers by count
-        // are m-000002/3. The spot has 2 slots: free one by name, then put
-        // the hero on it (docs/16)
+        // the spot has 2 slots, both taken: free one by name, then put the
+        // hero on it (docs/16)
         String output = run(founded(20260211,
                 "--unassign-member", "m-000003",
                 "--assign-member", "m-000001=gatherer",
                 "--ticks", "60"));
-        assertThat(output).contains("members 9  idle 7");
+        assertThat(output).contains("members 3  idle 1");
 
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
@@ -178,6 +206,15 @@ class HeadlessRunnerTest {
         runFailing(founded(20260211, "--assign-member", "m-000001=gatherer")); // full
         runFailing(founded(20260211, "--assign-member", "m-000001"));
         runFailing(founded(20260211, "--unassign-member", "m-424242"));
+        runFailing(founded(20260211, "--assign", "gatherer=1"));               // nobody idle
+        runFailing(founded(20260211, "--hero-classes", "mason"));
+        runFailing(founded(20260211, "--assign-site", "m-000001"));
+    }
+
+    @Test
+    void cliRecruitNeedsTheHall() throws Exception {
+        String output = runFailing(founded(20260211, "--recruit"));
+        assertThat(output).contains("goblin hall");
     }
 
     @Test
@@ -216,10 +253,12 @@ class HeadlessRunnerTest {
                 "--seed", "5",
                 "--build", "burrow",
                 "--ticks", "100",
-                "--cancel", "burrow-000001",
+                "--cancel", "burrow-000002",
                 "--timeline"));
         assertThat(output).contains("SiteCancelled");
-        runFailing(founded(5, "--cancel", "gathering-spot-000001"));
+        runFailing(founded(5, "--cancel", "gathering-spot-000002"));
+        // nor the site a homeless member digs (docs/09 OQ-10)
+        runFailing(withTables("--seed", "5", "--cancel", "heros-burrow-000001"));
     }
 
     @Test
@@ -238,15 +277,19 @@ class HeadlessRunnerTest {
 
     @Test
     void reportPrintsHeadlineAndEveryTimelineRow() throws Exception {
-        String output = run(founded(20260211, "--report", "--catch-up", "100000"));
+        String output = run(founded(99, "--report", "--catch-up", "100000"));
 
+        // seed 99 rolls a Woodcutter and a Shieldbearer: both gatherers make
+        // wood (a class only changes its own calling's output, docs/14)
         // the same span through the sim directly: counts come from the sim,
         // the wood figures from docs/08 rev. 2 (2 gatherers x 18 wood/min =
         // 36 wood/min → the 900-wood cap fills after 25 min = +00:25:00)
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
-        SimEngine engine = foundedEngine(balance, buildings, 20260211L);
+        SimEngine engine = foundedEngine(balance, buildings, 99L);
         GameState before = engine.snapshot();
+        assertThat(before.members()).extracting(m -> m.classId())
+                .containsExactly("mason", "woodcutter", "shieldbearer");
         engine.catchUp(100_000);
         ReturnReport report = ReturnReport.between(before, engine.snapshot(), balance, buildings);
 
@@ -257,7 +300,7 @@ class HeadlessRunnerTest {
         assertThat(rows).hasSize(report.events().size());
         assertThat(rows).contains("row     +00:25:00  wood storage full");
         // the report never changes the run itself: hash as without --report
-        String plain = run(founded(20260211, "--catch-up", "100000"));
+        String plain = run(founded(99, "--catch-up", "100000"));
         assertThat(hashOf(output)).isEqualTo(hashOf(plain));
     }
 
@@ -289,5 +332,9 @@ class HeadlessRunnerTest {
                 .isEqualTo("wood storage full");
         assertThat(ReportText.rowText(new SimEvent.SiteCancelled(1, "food-larder-000001")))
                 .isEqualTo("construction cancelled (food-larder-000001)");
+        assertThat(ReportText.rowText(new SimEvent.MemberJoined(1, "m-000002", "Snikkit", SimEvent.ROUTE_HOME)))
+                .isEqualTo("Snikkit joined (drawn by a free home)");
+        assertThat(ReportText.rowText(new SimEvent.MemberJoined(1, "m-000003", "Nagg", SimEvent.ROUTE_HALL)))
+                .isEqualTo("Nagg joined (recruited at the hall)");
     }
 }

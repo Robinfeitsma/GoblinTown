@@ -46,6 +46,13 @@ import java.util.Map;
  * paths run on are derived from it by {@link #recount()} after every change
  * (commands, completions). Counts are constant between those events, so the
  * closed form is untouched (H2).
+ *
+ * <p>Personnel step 2 (docs/16, docs/09): members join by free homes
+ * (wanderers) and the hall (recruits); a homeless member digs its own home
+ * before working again; Foragers make food. Arrivals are events at
+ * computable ticks — catch-up segments end at the earliest completion OR
+ * arrival, so the closed form stays exact. Tick phases: roles →
+ * construction → arrivals.
  */
 public final class SimEngine {
 
@@ -61,6 +68,7 @@ public final class SimEngine {
 
     private final Balance balance;
     private final Buildings buildingsTable;
+    private final People people;
 
     /**
      * The canonical event order of {@code tickOnce}: by tick; at equal ticks
@@ -89,6 +97,11 @@ public final class SimEngine {
      *  maps above, which {@link #recount()} derives. */
     private final List<Member> members;
     private long nextMemberSerial;
+    private Long recruitDueTick;
+    /** Derived: role → resource → working members making it (a class may
+     *  make another resource than its role, docs/14 Forager). */
+    private final Map<String, Map<String, Integer>> producers = new LinkedHashMap<>();
+    private final Map<String, Integer> resourceIndex = new HashMap<>();
 
     /**
      * Effective caps cache (base caps + completed capacity bonuses), lazily
@@ -102,14 +115,28 @@ public final class SimEngine {
         return new SimEngine(balance, buildings, GameState.initial(balance, seed));
     }
 
+    /** Factory with the people tables (docs/16): the real game. */
+    public static SimEngine newGame(Balance balance, Buildings buildings, People people, long seed) {
+        return new SimEngine(balance, buildings, people, GameState.initial(balance, seed));
+    }
+
     /** Convenience for role-only tables (synthetic tests): no buildings. */
     public SimEngine(Balance balance, GameState state) {
         this(balance, Buildings.none(), state);
     }
 
+    /** Without people tables: no joining, no rolls (synthetic tests). */
     public SimEngine(Balance balance, Buildings buildings, GameState state) {
+        this(balance, buildings, People.none(), state);
+    }
+
+    public SimEngine(Balance balance, Buildings buildings, People people, GameState state) {
         this.balance = balance;
         this.buildingsTable = buildings;
+        this.people = people;
+        for (int i = 0; i < balance.resources().size(); i++) {
+            resourceIndex.put(balance.resources().get(i).id(), i);
+        }
         // eventRoleIndex: role position for RoleLevelUp; resourceId →
         // producing role's position for StockpileFull (both = position in
         // the tickOnce role loop).
@@ -120,11 +147,24 @@ public final class SimEngine {
                 this.eventRoleIndex.putIfAbsent(defs.get(i).produces(), i);
             }
         }
+        if (people.enabled()) {
+            // a class that makes another resource (Forager → food) reports
+            // its StockpileFull in its role's slot of the role loop
+            for (int i = 0; i < defs.size(); i++) {
+                for (Balance.ResourceDef r : balance.resources()) {
+                    for (People.ClassDef c : people.classesOf(defs.get(i).id(), Personnel.GOBLIN)) {
+                        if (r.id().equals(c.produces())) {
+                            this.eventRoleIndex.putIfAbsent(r.id(), i);
+                        }
+                    }
+                }
+            }
+        }
         this.eventOrder = Comparator
                 .comparingLong(SimEvent::tick)
                 .thenComparingInt(this::sourceRank)
                 .thenComparingInt(SimEngine::kindRank)
-                .thenComparingLong(SimEngine::buildingSerial);
+                .thenComparingLong(this::subOrder);
         this.tick = state.tick();
         this.stockpile = new LinkedHashMap<>(state.stockpile());
         this.assignments = new LinkedHashMap<>(state.assignments());
@@ -158,6 +198,16 @@ public final class SimEngine {
             this.members = new ArrayList<>(state.members());
             this.nextMemberSerial = state.nextMemberSerial();
         }
+        this.recruitDueTick = state.recruitDueTick();
+        if (people.enabled()) {
+            // load normalization (idempotent): names/classes for members
+            // without (docs/16 step-1 note 2), homeless settle, vacancies
+            backfill();
+            settleHomeless(tick);
+            for (int i = 0; i < buildSites.size(); i++) {
+                refreshVacancies(i, tick);
+            }
+        }
         recount();
     }
 
@@ -175,7 +225,7 @@ public final class SimEngine {
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState,
                 new ArrayList<>(events), new ArrayList<>(buildSites),
                 new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial,
-                new ArrayList<>(members), nextMemberSerial);
+                new ArrayList<>(members), nextMemberSerial, recruitDueTick);
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -204,6 +254,12 @@ public final class SimEngine {
             assignMember(assignMember.memberId(), balance.role(assignMember.roleId()));
         } else if (command instanceof Command.UnassignMember unassignMember) {
             unassignMember(unassignMember.memberId());
+        } else if (command instanceof Command.ChooseHeroClasses choose) {
+            chooseHeroClasses(choose.mainClassId(), choose.secondClassId());
+        } else if (command instanceof Command.AssignMemberToSite toSite) {
+            assignMemberToSite(toSite.memberId(), toSite.buildingId());
+        } else if (command instanceof Command.Recruit) {
+            recruit();
         } else {
             throw new IllegalArgumentException("unknown command: " + command);
         }
@@ -303,26 +359,22 @@ public final class SimEngine {
         }
         long startTick = tick;
 
-        // XP: linear growth → solve level boundaries exactly, once for the
-        // whole window — XP accrues regardless of caps or site state (docs/08
-        // OQ-2: XP continues while stockpiles are full; docs/09: builders
-        // accrue no XP, and builders were not producing anyway).
-        for (Balance.RoleDef role : balance.roles()) {
-            int workers = assignments.get(role.id());
-            if (workers > 0) {
-                solveLevelUps(role, workers, startTick, n);
-            }
-        }
-
-        // Production + construction: production runs at the caps of its
-        // segment; capacity bonuses only apply from the tick AFTER the
-        // completion (tick order roles → construction), so the closed form
-        // re-segments at the earliest completion offset and is exact.
+        // Segments end at the earliest site completion or member arrival:
+        // inside a segment every count is constant, so XP, production and
+        // progress are linear and solved exactly (H2). XP accrues regardless
+        // of caps (docs/08 OQ-2).
         long start = tick;
         long remaining = n;
         while (remaining > 0) {
-            long completionOffset = earliestCompletionOffset(); // ≥ 1
-            long length = Math.min(remaining, completionOffset);
+            tick = start;
+            long boundary = Math.min(earliestCompletionOffset(), earliestArrivalOffset()); // ≥ 1
+            long length = Math.min(remaining, boundary);
+            for (Balance.RoleDef role : balance.roles()) {
+                int workers = assignments.get(role.id());
+                if (workers > 0) {
+                    solveLevelUps(role, workers, start, (int) length);
+                }
+            }
             produceSegment(start, length);
             // construction phase for each of the `length` ticks (index loop:
             // entries are REPLACED in place here, never removed)
@@ -337,7 +389,9 @@ public final class SimEngine {
                 long progressed = needed <= length ? cost : site.progress() + rate * length;
                 buildSites.set(i, site.withProgress(progressed));
             }
+            tick = start + length;
             completeReachingSites(start + length);
+            arrivals(start + length);
             start += length;
             remaining -= length;
         }
@@ -361,11 +415,12 @@ public final class SimEngine {
                 continue;
             }
             accrueXp(role, workers);
-            if (role.produces() != null) {
-                produce(role, workers);
+            for (Map.Entry<String, Integer> made : producers.get(role.id()).entrySet()) {
+                produce(role, made.getKey(), made.getValue());
             }
         }
         construct();
+        arrivals(tick);
     }
 
     /** docs/08 rev. 2 (C3): a role with ≥ 1 worker gains xpPerSecond — the
@@ -386,8 +441,8 @@ public final class SimEngine {
         roleLevel.put(role.id(), level);
     }
 
-    private void produce(Balance.RoleDef role, int workers) {
-        Balance.ResourceDef resource = balance.resource(role.produces());
+    private void produce(Balance.RoleDef role, String resourceId, int workers) {
+        Balance.ResourceDef resource = balance.resource(resourceId);
         long cap = effectiveCap(resource.id());
         long amount = stockpile.get(resource.id());
         if (amount >= cap) {
@@ -454,7 +509,16 @@ public final class SimEngine {
             buildSites.set(index, site.upgraded());
             events.add(new SimEvent.BuildingUpgraded(atTick, site.id(), site.type(), site.upgradeTo()));
         }
+        // diggers move into the home they dug and go back to their job
+        // (docs/09 OQ-10); everyone else stands down
+        for (int m = 0; m < members.size(); m++) {
+            Member member = members.get(m);
+            if (member.on(site.id(), Member.TASK_DIG)) {
+                members.set(m, member.withHome(site.id()).withSite(null, null, atTick));
+            }
+        }
         leaveSite(site.id(), atTick);
+        refreshVacancies(index, atTick);
         capCache = null; // capacity bonuses / slots may have changed
     }
 
@@ -517,27 +581,311 @@ public final class SimEngine {
      */
     private void produceSegment(long segmentStart, long length) {
         for (Balance.RoleDef role : balance.roles()) {
-            if (role.produces() == null) {
-                continue;
-            }
-            int workers = assignments.get(role.id());
-            if (workers <= 0) {
-                continue;
-            }
-            Balance.ResourceDef resource = balance.resource(role.produces());
-            long cap = effectiveCap(resource.id());
-            long amount = stockpile.get(resource.id());
-            long gainPerTick = (long) workers * role.amountPerTickFixed();
-            if (amount < cap && gainPerTick > 0) {
-                long fillOffset = Fixed.ceilDiv(cap - amount, gainPerTick);
-                if (fillOffset <= length) {
-                    events.add(new SimEvent.StockpileFull(segmentStart + fillOffset, resource.id()));
-                    stockpile.put(resource.id(), cap);
-                } else {
-                    stockpile.put(resource.id(), amount + gainPerTick * length);
-                }
+            for (Map.Entry<String, Integer> made : producers.get(role.id()).entrySet()) {
+                produceSegment(role, made.getKey(), made.getValue(), segmentStart, length);
             }
         }
+    }
+
+    private void produceSegment(Balance.RoleDef role, String resourceId, int workers,
+                                long segmentStart, long length) {
+        Balance.ResourceDef resource = balance.resource(resourceId);
+        long cap = effectiveCap(resource.id());
+        long amount = stockpile.get(resource.id());
+        long gainPerTick = (long) workers * role.amountPerTickFixed();
+        if (amount < cap && gainPerTick > 0) {
+            long fillOffset = Fixed.ceilDiv(cap - amount, gainPerTick);
+            if (fillOffset <= length) {
+                events.add(new SimEvent.StockpileFull(segmentStart + fillOffset, resource.id()));
+                stockpile.put(resource.id(), cap);
+            } else {
+                stockpile.put(resource.id(), amount + gainPerTick * length);
+            }
+        }
+    }
+
+    /** Ticks (≥ 1) from now until the next member arrival (a wanderer drawn
+     *  by a free slot, or the pending hall recruit); MAX when none. */
+    private long earliestArrivalOffset() {
+        if (!people.enabled()) {
+            return Long.MAX_VALUE;
+        }
+        long earliest = Long.MAX_VALUE;
+        long wait = people.wandererTicks();
+        for (Building b : buildSites) {
+            if (!b.vacantSince().isEmpty()) {
+                earliest = Math.min(earliest, b.vacantSince().get(0) + wait - tick);
+            }
+        }
+        if (recruitDueTick != null) {
+            earliest = Math.min(earliest, recruitDueTick - tick);
+        }
+        return earliest;
+    }
+
+    // ------------------------------------------------------------------
+    // personnel: arrivals, rolls, homes (docs/16 step 2)
+    // ------------------------------------------------------------------
+
+    /**
+     * The arrivals phase at {@code atTick}: every free slot whose wait is
+     * over draws a wanderer (buildings in order, oldest slot first), then
+     * the pending hall recruit arrives — homeless, so it moves into a free
+     * slot or digs (docs/16 OQ-3).
+     */
+    private void arrivals(long atTick) {
+        if (!people.enabled()) {
+            return;
+        }
+        long wait = people.wandererTicks();
+        boolean changed = false;
+        for (int i = 0; i < buildSites.size(); i++) {
+            Building b = buildSites.get(i);
+            List<Long> vacant = new ArrayList<>(b.vacantSince());
+            while (!vacant.isEmpty() && vacant.get(0) + wait <= atTick) {
+                vacant.remove(0);
+                Member m = spawn(people.wandererAlignment(), atTick).withHome(b.id());
+                members.add(m);
+                events.add(new SimEvent.MemberJoined(atTick, m.id(), m.name(), SimEvent.ROUTE_HOME));
+                changed = true;
+            }
+            if (changed) {
+                buildSites.set(i, b.withVacancies(vacant));
+            }
+        }
+        if (recruitDueTick != null && recruitDueTick <= atTick) {
+            recruitDueTick = null;
+            Member m = spawn(people.recruitAlignment(), atTick);
+            members.add(m);
+            events.add(new SimEvent.MemberJoined(atTick, m.id(), m.name(), SimEvent.ROUTE_HALL));
+            settleHomeless(atTick);
+            changed = true;
+        }
+        if (changed) {
+            recount();
+        }
+    }
+
+    /** A new goblin with seeded rolls (docs/16): name, class (+ rare second
+     *  class), spawn rank, starting loyalty within the route's band. */
+    private Member spawn(List<Integer> alignmentBand, long atTick) {
+        String species = Personnel.GOBLIN;
+        String name = rollName(species);
+        String main = rollClass(species);
+        String second = rollSecondClass(species, main);
+        int rank = rollRank(species);
+        int low = alignmentBand.get(0);
+        int alignment = low + roll(alignmentBand.get(1) - low + 1);
+        return new Member(Personnel.memberId(nextMemberSerial++), name, species, main, second, rank,
+                0L, List.of(), null, null, null, null, alignment, null, atTick, false);
+    }
+
+    /** Members without a name get one, non-heroes without a class get one
+     *  (pre-step-2 members, docs/16 step-1 note 2). Id order. */
+    private void backfill() {
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            if (m.name() == null) {
+                m = m.withName(rollName(m.species()));
+            }
+            if (!m.hero() && m.classId() == null) {
+                String main = rollClass(m.species());
+                m = m.withClasses(main, rollSecondClass(m.species(), main));
+            }
+            members.set(i, m);
+        }
+    }
+
+    /** SplitMix64 over {@code rngState} (H1: the only randomness). */
+    private long nextRandom() {
+        rngState += 0x9E3779B97F4A7C15L;
+        long z = rngState;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+
+    /** Uniform-enough integer in [0, bound). */
+    private int roll(int bound) {
+        return (int) Long.remainderUnsigned(nextRandom(), bound);
+    }
+
+    private <K> K pickWeighted(Map<K, Integer> weights) {
+        int total = 0;
+        for (int w : weights.values()) {
+            total += w;
+        }
+        int r = roll(total);
+        for (Map.Entry<K, Integer> e : weights.entrySet()) {
+            r -= e.getValue();
+            if (r < 0) {
+                return e.getKey();
+            }
+        }
+        throw new IllegalStateException("weights exhausted");
+    }
+
+    private String rollName(String species) {
+        List<String> names = people.names(species);
+        return names.get(roll(names.size()));
+    }
+
+    /** docs/14 §Spawn roll: calling first, then a class of that role. */
+    private String rollClass(String species) {
+        String calling = pickWeighted(people.callings(species));
+        Map<String, Integer> weights = new LinkedHashMap<>();
+        for (People.ClassDef c : people.classesOf(calling, species)) {
+            weights.put(c.id(), c.weight());
+        }
+        return pickWeighted(weights);
+    }
+
+    /** The rare spawn multiclass (docs/14 OQ-4): a different second class. */
+    private String rollSecondClass(String species, String main) {
+        if (roll(1000) >= people.multiclassPermille()) {
+            return null;
+        }
+        for (int attempt = 0; attempt < 100; attempt++) {
+            String second = rollClass(species);
+            if (!second.equals(main)) {
+                return second;
+            }
+        }
+        return null;
+    }
+
+    private int rollRank(String species) {
+        return pickWeighted(new java.util.TreeMap<>(people.rankOdds(species)));
+    }
+
+    /**
+     * Every homeless member that is not digging settles, lowest id first
+     * (docs/09 OQ-10, docs/16): the hero moves into its hall-ladder home or
+     * digs the hero's burrow; anyone else takes the oldest free slot of a
+     * common home, else digs a new burrow. Diggers keep their role but stop
+     * working it until the home is done.
+     */
+    private void settleHomeless(long atTick) {
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            if (m.homeId() != null || m.digging()) {
+                continue;
+            }
+            if (m.hero()) {
+                settleHero(i, atTick);
+                continue;
+            }
+            int home = freeCommonHome();
+            if (home >= 0) {
+                Building b = buildSites.get(home);
+                members.set(i, m.withHome(b.id()));
+                if (!b.vacantSince().isEmpty()) {
+                    buildSites.set(home, b.withVacancies(b.vacantSince().subList(1, b.vacantSince().size())));
+                }
+            } else if (buildingsTable.has(people.homelessDigs())) {
+                String site = addSite(people.homelessDigs());
+                members.set(i, m.withSite(site, Member.TASK_DIG, atTick));
+            }
+        }
+        recount();
+    }
+
+    private void settleHero(int index, long atTick) {
+        Member hero = members.get(index);
+        for (Building b : buildSites) {
+            if (buildingsTable.type(b.type()).isHeroHome()) {
+                members.set(index, b.complete()
+                        ? hero.withHome(b.id())
+                        : hero.withSite(b.id(), Member.TASK_DIG, atTick));
+                return;
+            }
+        }
+        Buildings.BuildingDef start = buildingsTable.heroHomeStart();
+        if (start != null) {
+            members.set(index, hero.withSite(addSite(start.id()), Member.TASK_DIG, atTick));
+        }
+    }
+
+    /** Index of the first complete common home with a free slot, or −1. */
+    private int freeCommonHome() {
+        for (int i = 0; i < buildSites.size(); i++) {
+            Building b = buildSites.get(i);
+            Buildings.BuildingDef def = buildingsTable.type(b.type());
+            if (b.complete() && def.isCommonHome() && def.residentCount() > occupants(b.id())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private int occupants(String buildingId) {
+        int n = 0;
+        for (Member m : members) {
+            if (buildingId.equals(m.homeId())) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Keeps one vacancy per free slot of a complete common home: new free
+     *  slots open at {@code atTick}, surplus entries drop newest first. */
+    private void refreshVacancies(int index, long atTick) {
+        Building b = buildSites.get(index);
+        Buildings.BuildingDef def = buildingsTable.type(b.type());
+        int free = b.complete() && def.isCommonHome()
+                ? Math.max(0, def.residentCount() - occupants(b.id())) : 0;
+        if (b.vacantSince().size() == free) {
+            return;
+        }
+        List<Long> vacant = new ArrayList<>(b.vacantSince());
+        while (vacant.size() < free) {
+            vacant.add(atTick);
+        }
+        while (vacant.size() > free) {
+            vacant.remove(vacant.size() - 1);
+        }
+        buildSites.set(index, b.withVacancies(vacant));
+    }
+
+    /** True when a member digs at full speed: it holds the builder role,
+     *  or it is the hero with a builder class (docs/16 OQ-1). */
+    private boolean fullSpeedBuilder(Member m) {
+        String builderRole = buildingsTable.builderRole();
+        if (builderRole == null) {
+            return true;
+        }
+        if (builderRole.equals(m.roleId())) {
+            return true;
+        }
+        return m.hero() && people.enabled()
+                && (isClassOfRole(m.classId(), builderRole) || isClassOfRole(m.secondClassId(), builderRole));
+    }
+
+    private boolean isClassOfRole(String classId, String roleId) {
+        return classId != null && people.hasClass(classId)
+                && people.classDef(classId).role().equals(roleId);
+    }
+
+    /** The resource a working member makes: its main class's own resource
+     *  when the class belongs to that role (Forager), else the role's. */
+    private String producedBy(Member m) {
+        if (people.enabled() && m.classId() != null && people.hasClass(m.classId())) {
+            People.ClassDef c = people.classDef(m.classId());
+            if (c.produces() != null && c.role().equals(m.roleId())) {
+                return c.produces();
+            }
+        }
+        return balance.role(m.roleId()).produces();
+    }
+
+    /** Creates a fresh step-1 site of {@code type} (no checks, no cost: the
+     *  free homes the engine digs on its own). */
+    private String addSite(String type) {
+        String id = type + "-" + String.format("%06d", nextBuildingSerial);
+        nextBuildingSerial++;
+        buildSites.add(new Building(id, type, false, 0));
+        return id;
     }
 
     /** Ticks (≥ 1) until the FIRST site with builders completes; never
@@ -600,11 +948,14 @@ public final class SimEngine {
             left = idleHighestFirst(left, m -> role.id().equals(m.roleId()) && m.siteId() == null);
             for (int s = buildSites.size() - 1; s >= 0 && left > 0; s--) {
                 String siteId = buildSites.get(s).id();
-                left = idleHighestFirst(left, m -> role.id().equals(m.roleId()) && siteId.equals(m.siteId()));
+                left = idleHighestFirst(left, m -> role.id().equals(m.roleId()) && siteId.equals(m.siteId())
+                        && !m.digging());
             }
         } else {
-            idleHighestFirst(left, m -> role.id().equals(m.roleId()));
+            left = idleHighestFirst(left, m -> role.id().equals(m.roleId()) && !m.digging());
         }
+        // diggers holding the role lose it last and keep digging
+        idleHighestFirst(left, m -> role.id().equals(m.roleId()));
         recount();
     }
 
@@ -613,8 +964,9 @@ public final class SimEngine {
     private int idleHighestFirst(int count, java.util.function.Predicate<Member> which) {
         int left = count;
         for (int i = members.size() - 1; i >= 0 && left > 0; i--) {
-            if (which.test(members.get(i))) {
-                members.set(i, members.get(i).idled(tick));
+            Member m = members.get(i);
+            if (which.test(m)) {
+                members.set(i, m.digging() ? m.withRole(null, tick) : m.idled(tick));
                 left--;
             }
         }
@@ -623,10 +975,9 @@ public final class SimEngine {
 
     /**
      * Indices of {@code count} idle non-hero members, lowest id first
-     * (docs/16 §Assignment: deterministic). Step 1 has no joining yet: when
-     * too few are idle, stand-in goblins are drawn (Personnel) — today's
-     * unbounded pool, now as records. The hero is only ever assigned by
-     * name.
+     * (docs/16 §Assignment: deterministic); too few is an error. Without
+     * people tables (synthetic tests) stand-in goblins are drawn instead
+     * (Personnel). The hero is only ever assigned by name.
      */
     private List<Integer> takeIdle(int count) {
         List<Integer> picked = new ArrayList<>();
@@ -636,7 +987,12 @@ public final class SimEngine {
                 picked.add(i);
             }
         }
+        if (picked.size() < count && people.enabled()) {
+            throw new IllegalArgumentException("only " + picked.size() + " idle members (docs/16)");
+        }
         while (picked.size() < count) {
+            // without people tables (synthetic tests) nobody can join: the
+            // unbounded stand-in pool of docs/16 step 1 stays
             members.add(Personnel.standIn(nextMemberSerial++, tick));
             picked.add(members.size() - 1);
         }
@@ -661,15 +1017,25 @@ public final class SimEngine {
         for (Balance.RoleDef role : balance.roles()) {
             assignments.put(role.id(), 0);
         }
+        producers.clear();
+        for (Balance.RoleDef role : balance.roles()) {
+            producers.put(role.id(), new java.util.TreeMap<>(
+                    Comparator.comparingInt(r -> resourceIndex.getOrDefault(r, Integer.MAX_VALUE))));
+        }
         Map<String, Integer> onSiteBuild = new HashMap<>();
         Map<String, Integer> onSiteHelp = new HashMap<>();
         for (Member m : members) {
-            if (m.roleId() != null) {
+            if (m.working()) {
                 assignments.merge(m.roleId(), 1, Integer::sum);
+                String made = balance.hasRole(m.roleId()) ? producedBy(m) : null;
+                if (made != null) {
+                    producers.get(m.roleId()).merge(made, 1, Integer::sum);
+                }
             }
             if (m.siteId() != null) {
-                (Member.TASK_HELP.equals(m.siteTask()) ? onSiteHelp : onSiteBuild)
-                        .merge(m.siteId(), 1, Integer::sum);
+                boolean helps = Member.TASK_HELP.equals(m.siteTask())
+                        || (m.digging() && !fullSpeedBuilder(m));
+                (helps ? onSiteHelp : onSiteBuild).merge(m.siteId(), 1, Integer::sum);
             }
         }
         builders.clear();
@@ -700,6 +1066,7 @@ public final class SimEngine {
     private void assignMember(String memberId, Balance.RoleDef role) {
         int index = memberIndex(memberId);
         Member m = members.get(index);
+        requireNotDigging(m);
         if (role.id().equals(m.roleId()) && m.siteId() == null) {
             return;
         }
@@ -717,8 +1084,93 @@ public final class SimEngine {
     /** Takes one named member off its role and site: idle. */
     private void unassignMember(String memberId) {
         int index = memberIndex(memberId);
+        requireNotDigging(members.get(index));
         members.set(index, members.get(index).idled(tick));
         recount();
+    }
+
+    private static void requireNotDigging(Member m) {
+        if (m.digging()) {
+            throw new IllegalArgumentException(m.id() + " is digging its home first (docs/09 OQ-10)");
+        }
+    }
+
+    /** docs/14 OQ-5: once, two different classes open to the hero's species. */
+    private void chooseHeroClasses(String mainClassId, String secondClassId) {
+        if (!people.enabled()) {
+            throw new IllegalArgumentException("no class table loaded");
+        }
+        int index = -1;
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).hero()) {
+                index = i;
+            }
+        }
+        if (index < 0) {
+            throw new IllegalArgumentException("no hero");
+        }
+        Member hero = members.get(index);
+        if (hero.classId() != null) {
+            throw new IllegalArgumentException("the hero's classes are already chosen: " + hero.classId()
+                    + (hero.secondClassId() == null ? "" : ", " + hero.secondClassId()));
+        }
+        if (mainClassId.equals(secondClassId)) {
+            throw new IllegalArgumentException("main and second class must differ");
+        }
+        for (String id : List.of(mainClassId, secondClassId)) {
+            if (!people.hasClass(id) || !people.classDef(id).openTo(hero.species())) {
+                throw new IllegalArgumentException("not a class open to " + hero.species() + ": " + id);
+            }
+        }
+        members.set(index, hero.withClasses(mainClassId, secondClassId));
+        recount(); // a builder class changes the hero's digging speed
+    }
+
+    /** Puts a named member on a site (docs/16): builder-like members build
+     *  any site and keep their role; others help on basic sites and leave
+     *  their role. */
+    private void assignMemberToSite(String memberId, String buildingId) {
+        int index = memberIndex(memberId);
+        Member m = members.get(index);
+        requireNotDigging(m);
+        Building site = findSite(buildingId);
+        if (!site.underConstruction()) {
+            throw new IllegalArgumentException("cannot work on a completed building: " + buildingId);
+        }
+        String builderRole = buildingsTable.builderRole();
+        boolean builds = builderRole == null || builderRole.equals(m.roleId())
+                || (m.hero() && fullSpeedBuilder(m));
+        if (builds) {
+            Member placed = builderRole != null && builderRole.equals(m.roleId()) ? m : m.idled(tick);
+            members.set(index, placed.withSite(buildingId, Member.TASK_BUILD, tick));
+        } else {
+            if (!buildingsTable.type(site.targetType()).isBasic()) {
+                throw new IllegalArgumentException(site.targetType()
+                        + " is not basic: only builders can build it (docs/09 rev. 2)");
+            }
+            members.set(index, m.idled(tick).withSite(buildingId, Member.TASK_HELP, tick));
+        }
+        recount();
+    }
+
+    /** docs/16 OQ-2: the hall recruits one goblin at a time for its cost. */
+    private void recruit() {
+        if (!people.enabled()) {
+            throw new IllegalArgumentException("no personnel table loaded");
+        }
+        boolean hall = false;
+        for (Building b : buildSites) {
+            hall |= b.complete() && buildingsTable.type(b.type()).canRecruit();
+        }
+        if (!hall) {
+            throw new IllegalArgumentException("recruiting needs a complete goblin hall (docs/16)");
+        }
+        if (recruitDueTick != null) {
+            throw new IllegalArgumentException("a recruit is already on the way (arrives at tick "
+                    + recruitDueTick + ")");
+        }
+        pay(people.recruitCost(), "recruit");
+        recruitDueTick = tick + people.recruitTicks();
     }
 
     private void build(String buildingType) {
@@ -733,25 +1185,35 @@ public final class SimEngine {
                     + (def.requires() == null ? ": " + def.id()
                        : " (needs a completed " + def.requires() + "): " + def.id()));
         }
+        if (def.isUnique()) {
+            for (Building b : buildSites) {
+                if (buildingsTable.type(b.type()).ladderId().equals(def.ladderId())) {
+                    throw new IllegalArgumentException("building " + def.id()
+                            + " is unique: the town already has " + b.id() + " (docs/09)");
+                }
+            }
+        }
         pay(def);
-        String id = buildingType + "-" + String.format("%06d", nextBuildingSerial);
-        nextBuildingSerial++;
-        buildSites.add(new Building(id, buildingType, false, 0));
+        addSite(buildingType);
     }
 
     /** Validates affordability, then deducts the full cost (docs/09: no
      *  partial payment). */
     private void pay(Buildings.BuildingDef def) {
-        for (Buildings.CostEntry entry : def.cost()) {
+        pay(def.cost(), "building " + def.id());
+    }
+
+    private void pay(List<Buildings.CostEntry> cost, String what) {
+        for (Buildings.CostEntry entry : cost) {
             long needed = Fixed.fromUnits(entry.amount());
             if (stockpile.get(entry.resource()) < needed) {
-                throw new IllegalArgumentException("building " + def.id()
+                throw new IllegalArgumentException(what
                         + ": needs " + entry.amount() + " " + entry.resource()
                         + ", stockpile holds "
                         + Fixed.unitsFloor(stockpile.get(entry.resource())));
             }
         }
-        for (Buildings.CostEntry entry : def.cost()) {
+        for (Buildings.CostEntry entry : cost) {
             stockpile.put(entry.resource(),
                     stockpile.get(entry.resource()) - Fixed.fromUnits(entry.amount()));
         }
@@ -804,6 +1266,12 @@ public final class SimEngine {
         if (!site.underConstruction()) {
             throw new IllegalArgumentException(
                     "cannot cancel a completed building: " + buildingId);
+        }
+        for (Member m : members) {
+            if (m.on(buildingId, Member.TASK_DIG)) {
+                throw new IllegalArgumentException(m.id() + " is digging its home there: "
+                        + buildingId + " (docs/09 OQ-10)");
+            }
         }
         // Full refund (docs/09 OQ-2); may push stock above cap — production
         // still clamps at the cap, nothing clamps here
@@ -951,6 +1419,9 @@ public final class SimEngine {
         if (event instanceof SimEvent.BuildingFinished || event instanceof SimEvent.BuildingUpgraded) {
             return Integer.MAX_VALUE / 2; // construction phase runs AFTER roles
         }
+        if (event instanceof SimEvent.MemberJoined) {
+            return Integer.MAX_VALUE / 2 + 1; // arrivals phase runs after construction
+        }
         return Integer.MAX_VALUE; // SiteCancelled (command-time, last resort)
     }
 
@@ -973,19 +1444,29 @@ public final class SimEngine {
         if (event instanceof SimEvent.BuildingFinished || event instanceof SimEvent.BuildingUpgraded) {
             return 2; // one construction pass: list (= serial) order, below
         }
-        return 3; // SiteCancelled
+        if (event instanceof SimEvent.MemberJoined) {
+            return 3; // arrivals: member serial order, below
+        }
+        return 4; // SiteCancelled
     }
 
-    /** Creation serial of the building an event refers to (ids end in a
+    /** Same-tick order inside one phase. Construction: creation serial of the
+     *  building (ids end in a
      *  zero-padded serial): the construction pass runs in list = creation
      *  order, so same-tick construction events tie-break by serial — never
      *  by the id string, whose type prefix would reorder them (H1). */
-    private static long buildingSerial(SimEvent event) {
+    private long subOrder(SimEvent event) {
         String id;
         if (event instanceof SimEvent.BuildingFinished finished) {
             id = finished.buildingId();
         } else if (event instanceof SimEvent.BuildingUpgraded upgraded) {
             id = upgraded.buildingId();
+        } else if (event instanceof SimEvent.MemberJoined joined) {
+            id = joined.memberId(); // arrivals run in serial order
+        } else if (event instanceof SimEvent.StockpileFull full) {
+            // one role may fill two resources in a tick (Forager): the role
+            // loop produces them in resource-table order
+            return resourceIndex.getOrDefault(full.resourceId(), Integer.MAX_VALUE);
         } else {
             return 0;
         }

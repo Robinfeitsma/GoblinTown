@@ -130,13 +130,18 @@ class ReturnReportTest {
 
         SimEngine engine = new SimEngine(balance, table, stocked);
         engine.execute(new Command.AssignWorkers("builder", 2));
-        engine.execute(new Command.Build("goblin-hall"));
-        engine.execute(new Command.AssignBuilders("goblin-hall-000003", 2));
+        // docs/09: the hall ladder starts at the hero's burrow (stage 0); the
+        // goblin hall is its upgrade
+        engine.execute(new Command.Build("heros-burrow"));
+        engine.execute(new Command.AssignBuilders("heros-burrow-000003", 2));
+        engine.tick((int) Fixed.ceilDiv(table.type("heros-burrow").progressCostLong(), 2));
+        engine.execute(new Command.Upgrade("heros-burrow-000003"));
+        engine.execute(new Command.AssignBuilders("heros-burrow-000003", 2));
         GameState before = engine.snapshot();
         engine.tick((int) Fixed.ceilDiv(table.type("goblin-hall").progressCostLong(), 2));
 
         ReturnReport report = report(before, engine.snapshot());
-        assertThat(report.buildingsFinished()).isEqualTo(1);
+        assertThat(report.buildingsUpgraded()).isEqualTo(1);
         assertThat(report.tierBefore()).isZero();
         assertThat(report.tierAfter()).isEqualTo(table.type("goblin-hall").grantsTier());
         assertThat(report.tierReached()).isTrue();

@@ -44,7 +44,7 @@ class ReturnReportViewTest {
 
     private static ReturnReportView view(List<SimEvent> events) {
         ReturnReport report = new ReturnReport(10 * 3600 * TPS, Map.of("wood", 0L), events,
-                0, 0, events.size(), Map.of(), 0, 0);
+                0, 0, events.size(), 0, Map.of(), 0, 0);
         ReturnReportView view = new ReturnReportView(report,
                 new ReturnReportText(report, 0L, 0L, false, ZoneOffset.UTC));
         view.show();

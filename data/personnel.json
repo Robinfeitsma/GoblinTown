@@ -1,0 +1,68 @@
+{
+  "$comment": "Personnel table per docs/16 (joining), docs/17 (starting loyalty bands, inclusive), docs/13 (spawn-rank odds per species, weights in percent, rank number -> weight). All numbers PLACEHOLDER.",
+  "homelessDigs": "burrow",
+  "wanderer": {
+    "attractSeconds": 180,
+    "alignment": [
+      40,
+      60
+    ]
+  },
+  "hallRecruit": {
+    "cost": [
+      {
+        "resource": "food",
+        "amount": 50
+      }
+    ],
+    "seconds": 60,
+    "alignment": [
+      30,
+      50
+    ]
+  },
+  "rankOdds": {
+    "goblin": {
+      "1": 30,
+      "2": 45,
+      "3": 20,
+      "4": 4,
+      "5": 1
+    },
+    "orc": {
+      "2": 15,
+      "3": 50,
+      "4": 25,
+      "5": 8,
+      "6": 2
+    },
+    "troll": {
+      "3": 20,
+      "4": 35,
+      "5": 30,
+      "6": 10,
+      "7": 5
+    },
+    "dwarf": {
+      "3": 40,
+      "4": 35,
+      "5": 15,
+      "6": 7,
+      "7": 3
+    },
+    "human": {
+      "1": 5,
+      "2": 30,
+      "3": 45,
+      "4": 15,
+      "5": 5
+    },
+    "elf": {
+      "4": 20,
+      "5": 40,
+      "6": 25,
+      "7": 10,
+      "8": 5
+    }
+  }
+}

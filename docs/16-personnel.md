@@ -202,6 +202,47 @@ fix:
    the construction screen.
 8. **`binding` is not stored yet;** it lands with the docs/15 phase.
 
+### Implementation notes — step 2 (awaiting user approval)
+
+Step 2 landed 2026-12-12. User decisions taken into it: homeless members
+dig automatically; the hero's home is the hero's burrow, stage 0 of the
+hall ladder (docs/09); the hero's classes are chosen once and a builder
+class makes it a full-speed builder; class odds per docs/14 with an equal
+split elsewhere, hybrids ⅓. Choices the docs did not fix:
+
+1. **Homeless order:** a homeless member first takes the oldest free slot
+   of a finished common home (lowest building first), else digs a burrow.
+   A member that is already digging keeps digging when a slot opens.
+2. **Digging speed** is the member's own building speed: full for
+   builder-role members and a builder-class hero, half otherwise. Other
+   members may be put on a dig site to speed it up.
+3. **Diggers are locked:** they can't be reassigned by name and their
+   site can't be cancelled; unassigning their role by count takes the
+   role but they keep digging; they are never picked as idle.
+4. **Free slots:** each free slot of a common home keeps the tick it fell
+   free (`vacantSince`); a wanderer arrives when the wait is over. Slots
+   open when a home completes or upgrades; a move-in uses the oldest one.
+5. **Hall recruitment** needs any complete hall step that recruits (goblin
+   hall and up), pays the food up front, and is refused while a recruit is
+   on the way. The hall ladder is unique (one per town).
+6. **Arrival order in a tick:** roles → construction → arrivals
+   (wanderers by building and slot, then the hall recruit); same-tick
+   `MemberJoined` events sort by member id.
+7. **Forager** food comes from the **main** class only, and only while the
+   member works its calling's role (gatherer); a second class has no town
+   effect yet.
+8. **Rolls** (seeded): name, class (calling → class), rare second class
+   (re-rolled until different), spawn rank (docs/13 goblin odds), starting
+   loyalty in the route's band. Old members get a name and class at load;
+   their rank and alignment stay.
+9. **Count commands** fail with "only n idle members" when too few are
+   idle; tests without people tables keep the step-1 stand-ins.
+10. **Return report:** a `MemberJoined` row and a headline part "N goblins
+    joined" (docs/11 change).
+11. **Pacing:** from the hero alone, one sensible order affords the goblin
+    hall at about tick 81,000 and finishes it at about 88,500 (≈ 25 min);
+    docs/08 P4 aims at 10–20 min. Numbers stay `PLACEHOLDER`.
+
 ## Open questions
 
 - **OQ-1 (founding size):** RESOLVED 2026-12-12 — **zero**: the hero
@@ -230,6 +271,8 @@ fix:
 
 ## Changelog
 
+- 2026-12-12 — Step 2 implemented (hero alone, joining, digging, Foragers, names,
+  save v7); implementation notes 1–11 await approval.
 - 2026-12-12 — Step 1 implementation notes 1–8 approved.
 - 2026-12-12 — Step 1 implemented (members, assignment, save v6); implementation
   notes 1–8 await approval.

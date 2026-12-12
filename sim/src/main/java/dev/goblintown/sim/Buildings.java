@@ -53,7 +53,10 @@ public final class Buildings {
             Integer step,
             Boolean basic,
             Integer residents,
-            Integer defence) {
+            Integer defence,
+            Boolean heroHome,
+            Boolean unique,
+            Boolean recruits) {
 
         public BuildingDef {
             capacityBonus = capacityBonus == null ? Map.of() : Map.copyOf(capacityBonus);
@@ -82,6 +85,27 @@ public final class Buildings {
 
         public int defenceValue() {
             return defence == null ? 0 : defence;
+        }
+
+        /** Houses the hero only (hall ladder, docs/09); never draws
+         *  wanderers (docs/16). */
+        public boolean isHeroHome() {
+            return heroHome != null && heroHome;
+        }
+
+        /** One instance of this building's ladder per town (docs/09). */
+        public boolean isUnique() {
+            return unique != null && unique;
+        }
+
+        /** The hall can recruit goblins (docs/16 OQ-2). */
+        public boolean canRecruit() {
+            return recruits != null && recruits;
+        }
+
+        /** Housing open to ordinary members: residents, not hero-only. */
+        public boolean isCommonHome() {
+            return residentCount() > 0 && !isHeroHome();
         }
 
         /** Progress cost in Q32.32 (progress is fixed-point so helpers can
@@ -172,6 +196,22 @@ public final class Buildings {
         return defsById.containsKey(id);
     }
 
+    /** Same as {@link #hasType}; null-safe. */
+    public boolean has(String id) {
+        return id != null && defsById.containsKey(id);
+    }
+
+    /** The first ladder step of the hero's home (docs/09: the hero's
+     *  burrow), or null when the table has none. */
+    public BuildingDef heroHomeStart() {
+        for (BuildingDef def : defs) {
+            if (def.isHeroHome() && def.stepNumber() == 1) {
+                return def;
+            }
+        }
+        return null;
+    }
+
     /** True for the {@link #none()} table — role-only engines. */
     public boolean isEmpty() {
         return defs.isEmpty();
@@ -219,6 +259,9 @@ public final class Buildings {
         }
         if (def.stepNumber() < 1 || (def.stepNumber() > 1 && def.ladder == null)) {
             throw new IllegalArgumentException("building " + def.id + ": step needs a ladder, from 1");
+        }
+        if (def.isHeroHome() && def.residentCount() != 1) {
+            throw new IllegalArgumentException("building " + def.id + ": a hero home houses exactly 1");
         }
         if (def.residentCount() < 0 || def.defenceValue() < 0) {
             throw new IllegalArgumentException("building " + def.id + ": negative residents/defence");

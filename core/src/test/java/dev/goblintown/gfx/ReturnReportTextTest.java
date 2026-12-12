@@ -37,7 +37,7 @@ class ReturnReportTextTest {
                                        int finished, int levelUps,
                                        Map<String, ReturnReport.FullSince> full,
                                        int tierBefore, int tierAfter) {
-        return new ReturnReport(elapsed, delta, events, finished, 0, levelUps, full, tierBefore, tierAfter);
+        return new ReturnReport(elapsed, delta, events, finished, 0, levelUps, 0, full, tierBefore, tierAfter);
     }
 
     @Test

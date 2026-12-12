@@ -3,6 +3,7 @@ package dev.goblintown.gfx;
 import dev.goblintown.sim.Balance;
 import dev.goblintown.sim.GameState;
 import dev.goblintown.sim.Member;
+import dev.goblintown.sim.People;
 import dev.goblintown.sim.ReturnReport;
 import dev.goblintown.sim.SaveCodec;
 import dev.goblintown.sim.SimEngine;
@@ -23,7 +24,9 @@ import java.util.List;
  * <pre>
  * Usage:
  *   --balance <file>        balance table (default: data/economy.json)
- *   --buildings <file>      building table (default: data/buildings.json)
+ *   --buildings <file>      building table (default: data/buildings.json);
+ *                           the people tables personnel.json, classes.json
+ *                           and names.json are read from the same folder
  *   --seed <long>           rng seed for a fresh game (default 0)
  *   --load <file>           start from a gzipped save instead of a fresh game
  *   --build <type>          start a construction site (repeatable, ordered)
@@ -41,6 +44,9 @@ import java.util.List;
  *   --assign-member <memberId=role>  put one named member on a role
  *                           (docs/16; the hero is m-000001)
  *   --unassign-member <memberId>     take one named member off its job
+ *   --hero-classes <main,second>     choose the hero's two classes (once)
+ *   --assign-site <memberId=buildingId>  put one named member on a site
+ *   --recruit               recruit one goblin at the hall (food, docs/16)
  *   --ticks <n>             advance n ticks one-by-one
  *   --catch-up <n>          advance n ticks in closed form (H2)
  *   --save <file>           write the resulting state as a gzipped save
@@ -112,6 +118,23 @@ final class HeadlessRunner {
                         steps.add(new Command.AssignMember(value.substring(0, eq), value.substring(eq + 1)));
                     }
                     case "--unassign-member" -> steps.add(new Command.UnassignMember(next(args, ++i, arg)));
+                    case "--hero-classes" -> {
+                        String[] parts = next(args, ++i, arg).split(",", -1);
+                        if (parts.length != 2) {
+                            throw new IllegalArgumentException("--hero-classes expects main,second");
+                        }
+                        steps.add(new Command.ChooseHeroClasses(parts[0], parts[1]));
+                    }
+                    case "--assign-site" -> {
+                        String value = next(args, ++i, arg);
+                        int eq = value.indexOf('=');
+                        if (eq <= 0 || eq == value.length() - 1) {
+                            throw new IllegalArgumentException(
+                                    "--assign-site expects memberId=buildingId, got: " + value);
+                        }
+                        steps.add(new Command.AssignMemberToSite(value.substring(0, eq), value.substring(eq + 1)));
+                    }
+                    case "--recruit" -> steps.add(new Command.Recruit());
                     case "--ticks" -> steps.add(new TickBatch(Integer.parseInt(next(args, ++i, arg)), false));
                     case "--catch-up" -> steps.add(new TickBatch(Integer.parseInt(next(args, ++i, arg)), true));
                     case "--save" -> savePath = Path.of(next(args, ++i, arg));
@@ -137,13 +160,18 @@ final class HeadlessRunner {
             dev.goblintown.sim.Buildings buildings =
                     dev.goblintown.sim.Buildings.fromJson(
                             Files.newInputStream(buildingsPath), balance);
+            People people = People.fromJson(
+                    Files.newInputStream(buildingsPath.resolveSibling("personnel.json")),
+                    Files.newInputStream(buildingsPath.resolveSibling("classes.json")),
+                    Files.newInputStream(buildingsPath.resolveSibling("names.json")),
+                    balance, buildings);
             SimEngine engine;
             if (loadPath != null) {
-                engine = new SimEngine(balance, buildings,
+                engine = new SimEngine(balance, buildings, people,
                         SaveCodec.load(Files.readAllBytes(loadPath), balance).state());
                 out.println("loaded " + loadPath);
             } else {
-                engine = SimEngine.newGame(balance, buildings, seed);
+                engine = SimEngine.newGame(balance, buildings, people, seed);
             }
             long startTick = engine.tick();
             GameState reportStart = null;

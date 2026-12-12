@@ -107,6 +107,67 @@ final class TestSupport {
             new ScenarioStep(new Command.UnassignWorkers("gatherer", 2), 600)
     );
 
+    /** The people tables from data/ (docs/16). */
+    static People people() {
+        return People.fromJson(resource("/personnel.json"), resource("/classes.json"),
+                resource("/names.json"), balance(), buildings());
+    }
+
+    private static java.io.InputStream resource(String name) {
+        java.io.InputStream in = TestSupport.class.getResourceAsStream(name);
+        if (in == null) {
+            throw new IllegalStateException(name + " not on test classpath");
+        }
+        return in;
+    }
+
+    /** The real game (docs/16 step 2): the hero alone, digging the hero's
+     *  burrow from tick 0. */
+    static SimEngine foundedTown(long seed) {
+        return SimEngine.newGame(balance(), buildings(), people(), seed);
+    }
+
+    static final String HERO = "m-000001";
+    static final String HERO_HOME = "heros-burrow-000001";
+
+    /**
+     * Golden scenario with joining (docs/16 step 2), from {@link #foundedTown}:
+     * the hero (Mason, so full speed: 3 600 ticks per basic building) digs
+     * its home, then builds a gathering spot, burrows and a lean-to alone.
+     * Each burrow opens a free slot that draws a wanderer 10 800 ticks later
+     * (3 min); the first arrives on the very tick the third burrow completes
+     * (construction before arrivals).
+     */
+    static final List<ScenarioStep> PEOPLE_SCENARIO = List.of(
+            new ScenarioStep(new Command.ChooseHeroClasses("mason", "woodcutter"), 3_600),
+            new ScenarioStep(new Command.Build("gathering-spot"), 0),
+            new ScenarioStep(new Command.AssignMemberToSite(HERO, "gathering-spot-000002"), 3_600),
+            new ScenarioStep(new Command.Build("burrow"), 0),
+            new ScenarioStep(new Command.AssignMemberToSite(HERO, "burrow-000003"), 3_600),
+            new ScenarioStep(new Command.Build("burrow"), 0),
+            new ScenarioStep(new Command.AssignMemberToSite(HERO, "burrow-000004"), 3_600),
+            new ScenarioStep(new Command.Build("builders-lean-to"), 0),
+            new ScenarioStep(new Command.AssignMemberToSite(HERO, "builders-lean-to-000005"), 3_600),
+            new ScenarioStep(new Command.Build("burrow"), 0),
+            new ScenarioStep(new Command.AssignMemberToSite(HERO, "burrow-000006"), 3_600),
+            // tick 21 600: burrow-000006 done, m-000002 drawn by burrow-000003
+            new ScenarioStep(new Command.AssignWorkers("gatherer", 1), 3_600),
+            // tick 25 200: m-000003 drawn by burrow-000004
+            new ScenarioStep(new Command.AssignMember("m-000003", "builder"), 600),
+            new ScenarioStep(new Command.Build("rubble-wall"), 0),
+            new ScenarioStep(new Command.AssignBuilders("rubble-wall-000007", 1), 0),
+            new ScenarioStep(new Command.AssignMemberToSite(HERO, "rubble-wall-000007"), 1_000)
+    );
+
+    static SimEngine runPeopleScenario(long seed) {
+        SimEngine engine = foundedTown(seed);
+        for (ScenarioStep step : PEOPLE_SCENARIO) {
+            engine.execute(step.command());
+            engine.tick(step.ticks());
+        }
+        return engine;
+    }
+
     record ScenarioStep(Command command, int ticks) {
     }
 

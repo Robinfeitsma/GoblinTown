@@ -55,8 +55,12 @@ public final class SaveCodec {
      * counts become members, the hero is added) — that step needs the role
      * table and the builder role, so it cannot live in the pure JSON
      * migration.
+     * v7 (2026-12-12): docs/16 step 2 — buildings gain {@code vacantSince}
+     * (free home slots), the state gains {@code recruitDueTick}. Both are
+     * optional: pre-v7 states load with no vacancies and no pending recruit;
+     * the engine settles homeless members and opens vacancies at load.
      */
-    public static final int SAVE_VERSION = 6;
+    public static final int SAVE_VERSION = 7;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -257,7 +261,8 @@ public final class SaveCodec {
         }
         GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
-                s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial());
+                s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial(),
+                s.recruitDueTick());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

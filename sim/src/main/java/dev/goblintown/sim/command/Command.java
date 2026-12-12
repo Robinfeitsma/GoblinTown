@@ -24,7 +24,10 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(Command.AssignHelpers.class),
         @JsonSubTypes.Type(Command.UnassignHelpers.class),
         @JsonSubTypes.Type(Command.AssignMember.class),
-        @JsonSubTypes.Type(Command.UnassignMember.class)
+        @JsonSubTypes.Type(Command.UnassignMember.class),
+        @JsonSubTypes.Type(Command.ChooseHeroClasses.class),
+        @JsonSubTypes.Type(Command.AssignMemberToSite.class),
+        @JsonSubTypes.Type(Command.Recruit.class)
 })
 public sealed interface Command {
 
@@ -157,5 +160,32 @@ public sealed interface Command {
                 throw new IllegalArgumentException("memberId required");
             }
         }
+    }
+
+    /** The player picks the hero's main and second class, once, at the
+     *  founding (docs/14 OQ-5): any two different classes open to goblins. */
+    record ChooseHeroClasses(String mainClassId, String secondClassId) implements Command {
+        public ChooseHeroClasses {
+            if (mainClassId == null || mainClassId.isBlank()
+                    || secondClassId == null || secondClassId.isBlank()) {
+                throw new IllegalArgumentException("main and second class required");
+            }
+        }
+    }
+
+    /** Puts one named member on a site (docs/16): as a builder if it holds
+     *  the builder role or is a hero with a builder class, otherwise as a
+     *  helper (basic buildings only; it leaves its role). */
+    record AssignMemberToSite(String memberId, String buildingId) implements Command {
+        public AssignMemberToSite {
+            if (memberId == null || memberId.isBlank() || buildingId == null || buildingId.isBlank()) {
+                throw new IllegalArgumentException("memberId and buildingId required");
+            }
+        }
+    }
+
+    /** Recruits one goblin at the hall (docs/16 OQ-2): cost paid now, the
+     *  recruit arrives after the recruit time; one at a time. */
+    record Recruit() implements Command {
     }
 }

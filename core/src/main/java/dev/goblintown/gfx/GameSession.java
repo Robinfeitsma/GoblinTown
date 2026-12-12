@@ -3,6 +3,7 @@ package dev.goblintown.gfx;
 import dev.goblintown.sim.Balance;
 import dev.goblintown.sim.Buildings;
 import dev.goblintown.sim.GameState;
+import dev.goblintown.sim.People;
 import dev.goblintown.sim.ReturnReport;
 import dev.goblintown.sim.SaveCodec;
 import dev.goblintown.sim.SimEngine;
@@ -88,9 +89,15 @@ final class GameSession {
      */
     static GameSession open(Balance balance, Buildings buildings, Path savePath, LongSupplier clock,
                             long extraAwayMillis) {
+        return open(balance, buildings, People.none(), savePath, clock, extraAwayMillis);
+    }
+
+    /** The game's path: with the people tables (docs/16 joining, rolls). */
+    static GameSession open(Balance balance, Buildings buildings, People people, Path savePath,
+                            LongSupplier clock, long extraAwayMillis) {
         long now = clock.getAsLong();
         if (!Files.exists(savePath)) {
-            SimEngine engine = SimEngine.newGame(balance, buildings, now);
+            SimEngine engine = SimEngine.newGame(balance, buildings, people, now);
             return new GameSession(balance, buildings, savePath, clock, engine, null,
                     now, engine.tick(), false, true);
         }
@@ -100,7 +107,7 @@ final class GameSession {
         } catch (IOException e) {
             throw new UncheckedIOException("cannot read save " + savePath, e);
         }
-        SimEngine engine = new SimEngine(balance, buildings, envelope.state());
+        SimEngine engine = new SimEngine(balance, buildings, people, envelope.state());
         if (envelope.savedAtEpochMillis() == null) {
             // v1/v2 or headless save: no absence known → no catch-up, no report
             return new GameSession(balance, buildings, savePath, clock, engine, null,

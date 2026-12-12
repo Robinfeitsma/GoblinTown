@@ -1,5 +1,5 @@
 {
-  "$comment": "Building table per docs/09-buildings-construction.md (rev. 2, approved 2026-12-12; first building set, all numbers PLACEHOLDER). Abstract slots: no map position. 'ladder'+'step': upgrade ladder; only step 1 can be built fresh, higher steps are reached by upgrading in place, and a higher step REPLACES the lower one's effects. 'basic': free (no cost) and buildable by helpers (any non-builder) at helperSpeedPercent; everything else needs builder-role builders. cost in whole units, deducted upfront; progressCost in progress points: a builder adds 1 per tick (60 t/s), paid steps cost x 10, basic steps 3600. 'hosts'+'slots': role workplaces. 'capacityBonus': resource -> whole units added to the base cap. 'grantsTier': town tier while complete (highest wins). 'residents' and 'defence': stored and shown; their effects land with personnel and raids.",
+  "$comment": "Building table per docs/09-buildings-construction.md (rev. 2, approved 2026-12-12; first building set, all numbers PLACEHOLDER). Abstract slots: no map position. 'ladder'+'step': upgrade ladder; only step 1 can be built fresh, higher steps are reached by upgrading in place, and a higher step REPLACES the lower one's effects. 'basic': free (no cost) and buildable by helpers (any non-builder) at helperSpeedPercent; everything else needs builder-role builders. cost in whole units, deducted upfront; progressCost in progress points: a builder adds 1 per tick (60 t/s), paid steps cost x 10, basic steps 3600. 'hosts'+'slots': role workplaces. 'capacityBonus': resource -> whole units added to the base cap. 'grantsTier': town tier while complete (highest wins). 'residents' and 'defence': stored and shown; their effects land with personnel and raids. 'heroHome': houses the hero only (hall ladder, docs/09); its slot never draws wanderers. 'unique': one instance of the ladder per town. 'recruits': the hall can recruit goblins (docs/16).",
   "builderRole": "builder",
   "helperSpeedPercent": 50,
   "buildings": [
@@ -173,9 +173,19 @@
       }
     },
     {
-      "id": "goblin-hall",
+      "id": "heros-burrow",
       "ladder": "hall",
       "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "residents": 1,
+      "heroHome": true,
+      "unique": true
+    },
+    {
+      "id": "goblin-hall",
+      "ladder": "hall",
+      "step": 2,
       "cost": [
         {
           "resource": "wood",
@@ -187,7 +197,11 @@
         }
       ],
       "progressCost": 7500,
-      "grantsTier": 1
+      "grantsTier": 1,
+      "residents": 1,
+      "heroHome": true,
+      "unique": true,
+      "recruits": true
     },
     {
       "id": "rubble-wall",

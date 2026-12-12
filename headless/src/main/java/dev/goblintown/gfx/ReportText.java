@@ -54,6 +54,9 @@ final class ReportText {
         if (report.buildingsUpgraded() > 0) {
             parts.add(count(report.buildingsUpgraded(), "upgrade", "upgrades"));
         }
+        if (report.membersJoined() > 0) {
+            parts.add(count(report.membersJoined(), "goblin joined", "goblins joined"));
+        }
         if (report.levelUps() > 0) {
             parts.add(count(report.levelUps(), "level-up", "level-ups"));
         }
@@ -80,6 +83,11 @@ final class ReportText {
         }
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.MemberJoined joined) {
+            return joined.name() + " joined ("
+                    + (SimEvent.ROUTE_HALL.equals(joined.route()) ? "recruited at the hall" : "drawn by a free home")
+                    + ")";
         }
         if (event instanceof SimEvent.BuildingUpgraded upgraded) {
             return upgraded.fromType() + " upgraded to " + upgraded.toType()

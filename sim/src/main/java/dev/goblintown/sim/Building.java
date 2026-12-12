@@ -16,11 +16,27 @@ package dev.goblintown.sim;
  * @param upgradeTo the ladder step this complete building is being upgraded
  *                  to (docs/09 rev. 2), or {@code null}; the building keeps
  *                  working as {@code type} until the upgrade completes
+ * @param vacantSince one entry per FREE home slot of a common home: the tick
+ *                  the slot fell free, oldest first (docs/16: a free slot
+ *                  draws a wanderer a fixed time later). Empty otherwise.
  */
-public record Building(String id, String type, boolean complete, long progress, String upgradeTo) {
+public record Building(String id, String type, boolean complete, long progress, String upgradeTo,
+                       java.util.List<Long> vacantSince) {
+
+    public Building {
+        vacantSince = vacantSince == null ? java.util.List.of() : java.util.List.copyOf(vacantSince);
+    }
+
+    public Building(String id, String type, boolean complete, long progress, String upgradeTo) {
+        this(id, type, complete, progress, upgradeTo, null);
+    }
 
     public Building(String id, String type, boolean complete, long progress) {
-        this(id, type, complete, progress, null);
+        this(id, type, complete, progress, null, null);
+    }
+
+    public Building withVacancies(java.util.List<Long> newVacantSince) {
+        return new Building(id, type, complete, progress, upgradeTo, newVacantSince);
     }
 
     /** True while builders/helpers can work on it: a site or an upgrade. */
@@ -34,25 +50,25 @@ public record Building(String id, String type, boolean complete, long progress, 
     }
 
     public Building withProgress(long newProgress) {
-        return new Building(id, type, complete, newProgress, upgradeTo);
+        return new Building(id, type, complete, newProgress, upgradeTo, vacantSince);
     }
 
     public Building completed() {
-        return new Building(id, type, true, progress, upgradeTo);
+        return new Building(id, type, true, progress, upgradeTo, vacantSince);
     }
 
     /** Starts an upgrade to {@code target} with fresh progress. */
     public Building upgrading(String target) {
-        return new Building(id, type, complete, 0L, target);
+        return new Building(id, type, complete, 0L, target, vacantSince);
     }
 
     /** Finishes the upgrade: becomes the target type. */
     public Building upgraded() {
-        return new Building(id, upgradeTo, true, progress, null);
+        return new Building(id, upgradeTo, true, progress, null, vacantSince);
     }
 
     /** Drops a pending upgrade (cancel). */
     public Building withoutUpgrade(long restoredProgress) {
-        return new Building(id, type, complete, restoredProgress, null);
+        return new Building(id, type, complete, restoredProgress, null, vacantSince);
     }
 }

@@ -26,6 +26,7 @@ import java.util.Map;
  * @param buildingsFinished count of {@link SimEvent.BuildingFinished} in {@code events}
  * @param buildingsUpgraded count of {@link SimEvent.BuildingUpgraded} in {@code events}
  * @param levelUps          count of {@link SimEvent.RoleLevelUp} in {@code events}
+ * @param membersJoined     count of {@link SimEvent.MemberJoined} in {@code events}
  * @param storageFull       resourceId → since when it has been full, for every
  *                          resource at its effective cap in {@code after}
  *                          (balance-table order)
@@ -39,6 +40,7 @@ public record ReturnReport(
         int buildingsFinished,
         int buildingsUpgraded,
         int levelUps,
+        int membersJoined,
         Map<String, FullSince> storageFull,
         int tierBefore,
         int tierAfter) {
@@ -99,6 +101,7 @@ public record ReturnReport(
         int finished = 0;
         int upgraded = 0;
         int levelUps = 0;
+        int joined = 0;
         Map<String, Long> lastFill = new LinkedHashMap<>();
         for (SimEvent event : span) {
             if (event instanceof SimEvent.BuildingFinished) {
@@ -107,6 +110,8 @@ public record ReturnReport(
                 upgraded++;
             } else if (event instanceof SimEvent.RoleLevelUp) {
                 levelUps++;
+            } else if (event instanceof SimEvent.MemberJoined) {
+                joined++;
             } else if (event instanceof SimEvent.StockpileFull full) {
                 lastFill.put(full.resourceId(), full.tick());
             }
@@ -126,6 +131,6 @@ public record ReturnReport(
         }
 
         return new ReturnReport(after.tick() - before.tick(), delta, span, finished, upgraded, levelUps,
-                storageFull, beforeView.townTier(), afterView.townTier());
+                joined, storageFull, beforeView.townTier(), afterView.townTier());
     }
 }

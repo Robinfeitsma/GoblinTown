@@ -6,6 +6,7 @@ import com.badlogic.gdx.Screen;
 
 import dev.goblintown.sim.Balance;
 import dev.goblintown.sim.Buildings;
+import dev.goblintown.sim.People;
 import dev.goblintown.sim.ReturnReport;
 
 import java.io.InputStream;
@@ -63,9 +64,11 @@ public class GoblinTownGame extends Game {
     public void create() {
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
+        People people = People.fromJson(table("/personnel.json"), table("/classes.json"),
+                table("/names.json"), balance, buildings);
         Path savePath = savePathOverride != null ? savePathOverride
                 : Gdx.files.external(SAVE_FILE).file().toPath();
-        session = GameSession.open(balance, buildings, savePath, System::currentTimeMillis,
+        session = GameSession.open(balance, buildings, people, savePath, System::currentTimeMillis,
                 devExtraAwayMillis);
 
         ReturnReport report = session.report();

@@ -57,6 +57,9 @@ public record Member(
     public static final String TASK_BUILD = "build";
     /** Site task of a helper (basic buildings only, reduced speed). */
     public static final String TASK_HELP = "help";
+    /** Site task of a homeless member digging its own home (docs/09
+     *  OQ-10); its role's work pauses meanwhile. */
+    public static final String TASK_DIG = "dig";
 
     public Member {
         marks = marks == null ? List.of() : List.copyOf(marks);
@@ -65,6 +68,31 @@ public record Member(
     /** True when it holds no role and is on no site. */
     public boolean idle() {
         return roleId == null && siteId == null;
+    }
+
+    /** True while it digs its own home. */
+    public boolean digging() {
+        return TASK_DIG.equals(siteTask);
+    }
+
+    /** True when it holds a role and is not digging: it works the role. */
+    public boolean working() {
+        return roleId != null && !digging();
+    }
+
+    public Member withHome(String newHomeId) {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, newHomeId, alignment, leaderId, jobSinceTick, hero);
+    }
+
+    public Member withClasses(String main, String second) {
+        return new Member(id, name, species, main, second, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+    }
+
+    public Member withName(String newName) {
+        return new Member(id, newName, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
     }
 
     /** True when it is on {@code buildingId} with {@code task}. */

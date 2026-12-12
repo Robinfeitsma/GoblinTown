@@ -1,0 +1,296 @@
+{
+  "$comment": "Class table per docs/14 (approved). Spawn roll: calling (a role) by 'callings' weights per species, then a class of that role open to the species by 'weight' (gatherer split from docs/14; other roles equal, hybrids one third of a single class: user-approved 2026-12-12). 'multiclassPermille': chance of a second class at spawn. 'produces': the class makes this resource instead of its role's (Forager, docs/16 OQ-7). All numbers PLACEHOLDER.",
+  "callings": {
+    "goblin": {
+      "gatherer": 35,
+      "miner": 20,
+      "builder": 20,
+      "warrior": 20,
+      "hauler": 5
+    }
+  },
+  "multiclassPermille": 5,
+  "classes": [
+    {
+      "id": "woodcutter",
+      "role": "gatherer",
+      "species": [
+        "goblin"
+      ],
+      "weight": 50
+    },
+    {
+      "id": "forager",
+      "role": "gatherer",
+      "species": [
+        "goblin"
+      ],
+      "weight": 35,
+      "produces": "food"
+    },
+    {
+      "id": "scavenger",
+      "role": "gatherer",
+      "species": [
+        "goblin"
+      ],
+      "weight": 15
+    },
+    {
+      "id": "digger",
+      "role": "miner",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "prospector",
+      "role": "miner",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "tunneler",
+      "role": "miner",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "carpenter",
+      "role": "builder",
+      "species": [
+        "goblin",
+        "orc",
+        "troll"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "mason",
+      "role": "builder",
+      "species": [
+        "goblin",
+        "orc",
+        "troll"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "sapper",
+      "role": "builder",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "shieldbearer",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc",
+        "troll"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "berserker",
+      "role": "warrior",
+      "species": [
+        "orc",
+        "troll"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "skirmisher",
+      "role": "warrior",
+      "species": [
+        "goblin"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "slinger",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "siegebreaker",
+      "role": "warrior",
+      "species": [
+        "troll"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "bonesetter",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "warchief",
+      "role": "warrior",
+      "species": [
+        "orc",
+        "troll"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "banner-bearer",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "drummer",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "tactician",
+      "role": "warrior",
+      "species": [
+        "goblin"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "warpriest",
+      "role": "warrior",
+      "species": [
+        "orc",
+        "troll"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "battle-shaman",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "captain",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc",
+        "troll"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "beastmaster",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc",
+        "human",
+        "elf"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "slaver",
+      "role": "warrior",
+      "species": [
+        "goblin",
+        "orc",
+        "human",
+        "dwarf"
+      ],
+      "weight": 3
+    },
+    {
+      "id": "shaman",
+      "role": "mystic",
+      "species": [
+        "goblin",
+        "orc",
+        "troll"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "necromancer",
+      "role": "mystic",
+      "species": [
+        "goblin"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "demonsinger",
+      "role": "mystic",
+      "species": [
+        "goblin",
+        "troll"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "herbalist",
+      "role": "healer",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "wound-tender",
+      "role": "healer",
+      "species": [
+        "goblin",
+        "orc"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "packbearer",
+      "role": "hauler",
+      "species": [
+        "goblin",
+        "troll"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "runner",
+      "role": "hauler",
+      "species": [
+        "goblin"
+      ],
+      "weight": 1
+    }
+  ]
+}

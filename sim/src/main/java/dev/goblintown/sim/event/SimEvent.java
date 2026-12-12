@@ -19,7 +19,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.RoleLevelUp.class),
         @JsonSubTypes.Type(SimEvent.StockpileFull.class),
         @JsonSubTypes.Type(SimEvent.SiteCancelled.class),
-        @JsonSubTypes.Type(SimEvent.BuildingUpgraded.class)
+        @JsonSubTypes.Type(SimEvent.BuildingUpgraded.class),
+        @JsonSubTypes.Type(SimEvent.MemberJoined.class)
 })
 public sealed interface SimEvent {
 
@@ -55,4 +56,15 @@ public sealed interface SimEvent {
     record BuildingUpgraded(long tick, String buildingId, String fromType, String toType)
             implements SimEvent {
     }
+
+    /** A new member joined the tribe at {@code tick} (docs/16): drawn by a
+     *  free home ({@link #ROUTE_HOME}) or recruited at the hall
+     *  ({@link #ROUTE_HALL}). */
+    record MemberJoined(long tick, String memberId, String name, String route) implements SimEvent {
+    }
+
+    /** Joining route: a free home slot drew a wanderer (docs/16 OQ-2). */
+    String ROUTE_HOME = "home";
+    /** Joining route: recruited at the hall for food (docs/16 OQ-2). */
+    String ROUTE_HALL = "hall";
 }
