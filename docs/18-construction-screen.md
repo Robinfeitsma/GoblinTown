@@ -41,6 +41,7 @@ docs/09 and docs/16.
 | `+` / `−` workers on a role | `AssignWorkers` / `UnassignWorkers` | role count, idle count and output per minute update |
 | Recruits at the hall | `Recruit` | the pending recruit shows a countdown |
 | A command is refused by the sim | none | a one-line message with the sim's reason, for a few seconds |
+| Clicks pause / ×1 / ×2 / ×4 on the HUD (or `Space` toggles pause) | none in the sim; the session's tick pace | the town stops or runs faster; the active speed is highlighted |
 
 ## Design
 
@@ -70,6 +71,20 @@ idle members, and morale / defence / maintained count.
   the town opens, as a small dialog with the hero's classes.
 - **No new game rules, no new numbers.** The screen adds no balance values.
 
+### Time controls (OQ-4: now)
+
+- **Speed only changes how many ticks a frame runs** (CLAUDE.md, H1):
+  the session runs `due × speed` ticks, where `due` comes from the wall
+  clock as today. Pause runs none. The sim never knows the speed.
+- **Every speed change re-anchors** the session clock, so switching never
+  makes up or loses ticks.
+- **Pause only holds while the game is open.** Time after closing the game
+  counts as offline as always (docs/11): the save carries the wall-clock
+  time, not the pause.
+- Speed is not saved: a new launch starts at ×1.
+- The ×2 / ×4 multipliers are UI values, not balance numbers; whether they
+  stay in the shipped game is a later pacing decision.
+
 ### Edge cases
 
 - Offline: nothing; the panel reopens empty of transient messages.
@@ -80,17 +95,16 @@ idle members, and morale / defence / maintained count.
 
 ## Open questions
 
-- **OQ-1 (form):** a panel over the town view (proposal), or a separate
-  full screen?
-- **OQ-2 (scope):** include the workers strip (role assignment) and the
-  hall recruit here (proposal), or keep this screen to buildings only and
-  do workers in a later personnel screen?
-- **OQ-3 (members):** assign by counts only (`+`/`−`, lowest idle id
-  first, as the CLI does) with only the hero by name (proposal), or show a
-  list of named members to pick from now?
-- **OQ-4 (time controls):** add pause / ×1 / ×2 / ×4 to the HUD now, or
-  later?
+- **OQ-1 (form):** RESOLVED 2026-12-12 — a panel over the town view.
+- **OQ-2 (scope):** RESOLVED 2026-12-12 — include the workers strip and
+  the hall recruit.
+- **OQ-3 (members):** RESOLVED 2026-12-12 — counts (`+`/`−`, lowest idle
+  id first, as the CLI does); only the hero by name. A named member list
+  comes with a personnel screen.
+- **OQ-4 (time controls):** RESOLVED 2026-12-12 — now: pause / ×1 / ×2 /
+  ×4 on the HUD (see §Time controls).
 
 ## Changelog
 
 - 2026-12-12 — Initial draft.
+- 2026-12-12 — OQ-1–4 resolved with the user; §Time controls added.
