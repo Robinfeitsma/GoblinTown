@@ -83,8 +83,15 @@ orc/troll tribes (docs/05 §Conquest of a stratum). With endless depths
 ### Orcs and trolls: in the tribe and independent
 
 Both species also live as **independent tribes** in the underworld: rival
-settlements to raid or conquer, or allies. Their presence by depth is open
-(OQ-2). They join the player's tribe in four ways (all user-chosen):
+settlements to raid or conquer, or allies. Presence by depth (OQ-2, same
+scale and weights as above):
+
+| Independent tribe | Deep | Middle | Upper | Surface |
+|---|---|---|---|---|
+| Orc | limited | regular | regular | — |
+| Troll | limited | limited | limited | — |
+
+They join the player's tribe in four ways (all user-chosen):
 
 | Route | Trigger | Rule `PLACEHOLDER` |
 |---|---|---|
@@ -141,9 +148,9 @@ earn marks.
 
 - **OQ-1 (side names):** RESOLVED 2026-12-12 — **Deepkin** (goblins, orcs,
   trolls: the player's side) and **Highfolk** (dwarves, humans, elves).
-- **OQ-2 (independent orcs/trolls by depth):** where do independent orc and
-  troll tribes live? Proposal: orcs regular in middle and upper, limited in
-  deep; trolls limited everywhere underground, none on the surface.
+- **OQ-2 (independent orcs/trolls by depth):** RESOLVED 2026-12-12 — as
+  proposed: orcs limited deep, regular middle and upper; trolls limited in
+  every underground band; neither on the surface.
 - **OQ-3 (roles per species):** which roles can each species work?
   Proposal: goblins every role; orcs warrior and miner; trolls warrior and
   hauler (a future role); no species is barred from fighting.
@@ -158,6 +165,7 @@ earn marks.
 
 ## Changelog
 
+- 2026-12-12 — OQ-2 resolved: independent orc/troll presence by depth.
 - 2026-12-12 — OQ-1 resolved: sides named Deepkin and Highfolk.
 - 2026-12-12 — Initial draft: six species on two sides, surface-folk
   presence by depth (user-specified), orc/troll join routes (conquest,
