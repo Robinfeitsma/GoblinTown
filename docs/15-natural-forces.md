@@ -118,6 +118,12 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 - A bound creature keeps its rank and can climb (renown, docs/12); it can
   never outrank its binder (it stops one rank below).
 - Each binder holds one bound creature at a time (OQ-4).
+- **Elder entities break free (OQ-5):** if a Demonsinger is downed in a
+  run, its bound elder entity breaks free at once and fights the squad for
+  the rest of that fight. If it survives, it is gone from the tribe and
+  returns to the wild in that stratum (where, per docs/12, it can climb as
+  an enemy). Other bound creatures are simply released when their binder
+  falls.
 - Bound beasts can work in town in roles that fit them (e.g. hauler);
   undead and elder entities fight only.
 
@@ -149,8 +155,8 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
   Demonsinger; Beastmaster stays a warrior class. Species as in the table.
 - **OQ-4 (binding limits):** RESOLVED 2026-12-12 — one bound creature per
   binder; it stays at least one rank below its binder.
-- **OQ-5 (Demonsinger risk):** can a bound elder entity break free (e.g. if
-  its binder is defeated, it turns on the squad)?
+- **OQ-5 (Demonsinger risk):** RESOLVED 2026-12-12 — a bound elder entity
+  breaks free and turns on the squad if its Demonsinger falls in a run.
 - **OQ-6 (approval consequences):** on approval, docs/14 gains the mystic role
   (Necromancer, Demonsinger, Shaman moved from warrior with spirit binding)
   and the Beastmaster warrior class; docs/13's roles table gains mystic
@@ -159,6 +165,7 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 
 ## Changelog
 
+- 2026-12-12 — OQ-5 resolved: elder entities break free if their Demonsinger falls.
 - 2026-12-12 — OQ-4 resolved: one creature per binder, one rank below it.
 - 2026-12-12 — OQ-3 resolved: new mystic role (Necromancer, Shaman, Demonsinger).
 - 2026-12-12 — OQ-2 resolved: Shaman binds spirits; Necromancer undead only.
