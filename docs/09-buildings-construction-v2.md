@@ -249,8 +249,9 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
   (wood 0), superseding the rev. 1 changelog's 450-wood ratification.
 - **OQ-7 (hall = tier ladder):** RESOLVED 2026-12-12 — yes, with **five**
   tiers (goblin hall → … → dread throne).
-- **OQ-8 (rank demands):** burrow up to Grunt, hovel up to Seasoned,
-  house up to Hardened, mansion all; below demand −10 % output — keep?
+- **OQ-8 (rank demands):** RESOLVED 2026-12-12 — kept as proposed (burrow
+  ≤ Grunt, hovel ≤ Seasoned, house ≤ Hardened, mansion all; −10 % below
+  demand; `PLACEHOLDER`).
 - **OQ-9 (builder XP):** builders earn builder XP while building at a rate
   in `data/economy.json` (docs/08 gains a builder row) — the same XP rate
   as gatherers `PLACEHOLDER`?
@@ -265,6 +266,7 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — OQ-8 resolved: rank demands kept as proposed.
 - 2026-12-12 — OQ-7 resolved: hall ladder = town tiers, five tiers.
 - 2026-12-12 — OQ-6 resolved: foundings start from zero (foundingSupplies → 0).
 - 2026-12-12 — OQ-5 resolved: 7 basic buildings, no limit; space is the future brake.
