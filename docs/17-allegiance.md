@@ -89,7 +89,7 @@ kinship; some kinds of characters follow special rules.
 | Character | Rule |
 |---|---|
 | hero | fixed at +100; never deserts |
-| Highfolk | **can turn** (user, 2026-12-12): over their own, higher join threshold they defect as free members. Humans turn most easily (join at +70 `PLACEHOLDER`); dwarves very rarely (+90, gains ×0.5) and turn into **dark dwarves**; elves even more rarely (+95, gains ×0.25) and turn into **dark elves**. Below that they can still be taken as thralls by a Slaver |
+| Highfolk | **can turn** (user, 2026-12-12): over their own, higher join threshold they defect as free members. Humans turn most easily (join at +70 `PLACEHOLDER`); dwarves very rarely (+90, gains ×0.5) and turn into **dark dwarves**; elves even more rarely (+95, gains ×0.25) and turn into **dark elves**. Reaching the threshold is **not enough** (OQ-3): the Highfolk becomes *wavering*, and turns only at a **turning event** — spared in a run, rescued, or freed from thralldom — with a seeded roll: human 50 %, dwarf 10 %, elf 5 % `PLACEHOLDER`. Below that they can still be taken as thralls by a Slaver |
 | bound creatures (docs/15) | their alignment **is** the loyalty-roll base: the loyalty chance when their binder falls is derived from it |
 | wild beasts, spirits, undead, elder entities | join by alignment alone (**directly bound**) only if the **hero** holds the matching binder class (user, 2026-12-12): a Necromancer hero binds undead directly, a Beastmaster hero beasts, a Shaman hero spirits, a Demonsinger hero elder entities. A directly bound creature is bound to the hero. Otherwise only through a binder in a run (docs/15) |
 | scattered members (docs/16) | keep their alignment; a high one makes them return sooner |
@@ -127,8 +127,9 @@ kinship; some kinds of characters follow special rules.
   holds (docs/15 limit), `PLACEHOLDER`.
 - **OQ-2 (who leads whom):** RESOLVED 2026-12-12 — kept: Elite+ leads,
   (rank − 7) × 3 followers, own species first, else the hero.
-- **OQ-3 (scale and thresholds):** −100…+100, join at +60, desert below +20
-  — keep?
+- **OQ-3 (scale and thresholds):** RESOLVED 2026-12-12 — scale and
+  thresholds kept; Highfolk never join on alignment alone: over their
+  threshold they need a turning event plus a dice roll.
 - **OQ-4 (new members' starting loyalty):** home-drawn wanderers and hall
   recruits start at +50 (just above desertion, below "devoted")?
 - **OQ-5 (gifts):** a gift command now (resources → alignment of a
@@ -139,6 +140,7 @@ kinship; some kinds of characters follow special rules.
 
 ## Changelog
 
+- 2026-12-12 — OQ-3 resolved: scale kept; Highfolk need a turning event + roll.
 - 2026-12-12 — OQ-2 resolved: leadership rule kept.
 - 2026-12-12 — OQ-1 resolved: Highfolk can turn (dark dwarves/elves); direct binding
   needs the hero's matching class.
