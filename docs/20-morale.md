@@ -1,6 +1,6 @@
 ---
 title: Morale and Food Upkeep
-status: draft
+status: review
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -70,8 +70,9 @@ hunted for a while may retrain as a Forager. All numbers are
   **leader group** (docs/17 chain), the group of the highest-ranked
   leader first. Within a group the leader eats first, then its followers,
   hungriest first (lowest saturation; ties by member id). The hero's
-  group is served by the same rule (the hero has the highest rank). See
-  OQ-8.
+  group is served by the same rule (the hero has the highest rank).
+  Intent (user): dominant leaders get the first meal; following a
+  stronger leader is a perk — a shorter route to food.
 - While the stock is above 0, everyone eats. When it is 0 and production
   is lower than eating, production feeds members in share order; the
   ones it cannot cover are **unfed**. The set of unfed members only
@@ -99,7 +100,7 @@ member crosses 50 is computed in advance (a catch-up split point).
 | own | not hungry (saturation ≥ 50) | +5 |
 | own | hungry | −10 |
 | own | homeless, Rabble and up (docs/19: Wretches excepted) | −5 |
-| own | housed below its rank demand | −5 |
+| own | housed below its rank demand | −3 (milder than homeless; user, 2026-12-12) |
 
 **4. Morale bands (per member)**
 
@@ -180,19 +181,19 @@ unfed set) → saturation crossings → morale → births → arrivals.
   burrow (hall ladder step 1) stands, so food never forces a tier-up.
 - **OQ-2 (partial food):** RESOLVED 2026-12-12 — per member: each has its
   own saturation; morale loss when it is too low.
-- **OQ-3 (housing in morale):** proposal: homeless (Rabble and up) and
-  below-demand each −5 on that member's own morale.
+- **OQ-3 (housing in morale):** RESOLVED 2026-12-12 — homeless (Rabble
+  and up) −5, housed below rank demand −3 on that member's own morale.
 - **OQ-4 (morale and production):** RESOLVED 2026-12-12 — through a stat
   buff, decided with the stats system; no direct effect.
 - **OQ-5 (no Forager):** RESOLVED 2026-12-12 — hunting at half rate, then
   a retrain offer.
-- **OQ-6 (births without a free home):** proposal: allowed; newborns
-  arrive homeless as Wretches.
-- **OQ-7 (numbers):** all `PLACEHOLDER` as drafted.
-- **OQ-8 (share order, check):** read as "groups by their leader's rank,
-  highest first; in a group the leader, then hungriest first". Confirm.
-- **OQ-9 (retrain cost):** proposal: free (the hunting time is the cost).
-  Alternative: food or another resource.
+- **OQ-6 (births without a free home):** RESOLVED 2026-12-12 — allowed;
+  newborns arrive homeless as Wretches.
+- **OQ-7 (numbers):** RESOLVED 2026-12-12 — all `PLACEHOLDER` as drafted.
+- **OQ-8 (share order):** RESOLVED 2026-12-12 — groups by their leader's
+  rank, highest first; in a group the leader, then hungriest first.
+- **OQ-9 (retrain cost):** RESOLVED 2026-12-12 — free; the hunting time
+  is the cost.
 - **OQ-10 (morale scope):** RESOLVED 2026-12-12 — per member; the town
   shows the average.
 
@@ -204,3 +205,4 @@ unfed set) → saturation crossings → morale → births → arrivals.
 - 2026-12-12 — User: per-member saturation and morale; share by leader
   group; morale reaches production through a stat later; hunting and
   retraining as the no-Forager way out.
+- 2026-12-12 — OQ-3 (below demand −3), OQ-6–9 resolved; all OQs closed.

@@ -33,7 +33,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/17-allegiance.md`](docs/17-allegiance.md) | approved | Alignment on every character (joining / loyalty, desertion), allegiance chain (followers join and desert with their leader), Highfolk can turn (dark dwarves/elves) via event + roll, direct binding by the hero's class |
 | [`docs/18-construction-screen.md`](docs/18-construction-screen.md) | approved | First order-giving screen: build / sites / town tabs, builders, helpers, hero, upgrades, cancel, workers strip; every button is one sim command |
 | [`docs/19-housing.md`](docs/19-housing.md) | review | Housing effects: rank demands per home step, −10 % below demand, output bonus, loyalty drift from housing, automatic moves |
-| [`docs/20-morale.md`](docs/20-morale.md) | draft | Per-member saturation and morale, food upkeep from the chief's burrow (leader groups eat first), combat ±10 % by band, births at high average morale, hunting + retrain as Forager |
+| [`docs/20-morale.md`](docs/20-morale.md) | review | Per-member saturation and morale, food upkeep from the chief's burrow (leader groups eat first), combat ±10 % by band, births at high average morale, hunting + retrain as Forager |
 | [`docs/21-personnel-screen.md`](docs/21-personnel-screen.md) | draft | Named member list: rank, class, job, home, loyalty and leader, warnings; assign / unassign by member; deserters tab |
 
 ### Archive
