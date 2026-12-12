@@ -23,6 +23,34 @@ import java.util.Map;
  */
 public final class Buildings {
 
+    /**
+     * Builders' upkeep (docs/09 §Maintenance, user-approved 2026-12-12):
+     * buff = {@code basePercent} at builder level 1 + {@code stepPercent}
+     * per further {@code levelsPerStep} levels, capped; XP numbers; morale
+     * per maintained building without a clear effect. Absent = off.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Maintenance(int basePercent, int levelsPerStep, int stepPercent, int capPercent,
+                              int idleXpPercent, int stepXpPercent, int moralePerBuilding) {
+        public Maintenance {
+            if (basePercent < 0 || levelsPerStep <= 0 || stepPercent < 0 || capPercent < basePercent
+                    || idleXpPercent < 0 || stepXpPercent < 0 || moralePerBuilding < 0) {
+                throw new IllegalArgumentException("maintenance block invalid");
+            }
+        }
+
+        /** The buff in percent at builder role level {@code level}. */
+        public int buffPercent(int level) {
+            long raw = basePercent + (long) (Math.max(1, level) - 1) / levelsPerStep * stepPercent;
+            return (int) Math.min(capPercent, raw);
+        }
+
+        /** XP multiplier in percent for building or maintaining ladder step {@code step}. */
+        public int stepXpPercent(int step) {
+            return 100 + (step - 1) * stepXpPercent;
+        }
+    }
+
     /** One resource requirement line of a building cost. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record CostEntry(String resource, long amount) {
@@ -142,9 +170,11 @@ public final class Buildings {
     private final Map<String, BuildingDef> nextStep;
     private final String builderRole;
     private final int helperSpeedPercent;
+    private final Maintenance maintenance;
 
     private Buildings(List<BuildingDef> defs, Balance balance, String builderRole,
-                      Integer helperSpeedPercent) {
+                      Integer helperSpeedPercent, Maintenance maintenance) {
+        this.maintenance = builderRole == null ? null : maintenance;
         this.defs = List.copyOf(defs);
         this.defsById = index(this.defs);
         for (BuildingDef def : this.defs) {
@@ -167,6 +197,11 @@ public final class Buildings {
      *  synthetic tables: then builder allocations are an unbounded pool. */
     public String builderRole() {
         return builderRole;
+    }
+
+    /** Builders' upkeep rules (docs/09), or null when off. */
+    public Maintenance maintenance() {
+        return maintenance;
     }
 
     /** Progress a helper adds per tick, Q32.32 (builder = {@link Fixed#ONE}). */
@@ -219,7 +254,7 @@ public final class Buildings {
 
     /** Empty table — role-only engines (synthetic tests, pre-data builds). */
     public static Buildings none() {
-        return new Buildings(List.of(), null, null, 0);
+        return new Buildings(List.of(), null, null, 0, null);
     }
 
     /** Parses + validates the building table against an economy table. */
@@ -237,7 +272,8 @@ public final class Buildings {
         if (raw == null || raw.buildings == null || raw.buildings.isEmpty()) {
             throw new IllegalArgumentException("building table needs at least one definition");
         }
-        return new Buildings(raw.buildings, balance, raw.builderRole, raw.helperSpeedPercent);
+        return new Buildings(raw.buildings, balance, raw.builderRole, raw.helperSpeedPercent,
+                raw.maintenance);
     }
 
     private void validate(BuildingDef def, Balance balance) {
@@ -343,5 +379,6 @@ public final class Buildings {
         public List<BuildingDef> buildings;
         public String builderRole;
         public Integer helperSpeedPercent;
+        public Maintenance maintenance;
     }
 }

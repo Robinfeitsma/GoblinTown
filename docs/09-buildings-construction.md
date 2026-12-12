@@ -274,6 +274,40 @@ Morale points: 1 per maintained building without a clear effect.
   changes (commands) and at builder level-ups that cross a +1 % step. Exact
   (H2).
 
+#### Maintenance — implementation notes (docs/16 step 5, awaiting user approval)
+
+Landed 2026-12-12; numbers in `data/buildings.json` → `maintenance`
+(`PLACEHOLDER`). Choices the section above did not fix:
+
+1. **Who:** members holding the builder role and on no site (the hero
+   too, if it holds the role), in id order, take complete buildings in
+   creation order; a building under upgrade is skipped. Homes are
+   maintained in their turn even though rest has no effect yet.
+2. **Which workers get a workplace buff:** a role's workers fill its
+   buildings' slots in creation order (id order); only those in a
+   maintained building gain the buff. Rank and buff multiply with one
+   truncation.
+3. **Builders' workplaces** (lean-to, yard) are maintained but give
+   nothing yet: builder output is progress, and build speed ignores rank
+   and class for now (step 3).
+4. **Storage:** a maintained bonus is ×(100 + buff) %. When upkeep stops,
+   stock above the lower cap is kept; it just stops growing.
+5. **Defence** is summed in percent and floored once, so small walls keep
+   their buff (ten rubble heaps: 11).
+6. **Morale buildings:** the hall ladder, plus any building that hosts no
+   role, stores, defends or houses. Morale and the maintained count are
+   derived (no save change) and shown in the CLI; the HUD shows them with
+   the morale system.
+7. **Builder XP:** the highest step multiplier among builders building
+   (a site's target step, own-home digging included) or maintaining;
+   helpers don't count. 10 % when builders exist but none of them builds
+   or maintains.
+8. **The buff follows the builder level at the tick's start:** a level-up
+   that raises it applies from the next tick; catch-up splits there
+   (exact).
+9. **Class bonus deferred:** docs/14 gives Mason/Carpenter +25 % progress,
+   but no maintenance number, so maintenance ignores class for now.
+
 ### buildings.json schema (extends rev. 1)
 
 ```json
@@ -371,6 +405,8 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — Maintenance implemented (docs/16 step 5); implementation notes
+  1–9 await approval.
 - 2026-12-12 — Hall ladder gains the hero's burrow as stage 0 (user decision):
   the hero's home, dug at the founding, upgrades into the goblin hall.
 - 2026-12-12 — Maintenance details approved (buff +10 %/+1 % per 10 levels/cap 25 %,

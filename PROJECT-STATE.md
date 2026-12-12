@@ -94,15 +94,16 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    names, save v7; 167 tests green); docs/16 step-2 notes 1–11 and the
    docs/11 MemberJoined row await approval. **Step 3 DONE 2026-12-12** (ranks, renown,
    promotions; 172 tests green); step-3 notes 1–7 await approval. **Step 4 DONE 2026-12-12**
-   (allegiance town rules; save v8); step-4 notes 1–6 await approval. Next:
-   step 5 (maintenance, docs/09).
+   (allegiance town rules; save v8); step-4 notes 1–6 await approval. **Step 5 DONE 2026-12-12**
+   (maintenance, docs/09); its notes 1–9 await approval. Next: the
+   construction screen.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
 
 - 2026-12-12 (session 5): docs/09 maintenance approved; docs/16 personnel and
   docs/17 allegiance drafted and approved (leaders from Veteran); docs/16
-  steps 1–4 implemented (members, save v6/v7, joining, digging, ranks, allegiance), 187 tests
+  steps 1–5 implemented (members, save v6/v7, joining, digging, ranks, allegiance, maintenance), 197 tests
   green.
 - 2026-12-12 (session 4): CLAUDE.md added; DR-0001 validation 4 recorded
   (user confirmed overlay fixture on GPU; frame budget not measured);

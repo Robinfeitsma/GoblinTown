@@ -110,6 +110,12 @@ public final class SimEngine {
     private long nextMemberSerial;
     private Long recruitDueTick;
     private final List<Member> deserters;
+    /** Derived by {@link #recount()} (docs/09 §Maintenance): ids of the
+     *  buildings maintained now, the buff in percent and the builder role's
+     *  XP percent. Never stored: state stands alone. */
+    private final java.util.Set<String> maintained = new java.util.HashSet<>();
+    private int maintenancePercent;
+    private int builderXpPercent = 100;
     /** Derived: role → resource → summed Q32.32 per-tick rate of the
      *  working members making it (rank-scaled, docs/12; a class may make
      *  another resource than its role, docs/14 Forager). */
@@ -331,13 +337,14 @@ public final class SimEngine {
     /** Total defence of complete buildings (docs/09 rev. 2: stored and
      *  shown; its effect lands with raids). Derived, never stored. */
     public int defence() {
-        int total = 0;
+        long percentPoints = 0; // floored once: small walls keep their buff
         for (Building site : buildSites) {
             if (site.complete()) {
-                total += buildingsTable.type(site.type()).defenceValue();
+                int buff = maintained.contains(site.id()) ? maintenancePercent : 0;
+                percentPoints += (long) buildingsTable.type(site.type()).defenceValue() * (100 + buff);
             }
         }
-        return total;
+        return (int) (percentPoints / 100);
     }
 
     /** Housing capacity of complete buildings (docs/09 rev. 2; occupancy
@@ -381,8 +388,10 @@ public final class SimEngine {
         long remaining = n;
         while (remaining > 0) {
             tick = start;
+            refreshMaintenance();
             long boundary = Math.min(Math.min(earliestCompletionOffset(), earliestArrivalOffset()),
-                    Math.min(earliestPromotionOffset(), earliestAllegianceOffset(start))); // ≥ 1
+                    Math.min(Math.min(earliestPromotionOffset(), earliestAllegianceOffset(start)),
+                            earliestBuffStepOffset())); // ≥ 1
             long length = Math.min(remaining, boundary);
             for (Balance.RoleDef role : balance.roles()) {
                 int workers = assignments.get(role.id());
@@ -428,6 +437,7 @@ public final class SimEngine {
 
     private void tickOnce() {
         tick++;
+        refreshMaintenance();
         for (Balance.RoleDef role : balance.roles()) {
             int workers = assignments.get(role.id());
             if (workers <= 0) {
@@ -449,7 +459,7 @@ public final class SimEngine {
     /** docs/08 rev. 2 (C3): a role with ≥ 1 worker gains xpPerSecond — the
      *  role level is its average goblin's level, independent of headcount. */
     private void accrueXp(Balance.RoleDef role, int workers) {
-        long gain = workers > 0 ? role.xpPerTickFixed() : 0;
+        long gain = xpGain(role, workers);
         if (gain == 0) {
             return;
         }
@@ -462,6 +472,18 @@ public final class SimEngine {
             events.add(new SimEvent.RoleLevelUp(tick, role.id(), level));
         }
         roleLevel.put(role.id(), level);
+    }
+
+    /** XP per tick of a role (docs/08 C3); the builder role's is scaled by
+     *  its job: building or maintaining (× step) or idle (docs/09). */
+    private long xpGain(Balance.RoleDef role, int workers) {
+        if (workers <= 0) {
+            return 0;
+        }
+        if (buildingsTable.maintenance() != null && role.id().equals(buildingsTable.builderRole())) {
+            return role.xpPerTickFixed() * builderXpPercent / 100;
+        }
+        return role.xpPerTickFixed();
     }
 
     private void produce(String resourceId, long gainPerTick) {
@@ -557,7 +579,7 @@ public final class SimEngine {
      * (the tick increments before XP accrues).
      */
     private void solveLevelUps(Balance.RoleDef role, int workers, long startTick, int ticks) {
-        long gainPerTick = workers > 0 ? role.xpPerTickFixed() : 0; // C3, mirrors accrueXp
+        long gainPerTick = xpGain(role, workers); // C3, mirrors accrueXp
         long xp = roleXp.get(role.id());
         int level = roleLevel.get(role.id());
         int maxLevel = maxLevel(role);
@@ -903,14 +925,172 @@ public final class SimEngine {
     /** A working member's per-tick output, Q32.32: the role's rate scaled
      *  by {@code 100 % + (multiplier(rank) − 100 %) × weight} (docs/12
      *  OQ-6), integer percent, truncated once. Grunt = the role's rate. */
-    private long memberRate(Member m) {
+    private long memberRate(Member m, int buffPercent) {
         Balance.RoleDef role = balance.role(m.roleId());
-        if (!people.enabled() || role.rankWeightPercent() == 0) {
-            return role.amountPerTickFixed();
+        int effective = 100;
+        if (people.enabled() && role.rankWeightPercent() != 0) {
+            int multiplier = people.rank(m.rank()).multiplier();
+            effective = 100 + (multiplier - 100) * role.rankWeightPercent() / 100;
         }
-        int multiplier = people.rank(m.rank()).multiplier();
-        int effective = 100 + (multiplier - 100) * role.rankWeightPercent() / 100;
-        return role.amountPerTickFixed() * effective / 100;
+        // one truncation for rank and maintenance together (DR-0003)
+        return role.amountPerTickFixed() * effective * (100 + buffPercent) / 10_000;
+    }
+
+    // ------------------------------------------------------------------
+    // maintenance (docs/09 §Maintenance)
+    // ------------------------------------------------------------------
+
+    /**
+     * Recomputes upkeep from the members and buildings: builders holding
+     * the role and on no site maintain complete buildings (not under
+     * upgrade) one each, builders in id order, buildings in creation order.
+     * Sets the buff, the builder XP percent, and returns the ids of workers
+     * whose workplace is maintained (a role's workers fill its buildings'
+     * slots in creation order, id order).
+     */
+    private java.util.Set<String> assignMaintenance() {
+        maintained.clear();
+        capCache = null;
+        Buildings.Maintenance rules = buildingsTable.maintenance();
+        if (rules == null) {
+            maintenancePercent = 0;
+            builderXpPercent = 100;
+            return java.util.Set.of();
+        }
+        String builderRole = buildingsTable.builderRole();
+        maintenancePercent = rules.buffPercent(roleLevel.getOrDefault(builderRole, 1));
+        int bestXp = 0;
+        int free = 0;
+        for (Member m : members) {
+            if (builderRole.equals(m.roleId())) {
+                if (m.siteId() == null) {
+                    free++;
+                } else if (Member.TASK_BUILD.equals(m.siteTask()) || m.digging()) {
+                    Building site = findSiteOrNull(m.siteId());
+                    if (site != null) {
+                        bestXp = Math.max(bestXp,
+                                rules.stepXpPercent(buildingsTable.type(site.targetType()).stepNumber()));
+                    }
+                }
+            }
+        }
+        for (Building b : buildSites) {
+            if (free == 0) {
+                break;
+            }
+            if (!b.underConstruction()) {
+                maintained.add(b.id());
+                bestXp = Math.max(bestXp, rules.stepXpPercent(buildingsTable.type(b.type()).stepNumber()));
+                free--;
+            }
+        }
+        boolean anyBuilder = false;
+        for (Member m : members) {
+            anyBuilder |= builderRole.equals(m.roleId());
+        }
+        builderXpPercent = bestXp > 0 ? bestXp : anyBuilder ? rules.idleXpPercent() : 0;
+        java.util.Set<String> boosted = new java.util.HashSet<>();
+        Map<String, Integer> filled = new HashMap<>();
+        for (Member m : members) {
+            if (!m.working() || !balance.hasRole(m.roleId())) {
+                continue;
+            }
+            for (Building b : buildSites) {
+                Buildings.BuildingDef def = buildingsTable.type(b.type());
+                if (!b.complete() || !m.roleId().equals(def.hosts())) {
+                    continue;
+                }
+                int used = filled.getOrDefault(b.id(), 0);
+                if (used < def.slotCount()) {
+                    filled.put(b.id(), used + 1);
+                    if (maintained.contains(b.id())) {
+                        boosted.add(m.id());
+                    }
+                    break;
+                }
+            }
+        }
+        return boosted;
+    }
+
+    private Building findSiteOrNull(String id) {
+        for (Building b : buildSites) {
+            if (b.id().equals(id)) {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    /** Builder level-ups that raise the buff change rates from the next
+     *  tick: a recount at the tick's start picks them up. */
+    private void refreshMaintenance() {
+        Buildings.Maintenance rules = buildingsTable.maintenance();
+        if (rules != null && !maintained.isEmpty()
+                && rules.buffPercent(roleLevel.getOrDefault(buildingsTable.builderRole(), 1))
+                != maintenancePercent) {
+            recount();
+        }
+    }
+
+    /** Ticks (≥ 1) until the builder role reaches the next level that
+     *  raises the buff, while something is maintained; MAX otherwise. */
+    private long earliestBuffStepOffset() {
+        Buildings.Maintenance rules = buildingsTable.maintenance();
+        if (rules == null || maintained.isEmpty()) {
+            return Long.MAX_VALUE;
+        }
+        Balance.RoleDef role = balance.role(buildingsTable.builderRole());
+        long gain = xpGain(role, assignments.get(role.id()));
+        int level = roleLevel.get(role.id());
+        if (gain <= 0 || rules.buffPercent(level) >= rules.capPercent()) {
+            return Long.MAX_VALUE;
+        }
+        int next = level + (rules.levelsPerStep() - (level - 1) % rules.levelsPerStep());
+        if (next > maxLevel(role)) {
+            return Long.MAX_VALUE;
+        }
+        long xp = roleXp.get(role.id());
+        return Math.max(1, Fixed.ceilDiv(role.levelThresholdFixed(next - 1) - xp, gain));
+    }
+
+    /** True when a building's buff has no clear effect: the hall ladder and
+     *  buildings that host no role, store, defend or house (docs/09). */
+    private boolean isMoraleBuilding(Buildings.BuildingDef def) {
+        return def.isHeroHome() || (def.hosts() == null && def.capacityBonus().isEmpty()
+                && def.defenceValue() == 0 && def.residentCount() == 0);
+    }
+
+    /** Town morale points (docs/09: stored and shown; the effect lands with
+     *  a morale system): per maintained building without a clear effect. */
+    public int morale() {
+        Buildings.Maintenance rules = buildingsTable.maintenance();
+        if (rules == null) {
+            return 0;
+        }
+        int n = 0;
+        for (Building b : buildSites) {
+            if (maintained.contains(b.id()) && isMoraleBuilding(buildingsTable.type(b.type()))) {
+                n++;
+            }
+        }
+        return n * rules.moralePerBuilding();
+    }
+
+    /** Buildings maintained now, in creation order (derived). */
+    public List<String> maintainedBuildings() {
+        List<String> ids = new ArrayList<>();
+        for (Building b : buildSites) {
+            if (maintained.contains(b.id())) {
+                ids.add(b.id());
+            }
+        }
+        return ids;
+    }
+
+    /** The maintenance buff in percent at the builder role's level now. */
+    public int maintenancePercent() {
+        return maintenancePercent;
     }
 
     /** True while a member earns renown: any job (docs/16 step 3) — a role,
@@ -1348,6 +1528,7 @@ public final class SimEngine {
             producers.put(role.id(), new java.util.TreeMap<String, Long>(
                     Comparator.comparingInt(r -> resourceIndex.getOrDefault(r, Integer.MAX_VALUE))));
         }
+        java.util.Set<String> boosted = assignMaintenance();
         Map<String, Integer> onSiteBuild = new HashMap<>();
         Map<String, Integer> onSiteHelp = new HashMap<>();
         for (Member m : members) {
@@ -1355,7 +1536,8 @@ public final class SimEngine {
                 assignments.merge(m.roleId(), 1, Integer::sum);
                 String made = balance.hasRole(m.roleId()) ? producedBy(m) : null;
                 if (made != null) {
-                    producers.get(m.roleId()).merge(made, memberRate(m), Long::sum);
+                    int buff = boosted.contains(m.id()) ? maintenancePercent : 0;
+                    producers.get(m.roleId()).merge(made, memberRate(m, buff), Long::sum);
                 }
             }
             if (m.siteId() != null) {
@@ -1720,9 +1902,10 @@ public final class SimEngine {
             for (Building site : buildSites) {
                 if (site.complete()) {
                     Buildings.BuildingDef type = buildingsTable.type(site.type());
+                    int buff = maintained.contains(site.id()) ? maintenancePercent : 0;
                     for (Map.Entry<String, Long> bonus : type.capacityBonus().entrySet()) {
                         caps.merge(bonus.getKey(),
-                                type.capacityBonusFixed(bonus.getKey()), Long::sum);
+                                type.capacityBonusFixed(bonus.getKey()) * (100 + buff) / 100, Long::sum);
                     }
                 }
             }

@@ -227,7 +227,8 @@ final class HeadlessRunner {
             }
             out.println(stock.append("}"));
             out.println("tier    " + engine.townTier());
-            out.println("defence " + engine.defence() + "  residents " + engine.residents());
+            out.println("defence " + engine.defence() + "  residents " + engine.residents()
+                    + "  morale " + engine.morale() + "  maintained " + engine.maintainedBuildings().size());
             long idle = end.members().stream().filter(Member::idle).count();
             out.println("members " + end.members().size() + "  idle " + idle);
             out.println("ticks   " + startTick + " -> " + end.tick());
