@@ -69,7 +69,7 @@ checkpoint exactly (Q4 resolution in `03-idle-loop.md`).
 |---|---|---|---|---|---|
 | Success (full clear or voluntary extraction) | +loot, +XP | as survived | as survived | **all kept** | rewards flow |
 | Partial (voluntary abort before extraction) | retreats | as survived | as survived | **all carried loot lost** | survives intact |
-| Wipe | hero auto-retreats | high-rank: scarred · others: lost (R2) | dead — gear drops | **all carried loot lost** | **whole town layer destroyed** (L4) |
+| Wipe | hero auto-retreats | earned: scarred · others: lost (R2) | dead — gear drops | **all carried loot lost** | **whole town layer destroyed** (L4) |
 
 - **Banking (resolved R3):** all-or-nothing on extraction. Beacons only heal and
   regroup. The risk dial is therefore binary and brutally legible: in the
@@ -81,7 +81,7 @@ checkpoint exactly (Q4 resolution in `03-idle-loop.md`).
   reclaimed and return to the stockpile. A wipe loses them forever. So gear on
   squad members is itself part of run risk.
 - **Follower tiers (resolved R2):**
-  - *High-rank followers* (each one an earned reward, e.g. boss-clear or
+  - *Earned followers* (each one an earned reward, e.g. boss-clear or
     milestone; count `PLACEHOLDER`) are **scarred, not lost**: death or defeat
     puts them gravely wounded, unavailable for the next N cycles
     (`PLACEHOLDER`), never permanently gone.
@@ -97,7 +97,7 @@ checkpoint exactly (Q4 resolution in `03-idle-loop.md`).
 
 - Followers are persistent meta-layer NPCs: they survive town wipes and join
   runs by player choice.
-- Two tiers: **high-rank followers** (earned rewards; scarred-not-lost on
+- Two tiers: **earned followers** (earned rewards; scarred-not-lost on
   defeat) and **ordinary followers** (recruited from town milestones and
   dungeon events; permadeath). See Outcome ladder.
 - Open details: slot cap, source list, town presence when idle at home.
@@ -113,7 +113,7 @@ checkpoint exactly (Q4 resolution in `03-idle-loop.md`).
 
 ## Open questions
 
-- [ ] High-rank follower count/wow-factor pacing; gravely-wounded cycle count (`PLACEHOLDER` — balance doc)
+- [ ] Earned follower count/wow-factor pacing; gravely-wounded cycle count (`PLACEHOLDER` — balance doc)
 - [ ] Follower recruitment sources list (dungeon events, town milestones, diplomacy), cap slots
 - [ ] Initiative/eval order spec, stance list, contingency trigger list (follow-up system-design doc)
 - [ ] Min-force rule: can a decimated-but-not-wiped run continue if the plan says so?
@@ -121,6 +121,7 @@ checkpoint exactly (Q4 resolution in `03-idle-loop.md`).
 
 ## Changelog
 
+- 2026-12-12 — Term rename (user-approved, docs/12 OQ-2): "high-rank follower" → "earned follower"; rules unchanged.
 - 2026-02-11 — Resolved R1 (route+stances+contingencies), R2 (tiered: high-rank
   followers scarred-not-lost as earned rewards, ordinary followers permadeath),
   R3 (success-only banking; beacons = heal/regroup), R4 (real squad death; gear

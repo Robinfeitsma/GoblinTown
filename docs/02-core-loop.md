@@ -75,7 +75,7 @@ deliberate, and dramatic. That acceleration *is* the progression.
   stockpile, squad role-goblins. Two cleanly separated layers: town (reset) vs
   hero + followers + role knowledge (persist). Wipe cost = rebuild time +
   all carried loot (`PLACEHOLDER` outcome pacing in run system doc). Followers:
-  high-rank are scarred, ordinary ones permadeath (run system R2).
+  earned ones are scarred, ordinary ones permadeath (run system R2).
 
 ### 6. New founding
 - The cycle restarts; acceleration comes from hero power + followers + role knowledge.
@@ -103,6 +103,7 @@ deliberate, and dramatic. That acceleration *is* the progression.
 
 ## Changelog
 
+- 2026-12-12 — Term rename (user-approved, docs/12 OQ-2): "high-rank follower" → "earned follower"; rules unchanged.
 - 2026-02-11 — Resolved L1 (role knowledge persists), L2 (failed runs +
   voluntary migration), L3 (dynamic pacing: wipes rarer/more dramatic over
   time, voluntary dominates late), L4 (wipe deletes the whole town layer).

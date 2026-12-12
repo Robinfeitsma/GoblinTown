@@ -62,7 +62,7 @@ The underground realms are not empty:
   varying scale. Small nests are dungeon-run targets; large rival settlements
   are conquest objectives (`PLACEHOLDER` mechanics — see V2).
 - **Wonder sites** — ancient ruins, shrines, underdeep gates: the "wow" layer
-  that carries lore and high-rank follower hunts (ties into run system R2 rewards).
+  that carries lore and earned follower hunts (ties into run system R2 rewards).
 
 Conquering a stratum culminates in unlocking the passage up (or the "abandon
 this realm" migration), coupling territory to the founding-wipe loop.
@@ -122,6 +122,7 @@ this realm" migration), coupling territory to the founding-wipe loop.
 
 ## Changelog
 
+- 2026-12-12 — Term rename (user-approved, docs/12 OQ-2): "high-rank follower" → "earned follower"; rules unchanged.
 - 2026-02-11 — Resolved V1 (many strata + endgame endless depths), V2 (mixed
   conquest: raids weaken, expansion finishes), V3 (surface = prestige + NG+,
   unlocking endless mode), V4 (free stratum movement: up/stay/down). Status →

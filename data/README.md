@@ -21,7 +21,7 @@ Planned (schemas land with their mechanics-doc phase):
 
 - `roles.json` — role definitions, base output/tick, level curves
 - `town-tiers.json` — tier thresholds, role unlocks (role knowledge)
-- `followers.json` — follower earning/definitions (high-rank vs ordinary)
+- `followers.json` — follower earning/definitions (earned vs ordinary)
 - `dungeons.json` — zone/event tables, loot tables, stratum flavor
 - `strata.json` — stratum list, biome palettes, hazard/attrition numbers
 

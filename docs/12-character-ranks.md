@@ -73,7 +73,7 @@ Rolled once, from the seeded RNG (H1), when the character first exists.
 |---|---|---|---|---|---|
 | Goblin recruit (town) | 60 % | 35 % | 5 % | — | — |
 | Follower (ordinary) | — | 70 % | 25 % | 5 % | — |
-| Follower (earned reward, docs/04) | — | — | 60 % | 35 % | 5 % |
+| Earned follower (docs/04) | — | — | 60 % | 35 % | 5 % |
 | Hero | — | fixed: Grunt at the first founding | — | — | — |
 | Enemy | per zone table (dungeon data, run-system phase) | | | | |
 
@@ -101,7 +101,7 @@ Renown sources (`PLACEHOLDER`):
 | Run ends in success | +10 |
 | Run ends partial | +3 |
 | Defeat of an enemy at the character's rank or higher | +2 × 2^(enemy rank − own rank), at most +64 |
-| Character is scarred (high-rank follower) | +0 for that run |
+| Character is scarred (earned follower) | +0 for that run |
 
 The cost of a climb is built in rather than added: lower ranks have lower
 stats, so a Rabble survives fewer runs, and every rank needs more renown
@@ -181,7 +181,7 @@ run report; offline catch-up itself produces none.
 
 - **Offline:** no runs → no renown, no promotions; ranks are frozen.
 - **Wipe:** squad goblins are lost with their rank and marks (docs/04 R4);
-  the hero keeps rank and marks forever; high-rank followers are scarred and
+  the hero keeps rank and marks forever; earned followers are scarred and
   keep theirs; ordinary followers die with theirs (docs/04 R2).
 - **Max rank:** renown keeps accruing past the last reachable rank; nothing
   further happens (OQ-4).
@@ -198,10 +198,9 @@ run report; offline catch-up itself produces none.
   (docs/00) must change, and the town layer stops being a pure pool —
   per-goblin state in the sim and the save (its own design step, with the
   recruitment/personnel phase). Opens OQ-6 and OQ-7.
-- **OQ-2 ("high-rank follower"):** docs/04 R2 already calls earned followers
-  "high-rank". Proposal: rename that term to **earned follower** in docs/04
-  and the glossary, so "rank" means only this ladder. Alternative: define
-  high-rank follower = follower of rank Elite or higher.
+- **OQ-2 ("high-rank follower"):** RESOLVED 2026-12-12 — renamed to
+  **earned follower** in docs/00 (glossary), docs/02, docs/04, docs/05 and
+  data/README; "rank" now only means this ladder.
 - **OQ-3 (enemy promotion):** should enemies also climb — e.g. an enemy that
   wipes the squad gains renown, is promoted, and returns with a mark in a
   later run? Needs persistent enemies, which the run system does not have
@@ -223,6 +222,7 @@ run report; offline catch-up itself produces none.
 
 ## Changelog
 
+- 2026-12-12 — OQ-2 resolved: "earned follower" replaces "high-rank follower".
 - 2026-12-12 — OQ-1 resolved: every goblin has an individual rank; OQ-6
   (rank in town work) and OQ-7 (renown outside runs) opened.
 - 2026-12-12 — Initial draft: seven-rank ladder for all characters, spawn
