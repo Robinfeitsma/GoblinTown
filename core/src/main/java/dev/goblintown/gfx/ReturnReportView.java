@@ -2,6 +2,7 @@ package dev.goblintown.gfx;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -140,6 +141,9 @@ final class ReturnReportView implements Screen {
 
     @Override
     public void render(float delta) {
+        // clear first: without it the previous screen's pixels stay visible
+        Gdx.gl.glClearColor(0.02f, 0.02f, 0.03f, 1f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(delta);
         stage.draw();
     }
