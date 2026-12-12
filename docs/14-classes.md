@@ -124,6 +124,21 @@ a blended kit, a multiclass holds two full classes.
   a spawn roll (0.5 % `PLACEHOLDER`) or a rare mark that can be drawn at
   Champion (rank 10) or higher (OQ-4).
 
+### The hero's classes (OQ-5)
+
+The hero is the exception to the spawn roll and to multiclass rarity:
+
+| When | Hero gains | Strength |
+|---|---|---|
+| Start of the game | **main class**, chosen by the player | 100 % |
+| Start of the game | a **second class** (multiclass), chosen by the player | 50 % `PLACEHOLDER` |
+| Reaching Champion (rank 10) `PLACEHOLDER` | a third class | 50 % `PLACEHOLDER` |
+| Reaching Dread (rank 13) `PLACEHOLDER` | a fourth class | 50 % `PLACEHOLDER` |
+
+The player picks every hero class from any class open to goblins; the
+hero's calling (OQ-1) is its main class's role. Retraining follows the
+normal rule.
+
 ### Data and determinism
 
 - `data/classes.json`: classes, role, species, town effect, combat kit id,
@@ -158,15 +173,18 @@ a blended kit, a multiclass holds two full classes.
   mastery; a retrain only swaps the class, marks stay.
 - **OQ-4 (multiclass source):** RESOLVED 2026-12-12 — a very rare spawn
   roll or a rare mark drawn at Champion or higher.
-- **OQ-5 (hero class):** the hero is unique. Proposal: the hero has no
-  rolled class; the player chooses one at the first founding and can retrain
-  without cost.
+- **OQ-5 (hero class):** RESOLVED 2026-12-12 — the player chooses the
+  hero's main class at the start, the hero is multiclass from the start
+  (second class), and gains further classes at rank milestones (§The hero's
+  classes; milestone ranks `PLACEHOLDER`).
 - **OQ-6 (Forager and food):** introducing a food producer touches docs/08
   (food capacity 800 exists, no producer or consumer). Proposal: Forager is
   in the class list now; its rate lands with the upkeep phase.
 
 ## Changelog
 
+- 2026-12-12 — OQ-5 resolved: hero picks main + second class at start, more at
+  rank milestones.
 - 2026-12-12 — OQ-4 resolved: multiclass from a rare spawn roll or a Champion+ mark.
 - 2026-12-12 — OQ-3 resolved: no class progress; retrain swaps the class only.
 - 2026-12-12 — OQ-2 resolved: healer, leader and hybrid warrior classes added;
