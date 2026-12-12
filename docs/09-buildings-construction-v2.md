@@ -58,7 +58,7 @@ user wants then are recorded as intent (§Placement).
 
 | Who builds | Can build | Speed | XP |
 |---|---|---|---|
-| **builder role** (any builder class) | every building | 1 progress/tick (rev. 1 rate), class bonuses on top (docs/14: Carpenter, Mason +25 %) | builder XP while building (OQ-9) |
+| **builder role** (any builder class) | every building | 1 progress/tick (rev. 1 rate), class bonuses on top (docs/14: Carpenter, Mason +25 %) | builder XP while building, gatherer's rate (OQ-9) |
 | **any other character** | **basic** buildings only | 50 % `PLACEHOLDER` | none |
 
 - Building replaces revision 1's "builder is a labor mode of any goblin"
@@ -252,9 +252,9 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 - **OQ-8 (rank demands):** RESOLVED 2026-12-12 — kept as proposed (burrow
   ≤ Grunt, hovel ≤ Seasoned, house ≤ Hardened, mansion all; −10 % below
   demand; `PLACEHOLDER`).
-- **OQ-9 (builder XP):** builders earn builder XP while building at a rate
-  in `data/economy.json` (docs/08 gains a builder row) — the same XP rate
-  as gatherers `PLACEHOLDER`?
+- **OQ-9 (builder XP):** RESOLVED 2026-12-12 — builders earn builder XP
+  while building at the gatherer's XP rate; docs/08 gains a builder row
+  (`PLACEHOLDER`) when this revision is implemented.
 - **OQ-10 (homeless):** what does a character without a home slot suffer?
   Proposal: −25 % output and no rest; decided with the personnel doc.
 - **OQ-11 (upgrade progress costs):** `progressCost` = cost in units × 10
@@ -266,6 +266,7 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — OQ-9 resolved: builder XP at the gatherer's rate.
 - 2026-12-12 — OQ-8 resolved: rank demands kept as proposed.
 - 2026-12-12 — OQ-7 resolved: hall ladder = town tiers, five tiers.
 - 2026-12-12 — OQ-6 resolved: foundings start from zero (foundingSupplies → 0).
