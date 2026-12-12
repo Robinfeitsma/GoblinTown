@@ -11,7 +11,7 @@ supersedes:
 ## Summary
 
 Every member has its own **saturation** (how well fed it is) and its own
-**morale**. Members eat once the goblin hall stands: food from Foragers is
+**morale**. Members eat once the chief's burrow (the hero's burrow) stands: food from Foragers is
 shared out, leaders first, and a member that goes without loses
 saturation and then morale. A member's morale adds up a town part
 (maintained buildings) and its own part (saturation, home). High morale
@@ -58,8 +58,14 @@ hunted for a while may retrain as a Forager. All numbers are
 | troll | 16 (×8) |
 
 - One Forager (18/min) feeds 9 goblins.
-- Eating **starts when the goblin hall stands** (town tier 1, OQ-1).
-  Before that members feed themselves and stay full.
+- Eating **starts when the chief's burrow stands** — the hero's burrow,
+  step 1 of the hall ladder (user, 2026-12-12, OQ-1), so a player who
+  wants to stay at a low town tier is never pushed into the goblin hall
+  by food. Before it stands (the first minutes of a founding) members
+  feed themselves and stay full.
+- A founding starts with no food, but saturation starts at 100 and takes
+  2 h `PLACEHOLDER` to fall to the hungry line, and any gatherer — the
+  hero too — can hunt (§6), so the start is never stuck.
 - **Share order when food is short** (user, 2026-12-12): food goes by
   **leader group** (docs/17 chain), the group of the highest-ranked
   leader first. Within a group the leader eats first, then its followers,
@@ -137,7 +143,7 @@ member crosses 50 is computed in advance (a catch-up split point).
 ### Data and save
 
 - `data/personnel.json` → `upkeep`: food per minute per species,
-  `startsAtTier`; `saturation`: rise and fall per hour, hungry line;
+  `startsWithHallStep` (1); `saturation`: rise and fall per hour, hungry line;
   `morale`: points per part, band limits, `lowLossPerHour`,
   `birthEverySeconds`, `birthRank`, `birthLoyalty`; `hunting`:
   `ratePercent` (50), `retrainAfterSeconds`.
@@ -161,7 +167,8 @@ unfed set) → saturation crossings → morale → births → arrivals.
 - **Offline:** eating, hunger, births, hunting and the low-morale drift
   happen during catch-up; the return report lists hunger and births.
 - **Food cap full:** extra food is lost as today (`StockpileFull`).
-- **Hall lost / below tier 1:** eating stops; saturation rises back.
+- **Hall ladder lost (no chief's burrow or later step):** eating stops;
+  saturation rises back.
 - **Hall recruitment** (50 food) competes with eating; refused only for
   lack of food, as today.
 - **A leader deserts:** its followers form a group with whoever leads
@@ -169,7 +176,8 @@ unfed set) → saturation crossings → morale → births → arrivals.
 
 ## Open questions
 
-- **OQ-1 (when eating starts):** proposal: with the goblin hall.
+- **OQ-1 (when eating starts):** RESOLVED 2026-12-12 — once the chief's
+  burrow (hall ladder step 1) stands, so food never forces a tier-up.
 - **OQ-2 (partial food):** RESOLVED 2026-12-12 — per member: each has its
   own saturation; morale loss when it is too low.
 - **OQ-3 (housing in morale):** proposal: homeless (Rabble and up) and
@@ -192,6 +200,7 @@ unfed set) → saturation crossings → morale → births → arrivals.
 
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — Morale also buffs/debuffs combat (user); OQs still open.
+- 2026-12-12 — OQ-1 resolved: eating starts with the chief's burrow.
 - 2026-12-12 — User: per-member saturation and morale; share by leader
   group; morale reaches production through a stat later; hunting and
   retraining as the no-Forager way out.
