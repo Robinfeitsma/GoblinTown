@@ -178,6 +178,15 @@ public final class SimEngine {
     }
 
     /**
+     * Effective storage cap of a resource (fixed-point, DR-0003): base cap
+     * plus capacity bonuses of COMPLETE buildings (docs/09). Read-only view
+     * for derived reports (docs/11 §Report model).
+     */
+    public long storageCapFixed(String resourceId) {
+        return effectiveCap(resourceId);
+    }
+
+    /**
      * Assignment capacity of a role: the {@code slots} summed over all
      * COMPLETE buildings hosting it (docs/09: an assignment needs a
      * building to work at; slots between 0 and the role's capacity).

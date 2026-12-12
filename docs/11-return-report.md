@@ -81,17 +81,18 @@ catch-up, no report).
 
 ### Report model (`:sim`, pure)
 
-`ReturnReport.between(GameState before, GameState after, Buildings table)` — a
-pure function; `before` is the state loaded from the save, `after` the state
-after catch-up, `table` the buildings table (needed for the tier, which is
-derived, never stored — `SimEngine.townTier()`).
-Fields:
+`ReturnReport.between(GameState before, GameState after, Balance balance, Buildings table)`
+— a pure function; `before` is the state loaded from the save, `after` the
+state after catch-up; the tables are needed for effective caps and the tier,
+which are derived, never stored (`SimEngine.storageCapFixed`,
+`SimEngine.townTier()`). It rejects an `after` with an earlier tick or whose
+event history does not start with `before`'s. Fields:
 
 | Field | Type | Derivation |
 |---|---|---|
 | `elapsedTicks` | long | `after.tick − before.tick` |
 | `stockpileDelta` | map resourceId → long units | `unitsFloor(after) − unitsFloor(before)` per resource, every resource listed |
-| `events` | ordered list of `SimEvent` | every event in `after.events` with `tick > before.tick`, in stored order (already chronological, docs/09 tie-break) |
+| `events` | ordered list of `SimEvent` | every event appended to `after.events` after `before.events` (sliced by history position, not by tick, so command-time events issued at `before.tick` count), in stored order (chronological, docs/09 tie-break) |
 | `buildingsFinished` | int | count of `BuildingFinished` in `events` |
 | `levelUps` | int | count of `RoleLevelUp` in `events` |
 | `storageFull` | map resourceId → `FullSince` | for each resource at cap in `after`: `FullSince.tick(t)` = tick of its last `StockpileFull` in `events`; `FullSince.wholeAbsence` if none in `events` (it was already full when the player left) |
@@ -228,6 +229,10 @@ All resolved 2026-12-12 (user: "go with the proposals").
 
 ## Changelog
 
+- 2026-12-12 — Implementation clarifications (no behavior change to the
+  approved design): `between` also takes the balance table (effective caps);
+  the event span is sliced by history position instead of `tick >
+  before.tick`; unrelated states are rejected.
 - 2026-12-12 — **Approved**: OQ-1–OQ-5 resolved per the proposals (desktop
   persistence in scope, timestamp in envelope → save v3, 7-day cap
   PLACEHOLDER, derived tier, retention deferred).
