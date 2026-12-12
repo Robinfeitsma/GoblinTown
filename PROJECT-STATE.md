@@ -96,7 +96,7 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    (allegiance town rules; save v8; notes approved). **Step 5 DONE 2026-12-12**
    (maintenance, docs/09; notes approved). **Construction screen DONE
    2026-12-12** (docs/18 approved; panel, time controls, class dialog);
-   notes 1–10 approved; not yet tried on a real display.
+   notes 1–10 approved; user checked it on the desktop and liked it. **Next (user, 2026-12-12): draft docs/19 housing, then morale, then the personnel screen, one by one.**
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
