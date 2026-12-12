@@ -25,7 +25,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/09-buildings-construction.md`](docs/09-buildings-construction.md) | approved | Buildings model (abstract slots 2a), construction mechanic, founding build order, `buildings.json` schema |
 | [`docs/10-ui-shell-plan-overlay.md`](docs/10-ui-shell-plan-overlay.md) | approved | UI screen graph, input→command boundary, shared iso transform, plan-overlay fixture (DR-0001 validation 4); OQ-1–OQ-3 resolved |
 | [`docs/11-return-report.md`](docs/11-return-report.md) | approved | Return report: `:sim` report model, headline/timeline/CTA, absence→ticks, save timestamp (v3), desktop save/load, `--report`; OQ-1–OQ-5 resolved |
-| [`docs/12-character-ranks.md`](docs/12-character-ranks.md) | draft | Character ranks: 7-rank ladder for everyone, spawn rank, slow renown promotion, one mark per promotion, behaviour/loot tiers; OQ-1–OQ-5 open |
+| [`docs/12-character-ranks.md`](docs/12-character-ranks.md) | approved | Character ranks: 7-rank ladder for every character (goblins individually), spawn rank, slow renown promotion (runs + work trickle), one mark per promotion, role-weighted production/combat, behaviour/loot tiers; OQ-1–OQ-7 resolved |
 
 ### Archive
 

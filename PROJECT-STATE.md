@@ -32,8 +32,8 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 - **docs/12 character ranks**: all OQs resolved 2026-12-12 (every goblin
   ranked; "earned follower" rename done; enemies climb; Warlord cap, hero to
   Dread; names kept; rank weighted per role for production/combat; renown
-  trickle from work). Awaiting approval of the doc itself. Implementation
-  waits for the run-system sim phase (and per-goblin state).
+  trickle from work). APPROVED; user wants to discuss further additions
+  (next revision). Implementation waits for the run-system sim phase.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 

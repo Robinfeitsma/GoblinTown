@@ -1,6 +1,6 @@
 ---
 title: Character Ranks
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -245,6 +245,8 @@ report.
 
 ## Changelog
 
+- 2026-12-12 — **Approved** by the user (OQ-1–OQ-7 resolved); additions to
+  follow in a later revision.
 - 2026-12-12 — OQ-7 resolved: slow renown trickle from town work, also
   offline (catch-up re-segments at promotion ticks).
 - 2026-12-12 — OQ-6 resolved: rank affects production and combat, weighted

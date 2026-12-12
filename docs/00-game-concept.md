@@ -87,7 +87,8 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 - **Hero** — the player's persistent goblin; never reset, never permanently lost.
 - **Follower** — loyalist NPC bound to the hero; part of the persistent (meta) layer, survives wipes.
 - **Earned follower** — a follower gained as a reward (e.g. a boss clear); scarred instead of lost on a wipe (docs/04 R2). Ordinary followers face permadeath.
-- **Role** — a progression track tribe goblins level (miner, warrior, ...); units are interchangeable within a role.
+- **Role** — a progression track tribe goblins level (miner, warrior, ...); all goblins in a role share the role's level, but each goblin is an individual with its own rank (docs/12).
+- **Rank** — a character's place on the seven-step ladder Rabble → Grunt → Marked → Elite → Champion → Warlord → Dread (docs/12); separate from level.
 - **Role knowledge** — meta-permanent record that a role has been unlocked; survives wipes.
 - **Town layer** — the reset layer: buildings, layout, stockpile, squad goblins.
 - **Wipe** — deletion of the town layer after a failed run or voluntary migration.
@@ -98,6 +99,7 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 
 ## Changelog
 
+- 2026-12-12 — Glossary: "Role" no longer says goblins are interchangeable; "Rank" added (docs/12, user-approved).
 - 2026-12-12 — Glossary: "Earned follower" added (replaces "high-rank follower", docs/12 OQ-2, user-approved).
 - 2026-02-11 — Fourth draft: vertical underworld setting adopted (user
   direction); new pillar 5 ("Dig toward the light"); summary rewritten; world
