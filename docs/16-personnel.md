@@ -103,9 +103,19 @@ roleRate = Σ over members working the role:
   of its chosen classes is a builder class, docs/14 OQ-5; otherwise as a
   helper on basic buildings). The first goblins must therefore be
   obtainable **without resources** (OQ-2).
-- **Recruitment** (OQ-2): the player recruits a goblin for a cost and a
-  recruit time; it arrives as a new member (seeded rolls). Orcs and trolls
-  follow docs/13 (×3 / ×8 cost, their own buildings).
+- **Joining — a mix of three routes (OQ-2):**
+
+  | Route | How | Cost | Numbers `PLACEHOLDER` |
+  |---|---|---|---|
+  | **Drawn by homes** | every free home slot attracts a wandering goblin after a fixed time | free — makes the start from zero possible | one goblin per free slot after 3 min |
+  | **Hall recruitment** | the goblin hall recruits on command, faster | food | 50 food, 1 min, one at a time |
+  | **Rescue** | special goblins found on runs (docs/13 rescue route) | — | with the run system |
+
+  - Arrival ticks are computable (a slot freed at tick t fills at
+    t + attract time), so arrivals are catch-up events like promotions.
+  - Hall recruitment needs food, which has no producer yet (Forager waits
+    for upkeep, docs/14 OQ-6) — see OQ-7.
+  - Orcs and trolls follow docs/13 (×3 / ×8 cost, their own buildings).
 - **Housing as the limit** (OQ-3): proposal — recruiting needs a free home
   slot or the newcomer is homeless and digs a burrow first (docs/09 OQ-10).
 - **Helpers become real:** helpers are idle members put on a basic site;
@@ -152,10 +162,9 @@ follower (followers are designed with the run system) (OQ-5).
 
 - **OQ-1 (founding size):** RESOLVED 2026-12-12 — **zero**: the hero
   starts alone and builds up from scratch.
-- **OQ-2 (goblin recruitment):** cost and time per goblin, and where?
-  Proposal: at the goblin hall / founding fire, 50 food, 2 min, one at a
-  time `PLACEHOLDER` — food then needs a producer (Forager, docs/14 OQ-6
-  said with upkeep).
+- **OQ-2 (goblin recruitment):** RESOLVED 2026-12-12 — a **mix**: free
+  homes draw goblins slowly, the hall recruits faster for food, runs rescue
+  special ones.
 - **OQ-3 (housing limit):** must a recruit have a free home, or may it
   arrive homeless and dig a burrow?
 - **OQ-4 (births):** do goblins also grow on their own (e.g. one per hour
@@ -169,6 +178,7 @@ follower (followers are designed with the run system) (OQ-5).
 
 ## Changelog
 
+- 2026-12-12 — OQ-2 resolved: joining by homes (free), hall (food), rescue (runs).
 - 2026-12-12 — OQ-1 resolved: the hero starts alone (zero goblins).
 - 2026-12-12 — Initial draft: member record, production as a sum of
   individual multipliers, catch-up event queue, population sources,
