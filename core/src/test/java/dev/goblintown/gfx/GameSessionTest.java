@@ -198,4 +198,16 @@ class GameSessionTest {
         assertThat(GameSession.absenceTicks(HOUR)).isEqualTo(3600L * Balance.TICKS_PER_SECOND);
         assertThat(GameSession.absenceTicks(Long.MAX_VALUE)).isPositive(); // no overflow
     }
+
+    @Test
+    void devExtraAwayActsLikeAnOlderSave() {
+        saveStaffedTownAtT0();
+        now.set(T0 + MINUTE); // one real minute: below the report threshold
+        assertThat(open().report()).isNull();
+
+        GameSession dev = GameSession.open(balance, buildings, slot(), now::get, 60 * MINUTE);
+        assertThat(dev.report()).isNotNull();
+        assertThat(dev.report().elapsedTicks())
+                .isEqualTo(GameSession.absenceTicks(MINUTE + 60 * MINUTE));
+    }
 }

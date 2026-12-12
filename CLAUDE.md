@@ -25,6 +25,7 @@ GoblinTown: idle / roguelite / isometric RTS-like RPG, libGDX + Java (DR-0001). 
 ./gradlew :sim:test --tests 'dev.goblintown.sim.FixedTest.someMethod'            # one method
 ./gradlew :lwjgl3:run                                   # desktop game
 ./gradlew :lwjgl3:run --args="--fixture horde|overlay|hud"   # render/UI fixtures
+./gradlew :lwjgl3:run --args="--away 60"                  # dev: pretend the save is 60 min older (return report)
 ./gradlew :headless:run --args="--seed 20260211 --assign gatherer=4 --ticks 60000 --catch-up 1668000 --timeline"
 ```
 

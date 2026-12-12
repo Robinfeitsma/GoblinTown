@@ -77,6 +77,17 @@ final class GameSession {
      * untouched (docs/11 §Edge cases) — never silently replaced.
      */
     static GameSession open(Balance balance, Buildings buildings, Path savePath, LongSupplier clock) {
+        return open(balance, buildings, savePath, clock, 0L);
+    }
+
+    /**
+     * As {@link #open(Balance, Buildings, Path, LongSupplier)}, with a
+     * <b>dev-only</b> extra absence ({@code --away} launch option): the save
+     * is treated as {@code extraAwayMillis} older than it is, so the return
+     * report can be tried without waiting. Changes no game number.
+     */
+    static GameSession open(Balance balance, Buildings buildings, Path savePath, LongSupplier clock,
+                            long extraAwayMillis) {
         long now = clock.getAsLong();
         if (!Files.exists(savePath)) {
             SimEngine engine = SimEngine.newGame(balance, buildings, now);
@@ -95,7 +106,7 @@ final class GameSession {
             return new GameSession(balance, buildings, savePath, clock, engine, null,
                     now, engine.tick(), false, false);
         }
-        long savedAt = envelope.savedAtEpochMillis();
+        long savedAt = envelope.savedAtEpochMillis() - Math.max(0L, extraAwayMillis);
         long dueTicks = absenceTicks(now - savedAt);
         long capTicks = balance.absenceCapTicks();
         boolean capped = dueTicks > capTicks;

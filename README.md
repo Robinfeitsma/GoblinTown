@@ -91,7 +91,9 @@ graph, so the simulation physically cannot reach the engine (H11, M1–M6).
 4. `./gradlew :lwjgl3:run` — launches the (skeleton) game window. The game
    keeps one save slot at `~/.goblintown/save.json.gz` (saved on exit, on
    pause and every 60 s); on start it catches up the time you were away
-   (docs/11). Delete that file to found a new town.
+   (docs/11) and shows the return report if you were away ≥ 5 min. Delete
+   that file to found a new town. Dev option: `--args="--away 60"` treats
+   the save as 60 minutes older, to see the report without waiting.
 5. `./gradlew :lwjgl3:run --args="--fixture horde"` — horde render fixture:
    300+ animated sprites, prints frame-budget stats (DR-0001 validation 3).
    A headless boot smoke of the same fixture runs in `./gradlew :core:test`

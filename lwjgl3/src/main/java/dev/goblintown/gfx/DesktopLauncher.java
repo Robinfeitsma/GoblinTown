@@ -30,6 +30,13 @@ public class DesktopLauncher {
                 break;
             }
         }
+        // dev option: --away <minutes> pretends the save is that much older,
+        // to try the return report without waiting (docs/11)
+        for (int i = 0; i < args.length - 1; i++) {
+            if ("--away".equals(args[i]) && app instanceof GoblinTownGame game) {
+                game.withDevExtraAway(Long.parseLong(args[i + 1]));
+            }
+        }
         new Lwjgl3Application(app, config);
     }
 }

@@ -33,6 +33,7 @@ public class GoblinTownGame extends Game {
     private final String startScreen;
     private final Path savePathOverride;
     private final ZoneId zone;
+    private long devExtraAwayMillis;
     private GameSession session;
     private TownHudView hud;
     private ReturnReportView reportView;
@@ -64,7 +65,8 @@ public class GoblinTownGame extends Game {
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
         Path savePath = savePathOverride != null ? savePathOverride
                 : Gdx.files.external(SAVE_FILE).file().toPath();
-        session = GameSession.open(balance, buildings, savePath, System::currentTimeMillis);
+        session = GameSession.open(balance, buildings, savePath, System::currentTimeMillis,
+                devExtraAwayMillis);
 
         ReturnReport report = session.report();
         if (report != null) {
@@ -109,6 +111,13 @@ public class GoblinTownGame extends Game {
         if (screen != null) {
             screen.dispose();
         }
+    }
+
+    /** Dev launch option {@code --away <minutes>}: pretend the save is that
+     *  much older (try the return report without waiting). */
+    public GoblinTownGame withDevExtraAway(long minutes) {
+        this.devExtraAwayMillis = Math.max(0L, minutes) * 60_000L;
+        return this;
     }
 
     GameSession sessionForTest() {
