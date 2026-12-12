@@ -187,6 +187,47 @@ binding flags (docs/15).
   needs a house and a training pit); requirements and costs are set with
   the town-tiers content.
 
+### First building set (tiers 0–1, user-approved 2026-12-12)
+
+The buildings implemented first; all numbers `PLACEHOLDER`. Basic steps are
+free and take 3,600 progress (OQ-11); paid steps take cost × 10. Within a
+ladder a higher step **replaces** the lower one's effect (a wood shed gives
++600 in total, not +900).
+
+| Ladder | Step | Building | Basic | Cost | progressCost | Effect |
+|---|---|---|---|---|---|---|
+| housing | 1 | burrow | ✔ | — | 3,600 | 1 resident |
+| housing | 2 | hovel | — | 150 wood | 1,500 | 2 residents |
+| gatherer | 1 | gathering spot | ✔ | — | 3,600 | gatherer 2 slots |
+| gatherer | 2 | wood camp | — | 450 wood | 4,500 | gatherer 4 slots |
+| miner | 1 | digging spot | ✔ | — | 3,600 | miner 2 slots |
+| miner | 2 | stone quarry | — | 450 wood | 4,500 | miner 4 slots |
+| builder | 1 | builder's lean-to | ✔ | — | 3,600 | builder 2 slots |
+| builder | 2 | builder's yard | — | 300 wood + 100 stone | 4,000 | builder 4 slots |
+| wood storage | 1 | woodpile | ✔ | — | 3,600 | wood +300 |
+| wood storage | 2 | wood shed | — | 300 wood | 3,000 | wood +600 |
+| stone storage | 1 | stone pile | ✔ | — | 3,600 | stone +200 |
+| stone storage | 2 | stone yard | — | 300 wood | 3,000 | stone +400 |
+| food storage | 1 | food cache | ✔ | — | 3,600 | food +200 |
+| food storage | 2 | food larder | — | 300 wood | 3,000 | food +400 |
+| hall | 1 | goblin hall | — | 450 wood + 300 stone | 7,500 | town tier 1 |
+| wall | 1 | rubble wall | ✔ | — | 3,600 | defence 1 |
+| wall | 2 | palisade | — | 200 wood | 2,000 | defence 3 |
+| gate | 1 | rough gate | — | 150 wood | 1,500 | defence 1 |
+| gate | 2 | gatehouse | — | 300 wood + 150 stone | 4,500 | defence 4 |
+| rubble heap | 1 | rubble heap | ✔ | — | 3,600 | defence 1 |
+| spike barricade | 1 | spike barricade | — | 100 wood | 1,000 | defence 2 |
+| trench | 1 | trench | — (builders only) | — | 3,000 | defence 2 |
+
+- The goblin hall now takes 7,500 progress (cost × 10); rev. 1's 5,400
+  broke its own rule.
+- **Defence** is stored and shown on the town panel only; its effect, and
+  how walls, gates and obstacles work spatially (blocking, chokepoints,
+  gates for your own squads), come with the raid and grid docs. The stone
+  wall (wall step 3) and the Sapper's trap pit wait for those too.
+- **Residents** are stored and shown; occupancy, rank demands and homeless
+  burrows need per-character state (personnel doc).
+
 ### buildings.json schema (extends rev. 1)
 
 ```json
@@ -284,6 +325,9 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — First building set (22 buildings, tiers 0–1, incl. walls, gates,
+  obstacles) added, user-approved; goblin hall 7,500 progress; ladder steps
+  replace effects.
 - 2026-12-12 — **Approved** (OQ-5–OQ-12 resolved); revision 1 archived.
 - 2026-12-12 — OQ-12 resolved: unplaced bound creatures roam and debuff the town.
 - 2026-12-12 — OQ-11 resolved: paid steps cost × 10; basic steps 3,600 progress.
