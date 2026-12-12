@@ -175,6 +175,43 @@ unfed set) → saturation crossings → morale → births → arrivals.
 - **A leader deserts:** its followers form a group with whoever leads
   them next (docs/17 recompute), and the share order follows.
 
+### Implementation notes (awaiting user approval)
+
+Landed 2026-12-12. Choices the doc did not fix:
+
+1. **The meal line is redrawn every full hour** (hungriest first by
+   saturation at that moment) and stays fixed in between; redrawing it
+   every tick would swap the fed and the unfed every tick. In practice a
+   small shortage rotates hourly, so the hungry share it out.
+2. **Short food:** the line stops at the first meal that does not fit
+   (nobody further down is skipped ahead); what is left of production is
+   eaten without effect and the stock stays at 0.
+3. **Production and eating net out each tick**, so the larder only
+   reports "full" when production beats eating; food shows net of eating
+   on the workers strip (it can be negative).
+4. **Town morale shown** (strip, CLI) is the members' average, rounded
+   down. The docs/09 points per maintained building stay in
+   `buildings.json` (`maintenance.moralePerBuilding`) instead of moving.
+5. **Half maintained** means maintained × 2 ≥ complete buildings.
+6. **Births:** the clock starts on the first tick the average is high and
+   nobody is hungry; the first birth comes at the end of that hour. The
+   hero counts in the average.
+7. **Hunting:** new commands `Hunt(member, on/off)` and `Retrain(member)`
+   (CLI `--hunt`, `--unhunt`, `--retrain`); refused for non-gatherers and
+   Foragers; hunting stops when the member leaves the role; hunting time
+   counts only while working; retraining keeps the second class.
+   Buttons for them come with the personnel screen.
+8. **Report (docs/11 change):** rows "N goblins went hungry" (members
+   crossing the line in one tick) and "<name> was born"; headline parts
+   "N went hungry" and "N born". CLI status line gains "hungry N".
+9. **Save v9:** per member `saturation`, `lineSaturation`, `hunting`,
+   `huntedTicks`; town `highMoraleSince`. Older saves start everyone full.
+10. **Changed expectations in existing tests:** loyalty now includes the
+    +0.5/h for well-housed fed members; food stocks drop by what is
+    eaten; the CLI shows morale 5 for a fed town.
+11. **Not built yet:** the combat ±10 % (run system) and the stat buffs
+    (stats system).
+
 ## Open questions
 
 - **OQ-1 (when eating starts):** RESOLVED 2026-12-12 — once the chief's
@@ -207,3 +244,4 @@ unfed set) → saturation crossings → morale → births → arrivals.
   retraining as the no-Forager way out.
 - 2026-12-12 — OQ-3 (below demand −3), OQ-6–9 resolved; all OQs closed.
 - 2026-12-12 — Approved by the user.
+- 2026-12-12 — Implemented (save v9); implementation notes 1–11 await approval.

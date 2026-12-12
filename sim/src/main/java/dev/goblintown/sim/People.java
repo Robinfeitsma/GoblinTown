@@ -66,7 +66,31 @@ public final class People {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Allegiance(long pullPerHour, int kinPercent, long idleGraceSeconds, long idleLossPerHour,
                              int desertBelow, int desertChancePerPointPercent, long rollEverySeconds,
-                             long homelessLossPerHour, long belowDemandLossPerHour, int homelessFreeUpToRank) {
+                             long homelessLossPerHour, long belowDemandLossPerHour, int homelessFreeUpToRank,
+                             int wellHousedGainPerHourPercent) {
+    }
+
+    /** docs/20 eating. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Upkeep(String resource, int startsWithHallStep, Map<String, Integer> foodPerMinute) {
+    }
+
+    /** docs/20 saturation, whole points per hour; hungry below the line. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Saturation(int risePerHour, int fallPerHour, int hungryBelow) {
+    }
+
+    /** docs/20 morale points, bands and births. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Morale(int halfMaintained, int fed, int hungry, int homeless, int belowDemand,
+                         int lowBelow, int highFrom, int lowLossPerHourPercent, long birthEverySeconds,
+                         int birthRank, List<Integer> birthLoyalty) {
+    }
+
+    /** docs/20 §6 hunting and the retrain offer. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Hunting(String role, String resource, int ratePercent, long retrainAfterSeconds,
+                          String retrainClass) {
     }
 
     /** docs/19 housing effects (user-approved 2026-12-12). */
@@ -78,6 +102,10 @@ public final class People {
     static final class PersonnelRaw {
         public Allegiance allegiance;
         public Housing housing;
+        public Upkeep upkeep;
+        public Saturation saturation;
+        public Morale morale;
+        public Hunting hunting;
         public String homelessDigs;
         public Route wanderer;
         public Route hallRecruit;
@@ -107,6 +135,10 @@ public final class People {
     private final long workRenownPerHour;
     private Allegiance allegiance;
     private Housing housing = new Housing(0);
+    private Upkeep upkeep;
+    private Saturation saturation;
+    private Morale morale;
+    private Hunting hunting;
 
     private People(boolean enabled, String homelessDigs, Route wanderer, Route hallRecruit,
                    Map<String, Map<Integer, Integer>> rankOdds,
@@ -177,6 +209,10 @@ public final class People {
                     c.callings, c.multiclassPermille, c.classes, names, ladder);
             people.allegiance = p.allegiance;
             people.housing = p.housing == null ? new Housing(0) : p.housing;
+            people.upkeep = p.upkeep;
+            people.saturation = p.saturation;
+            people.morale = p.morale;
+            people.hunting = p.hunting;
             people.validate(balance, buildings);
             return people;
         } catch (IOException e) {
@@ -227,6 +263,29 @@ public final class People {
                 || housing.belowDemandPercent() < -100 || housing.belowDemandPercent() > 0) {
             throw new IllegalArgumentException("personnel: housing numbers invalid");
         }
+        if (upkeep != null && (!balance.hasResource(upkeep.resource()) || upkeep.foodPerMinute() == null
+                || upkeep.startsWithHallStep() < 1
+                || upkeep.foodPerMinute().values().stream().anyMatch(v -> v == null || v < 0))) {
+            throw new IllegalArgumentException("personnel: upkeep block invalid");
+        }
+        if ((upkeep == null) != (saturation == null) || (upkeep == null) != (morale == null)) {
+            throw new IllegalArgumentException("personnel: upkeep, saturation and morale come together");
+        }
+        if (saturation != null && (saturation.risePerHour() < 0 || saturation.fallPerHour() < 0
+                || saturation.hungryBelow() < 0 || saturation.hungryBelow() > 100)) {
+            throw new IllegalArgumentException("personnel: saturation block invalid");
+        }
+        if (morale != null && (morale.birthEverySeconds() <= 0 || morale.birthRank() < 1
+                || morale.birthLoyalty() == null || morale.birthLoyalty().size() != 2
+                || morale.birthLoyalty().get(0) > morale.birthLoyalty().get(1)
+                || morale.lowLossPerHourPercent() < 0)) {
+            throw new IllegalArgumentException("personnel: morale block invalid");
+        }
+        if (hunting != null && (!balance.hasRole(hunting.role()) || !balance.hasResource(hunting.resource())
+                || hunting.ratePercent() < 0 || hunting.retrainAfterSeconds() < 0
+                || !hasClass(hunting.retrainClass()))) {
+            throw new IllegalArgumentException("personnel: hunting block invalid");
+        }
         if (ranks.isEmpty()) {
             throw new IllegalArgumentException("ranks: the ladder is empty");
         }
@@ -257,6 +316,34 @@ public final class People {
 
     public Housing housing() {
         return housing;
+    }
+
+    /** docs/20 eating, or null when the tables have none. */
+    public Upkeep upkeep() {
+        return upkeep;
+    }
+
+    public Saturation saturation() {
+        return saturation;
+    }
+
+    public Morale morale() {
+        return morale;
+    }
+
+    /** docs/20 §6, or null. */
+    public Hunting hunting() {
+        return hunting;
+    }
+
+    /** Food a member of {@code species} eats per tick, Q32.32, truncated
+     *  once (DR-0003); 0 without upkeep or for an unknown species. */
+    public long eatPerTickFixed(String species) {
+        if (upkeep == null) {
+            return 0;
+        }
+        Integer perMinute = upkeep.foodPerMinute().get(species);
+        return perMinute == null ? 0 : Fixed.fromUnits(perMinute) / (60L * Balance.TICKS_PER_SECOND);
     }
 
     public RankDef rank(int rank) {

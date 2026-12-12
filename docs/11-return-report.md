@@ -283,3 +283,4 @@ All resolved 2026-12-12 (user: "go with the proposals").
 - 2026-12-12 — Initial draft: report model in `:sim`, headline/timeline/CTA
   rules, desktop absence math and save timestamp, `:headless --report`;
   OQ-1–OQ-5 opened.
+- 2026-12-12 — docs/20: `MemberBorn` ("<name> was born") and `MembersHungry` ("N goblins went hungry") rows; headline parts "N born", "N went hungry" (awaiting approval with docs/20 notes).

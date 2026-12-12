@@ -68,6 +68,10 @@ class HousingTest {
         return Fixed.fromUnits(1) * 100 * 150 / (100L * 100L * HOUR);
     }
 
+    private static long wellHoused() {
+        return Fixed.fromUnits(50) / (100L * HOUR);
+    }
+
     private static long lossPerTick() {
         return Fixed.fromUnits(1) / HOUR;
     }
@@ -95,8 +99,9 @@ class HousingTest {
         assertThat(e.snapshot().stockpile().get("wood")).isEqualTo(perTick * (HOUR / 60));
         assertThat(member(e, "m-000002").alignment())
                 .isEqualTo(Fixed.fromUnits(50) + (pull() - lossPerTick()) * (HOUR / 60));
+        // the Grunt is housed at demand and not hungry: +0.5/h (docs/19, docs/20)
         assertThat(member(e, "m-000003").alignment())
-                .isEqualTo(Fixed.fromUnits(50) + pull() * (HOUR / 60));
+                .isEqualTo(Fixed.fromUnits(50) + (pull() + wellHoused()) * (HOUR / 60));
     }
 
     @Test

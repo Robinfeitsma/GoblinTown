@@ -110,6 +110,13 @@ public final class SimEngine {
     private long nextMemberSerial;
     private Long recruitDueTick;
     private final List<Member> deserters;
+    /** docs/20 births: first tick of the current high-morale run, or null. */
+    private Long highMoraleSince;
+    /** Derived (docs/20): eating has started, and the food eaten per tick. */
+    private boolean eatingActive;
+    private long eatingPerTick;
+    /** Members going without food this tick / segment (docs/20). */
+    private final java.util.Set<String> unfed = new java.util.HashSet<>();
     /** Derived by {@link #recount()} (docs/09 §Maintenance): ids of the
      *  buildings maintained now, the buff in percent and the builder role's
      *  XP percent. Never stored: state stands alone. */
@@ -219,6 +226,7 @@ public final class SimEngine {
         }
         this.recruitDueTick = state.recruitDueTick();
         this.deserters = new ArrayList<>(state.deserters());
+        this.highMoraleSince = state.highMoraleSince();
         if (people.enabled()) {
             // load normalization (idempotent): names/classes for members
             // without (docs/16 step-1 note 2), homeless settle, vacancies
@@ -252,7 +260,7 @@ public final class SimEngine {
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState, List.of(),
                 new ArrayList<>(buildSites), new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers),
                 nextBuildingSerial, new ArrayList<>(members), nextMemberSerial, recruitDueTick,
-                new ArrayList<>(deserters));
+                new ArrayList<>(deserters), highMoraleSince);
         return command -> {
             try {
                 new SimEngine(balance, buildingsTable, people, probe).execute(command);
@@ -279,7 +287,8 @@ public final class SimEngine {
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState,
                 new ArrayList<>(events), new ArrayList<>(buildSites),
                 new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial,
-                new ArrayList<>(members), nextMemberSerial, recruitDueTick, new ArrayList<>(deserters));
+                new ArrayList<>(members), nextMemberSerial, recruitDueTick, new ArrayList<>(deserters),
+                highMoraleSince);
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -314,6 +323,10 @@ public final class SimEngine {
             assignMemberToSite(toSite.memberId(), toSite.buildingId());
         } else if (command instanceof Command.Recruit) {
             recruit();
+        } else if (command instanceof Command.Hunt hunt) {
+            hunt(hunt.memberId(), hunt.on());
+        } else if (command instanceof Command.Retrain retrain) {
+            retrain(retrain.memberId());
         } else {
             throw new IllegalArgumentException("unknown command: " + command);
         }
@@ -423,9 +436,14 @@ public final class SimEngine {
         while (remaining > 0) {
             tick = start;
             refreshMaintenance();
+            refreshBirthClock(start + 1);
             long boundary = Math.min(Math.min(earliestCompletionOffset(), earliestArrivalOffset()),
                     Math.min(Math.min(earliestPromotionOffset(), earliestAllegianceOffset(start)),
                             earliestBuffStepOffset())); // ≥ 1
+            // docs/20: meals are decided before the food boundary is read
+            decideMeals();
+            boundary = Math.min(boundary, Math.min(Math.min(earliestFoodOffset(),
+                    earliestSaturationOffset()), earliestBirthOffset(start)));
             long length = Math.min(remaining, boundary);
             for (Balance.RoleDef role : balance.roles()) {
                 int workers = assignments.get(role.id());
@@ -434,8 +452,11 @@ public final class SimEngine {
                 }
             }
             produceSegment(start, length);
+            eatSegment(start, length);
             accrueRenown(length);
+            accrueHunting(length);
             driftAlignment(start + 1, length);
+            saturationStep(start + length, length);
             // construction phase for each of the `length` ticks (index loop:
             // entries are REPLACED in place here, never removed)
             for (int i = 0; i < buildSites.size(); i++) {
@@ -453,6 +474,7 @@ public final class SimEngine {
             promotions(start + length);
             desertionRolls(start + length);
             completeReachingSites(start + length);
+            redrawMealLine(start + length);
             arrivals(start + length);
             start += length;
             remaining -= length;
@@ -471,7 +493,9 @@ public final class SimEngine {
 
     private void tickOnce() {
         tick++;
+        int firstEvent = events.size();
         refreshMaintenance();
+        refreshBirthClock(tick);
         for (Balance.RoleDef role : balance.roles()) {
             int workers = assignments.get(role.id());
             if (workers <= 0) {
@@ -479,15 +503,30 @@ public final class SimEngine {
             }
             accrueXp(role, workers);
             for (Map.Entry<String, Long> made : producers.get(role.id()).entrySet()) {
-                produce(made.getKey(), made.getValue());
+                if (!eatenHere(made.getKey())) {
+                    produce(made.getKey(), made.getValue());
+                }
             }
         }
+        eatTick();
         accrueRenown(1);
+        accrueHunting(1);
         driftAlignment(tick, 1);
+        saturationStep(tick, 1);
         promotions(tick);
         desertionRolls(tick);
         construct();
+        redrawMealLine(tick);
         arrivals(tick);
+        // the food phase runs after every role: put this tick's events in
+        // the canonical order catch-up sorts to (H1)
+        events.subList(firstEvent, events.size()).sort(eventOrder);
+    }
+
+    /** Food is produced together with eating (docs/20), not by the role
+     *  loop, once eating has started. */
+    private boolean eatenHere(String resourceId) {
+        return eatingActive && resourceId.equals(foodId());
     }
 
     /** docs/08 rev. 2 (C3): a role with ≥ 1 worker gains xpPerSecond — the
@@ -662,7 +701,9 @@ public final class SimEngine {
     private void produceSegment(long segmentStart, long length) {
         for (Balance.RoleDef role : balance.roles()) {
             for (Map.Entry<String, Long> made : producers.get(role.id()).entrySet()) {
-                produceSegment(made.getKey(), made.getValue(), segmentStart, length);
+                if (!eatenHere(made.getKey())) {
+                    produceSegment(made.getKey(), made.getValue(), segmentStart, length);
+                }
             }
         }
     }
@@ -737,6 +778,10 @@ public final class SimEngine {
             members.add(m);
             events.add(new SimEvent.MemberJoined(atTick, m.id(), m.name(), SimEvent.ROUTE_HALL));
             settleHomeless(atTick);
+            changed = true;
+        }
+        if (births(atTick)) {
+            settleHomeless(atTick); // newborns arrive homeless (docs/20 §5)
             changed = true;
         }
         if (changed) {
@@ -949,6 +994,9 @@ public final class SimEngine {
     /** The resource a working member makes: its main class's own resource
      *  when the class belongs to that role (Forager), else the role's. */
     private String producedBy(Member m) {
+        if (isHunter(m)) {
+            return people.hunting().resource(); // docs/20 §6
+        }
         if (people.enabled() && m.classId() != null && people.hasClass(m.classId())) {
             People.ClassDef c = people.classDef(m.classId());
             if (c.produces() != null && c.role().equals(m.roleId())) {
@@ -970,7 +1018,9 @@ public final class SimEngine {
         }
         // one truncation for rank, housing and maintenance together
         // (DR-0003); housing 100 % reproduces the step-5 value exactly
-        return role.amountPerTickFixed() * effective * housingPercent(m) * (100 + buffPercent) / 1_000_000;
+        int hunt = isHunter(m) ? people.hunting().ratePercent() : 100; // docs/20 §6
+        return role.amountPerTickFixed() * effective * housingPercent(m) * hunt * (100 + buffPercent)
+                / 100_000_000;
     }
 
     // ------------------------------------------------------------------
@@ -1206,9 +1256,73 @@ public final class SimEngine {
                 && def.defenceValue() == 0 && def.residentCount() == 0);
     }
 
-    /** Town morale points (docs/09: stored and shown; the effect lands with
-     *  a morale system): per maintained building without a clear effect. */
+    /** The town part of every member's morale (docs/20 §3): points per
+     *  maintained building without a clear effect (docs/09), plus the
+     *  bonus when at least half of the complete buildings are maintained. */
+    public int townMorale() {
+        int points = maintenanceMorale();
+        People.Morale rules = people.enabled() ? people.morale() : null;
+        if (rules != null) {
+            int complete = 0;
+            for (Building b : buildSites) {
+                if (b.complete()) {
+                    complete++;
+                }
+            }
+            if (complete > 0 && maintained.size() * 2 >= complete) {
+                points += rules.halfMaintained();
+            }
+        }
+        return points;
+    }
+
+    /** Morale shown for the town: the members' average (docs/20, floored);
+     *  the town part alone without a morale table. */
     public int morale() {
+        if (!moraleActive() || members.isEmpty()) {
+            return townMorale();
+        }
+        long sum = 0;
+        int town = townMorale();
+        for (Member m : members) {
+            sum += moraleOf(m, town);
+        }
+        return (int) Math.floorDiv(sum, members.size());
+    }
+
+    /** A member's morale now (docs/20 §3), or 0 for an unknown id. */
+    public int moraleOf(String memberId) {
+        Member m = memberById(memberId);
+        return m == null ? 0 : moraleActive() ? moraleOf(m, townMorale()) : townMorale();
+    }
+
+    /** Members below the hungry line now (docs/20). */
+    public int hungryCount() {
+        int n = 0;
+        for (Member m : members) {
+            if (hungry(m)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Food eaten per tick now, Q32.32 (0 before the chief's burrow). */
+    public long eatingPerTickFixed() {
+        return eatingActive ? eatingPerTick : 0;
+    }
+
+    /** True once the member has hunted long enough to retrain (docs/20 §6). */
+    public boolean canRetrain(String memberId) {
+        Member m = memberById(memberId);
+        People.Hunting h = people.enabled() ? people.hunting() : null;
+        return m != null && h != null && !h.retrainClass().equals(m.classId())
+                && m.huntedTicks() >= h.retrainAfterSeconds() * Balance.TICKS_PER_SECOND;
+    }
+
+    /** docs/09 morale points: per maintained building without a clear
+     *  effect (part of {@link #townMorale()}). */
+    public int maintenanceMorale() {
         Buildings.Maintenance rules = buildingsTable.maintenance();
         if (rules == null) {
             return 0;
@@ -1312,6 +1426,364 @@ public final class SimEngine {
     }
 
     // ------------------------------------------------------------------
+    // morale and food upkeep (docs/20)
+    // ------------------------------------------------------------------
+
+    private boolean moraleActive() {
+        return people.enabled() && people.morale() != null;
+    }
+
+    /** True when the member is below the hungry line (docs/20 §2). */
+    private boolean hungry(Member m) {
+        return moraleActive()
+                && m.saturation() < Fixed.fromUnits(people.saturation().hungryBelow());
+    }
+
+    /** docs/20 §3: the town part plus the member's own part. */
+    private int moraleOf(Member m, int town) {
+        People.Morale rules = people.morale();
+        int points = town + (hungry(m) ? rules.hungry() : rules.fed());
+        Buildings.BuildingDef home = homeDef(m);
+        if (home == null) {
+            if (m.rank() > people.allegiance().homelessFreeUpToRank()) {
+                points += rules.homeless();
+            }
+        } else if (!home.satisfies(m.rank())) {
+            points += rules.belowDemand();
+        }
+        return points;
+    }
+
+    /** Eating starts once a hall-ladder step of at least the table's step
+     *  is complete (docs/20 OQ-1: the chief's burrow). */
+    private boolean computeEatingActive() {
+        People.Upkeep upkeep = people.enabled() ? people.upkeep() : null;
+        Buildings.BuildingDef start = buildingsTable.heroHomeStart();
+        if (upkeep == null || start == null) {
+            return false;
+        }
+        for (Building b : buildSites) {
+            Buildings.BuildingDef def = buildingsTable.type(b.type());
+            if (b.complete() && def.ladderId().equals(start.ladderId())
+                    && def.stepNumber() >= upkeep.startsWithHallStep()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String foodId() {
+        return people.upkeep().resource();
+    }
+
+    /** Food made per tick by every role, Q32.32 (derived). */
+    private long foodProduction() {
+        return productionPerTickFixed(foodId());
+    }
+
+    /**
+     * The meal line (docs/20 §1, user 2026-12-12): leader groups by their
+     * leader's rank (highest first, then id); in a group the leader, then
+     * its followers hungriest first (saturation when the line was last
+     * drawn, then id). Members outside any group come last, by id.
+     */
+    private List<Member> mealLine() {
+        java.util.Set<String> leaders = new java.util.HashSet<>();
+        for (Member m : members) {
+            if (m.hero()) {
+                leaders.add(m.id());
+            }
+            if (m.leaderId() != null) {
+                leaders.add(m.leaderId());
+            }
+        }
+        List<Member> heads = new ArrayList<>();
+        for (Member m : members) {
+            if (leaders.contains(m.id())) {
+                heads.add(m);
+            }
+        }
+        heads.sort(Comparator.<Member>comparingInt(m -> -m.rank()).thenComparing(Member::id));
+        List<Member> line = new ArrayList<>();
+        java.util.Set<String> placed = new java.util.HashSet<>();
+        for (Member head : heads) {
+            line.add(head);
+            placed.add(head.id());
+            List<Member> followers = new ArrayList<>();
+            for (Member m : members) {
+                if (head.id().equals(m.leaderId()) && !leaders.contains(m.id())) {
+                    followers.add(m);
+                }
+            }
+            followers.sort(Comparator.comparingLong(Member::lineSaturation).thenComparing(Member::id));
+            for (Member f : followers) {
+                line.add(f);
+                placed.add(f.id());
+            }
+        }
+        for (Member m : members) {
+            if (!placed.contains(m.id())) {
+                line.add(m);
+            }
+        }
+        return line;
+    }
+
+    /**
+     * Decides who eats this tick (or this segment) from the stock at its
+     * start: everyone while stock + production covers eating; else the
+     * town is short — the stock goes to 0, production is eaten down the
+     * meal line until the next meal does not fit, and the rest is unfed.
+     * Returns the net food per tick while everyone eats, or null when short.
+     */
+    private Long decideMeals() {
+        unfed.clear();
+        if (!eatingActive) {
+            return null;
+        }
+        long net = foodProduction() - eatingPerTick;
+        long stock = stockpile.get(foodId());
+        if (stock + net >= 0) {
+            return net;
+        }
+        long left = foodProduction();
+        boolean full = true;
+        for (Member m : mealLine()) {
+            long meal = people.eatPerTickFixed(m.species());
+            if (full && meal <= left) {
+                left -= meal;
+            } else {
+                full = false;
+                unfed.add(m.id());
+            }
+        }
+        return null;
+    }
+
+    /** One tick of eating: production and meals net out in one step, so
+     *  the stock only fills (StockpileFull) when production exceeds eating. */
+    private void eatTick() {
+        if (!eatingActive) {
+            return;
+        }
+        Long net = decideMeals();
+        if (net == null) {
+            stockpile.put(foodId(), 0L);
+        } else if (net > 0) {
+            produce(foodId(), net);
+        } else {
+            stockpile.put(foodId(), stockpile.get(foodId()) + net);
+        }
+    }
+
+    /** {@code length} ticks of eating (catch-up); the segment never crosses
+     *  the tick the stock runs out ({@link #earliestFoodOffset()}). */
+    private void eatSegment(long segmentStart, long length) {
+        if (!eatingActive) {
+            return;
+        }
+        Long net = decideMeals();
+        if (net == null) {
+            stockpile.put(foodId(), 0L);
+        } else if (net > 0) {
+            produceSegment(foodId(), net, segmentStart, length);
+        } else {
+            stockpile.put(foodId(), stockpile.get(foodId()) + net * length);
+        }
+    }
+
+    /** Ticks (≥ 1) everyone still eats before the stock runs short; MAX
+     *  when it never does or is short already. */
+    private long earliestFoodOffset() {
+        if (!eatingActive) {
+            return Long.MAX_VALUE;
+        }
+        long net = foodProduction() - eatingPerTick;
+        long stock = stockpile.get(foodId());
+        if (net >= 0 || stock + net < 0) {
+            return Long.MAX_VALUE;
+        }
+        return Math.max(1, stock / -net);
+    }
+
+    private long saturationRise() {
+        return Fixed.fromUnits(people.saturation().risePerHour()) / HOUR_TICKS;
+    }
+
+    private long saturationFall() {
+        return Fixed.fromUnits(people.saturation().fallPerHour()) / HOUR_TICKS;
+    }
+
+    /** {@code ticks} ticks of saturation ending at {@code atTick}: the fed
+     *  fill up, the unfed empty, clamped to 0…100; members crossing the
+     *  hungry line downwards are reported together. */
+    private void saturationStep(long atTick, long ticks) {
+        if (!moraleActive()) {
+            return;
+        }
+        long line = Fixed.fromUnits(people.saturation().hungryBelow());
+        int newlyHungry = 0;
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            long next = unfed.contains(m.id())
+                    ? Math.max(0, m.saturation() - saturationFall() * ticks)
+                    : Math.min(Member.FULL, m.saturation() + saturationRise() * ticks);
+            if (next != m.saturation()) {
+                if (m.saturation() >= line && next < line) {
+                    newlyHungry++;
+                }
+                members.set(i, m.withSaturation(next));
+            }
+        }
+        if (newlyHungry > 0) {
+            events.add(new SimEvent.MembersHungry(atTick, newlyHungry));
+        }
+    }
+
+    /** Ticks (≥ 1) until a member crosses the hungry line (either way). */
+    private long earliestSaturationOffset() {
+        if (!moraleActive()) {
+            return Long.MAX_VALUE;
+        }
+        long line = Fixed.fromUnits(people.saturation().hungryBelow());
+        long rise = saturationRise();
+        long fall = saturationFall();
+        long earliest = Long.MAX_VALUE;
+        for (Member m : members) {
+            if (unfed.contains(m.id())) {
+                if (m.saturation() >= line && fall > 0) {
+                    earliest = Math.min(earliest, (m.saturation() - line) / fall + 1);
+                }
+            } else if (m.saturation() < line && rise > 0) {
+                earliest = Math.min(earliest, Fixed.ceilDiv(line - m.saturation(), rise));
+            }
+        }
+        return Math.max(1, earliest);
+    }
+
+    /** On every full hour the meal line is drawn again from the members'
+     *  saturation (docs/20: hungriest first). */
+    private void redrawMealLine(long atTick) {
+        if (!moraleActive() || Math.floorMod(atTick, HOUR_TICKS) != 0) {
+            return;
+        }
+        for (int i = 0; i < members.size(); i++) {
+            members.set(i, members.get(i).withLineDrawn());
+        }
+    }
+
+    /** Start of a tick: the birth clock runs while the town average is in
+     *  the high band and nobody is hungry (docs/20 §5). */
+    private void refreshBirthClock(long atTick) {
+        if (!moraleActive()) {
+            return;
+        }
+        boolean high = !members.isEmpty() && hungryCount() == 0
+                && morale() >= people.morale().highFrom();
+        if (!high) {
+            highMoraleSince = null;
+        } else if (highMoraleSince == null) {
+            highMoraleSince = atTick;
+        }
+    }
+
+    private long birthTicks() {
+        return people.morale().birthEverySeconds() * Balance.TICKS_PER_SECOND;
+    }
+
+    /** Ticks (≥ 1) from {@code start} to the next birth; MAX when none. */
+    private long earliestBirthOffset(long start) {
+        if (!moraleActive() || highMoraleSince == null) {
+            return Long.MAX_VALUE;
+        }
+        return Math.max(1, highMoraleSince + birthTicks() - 1 - start);
+    }
+
+    /** A full birth interval of high morale ends at {@code atTick}: a
+     *  goblin Wretch is born, homeless, and the clock starts again. */
+    private boolean births(long atTick) {
+        if (!moraleActive() || highMoraleSince == null || atTick < highMoraleSince + birthTicks() - 1) {
+            return false;
+        }
+        People.Morale rules = people.morale();
+        String species = Personnel.GOBLIN;
+        String name = rollName(species);
+        String main = rollClass(species);
+        String second = rollSecondClass(species, main);
+        int low = rules.birthLoyalty().get(0);
+        int alignment = low + roll(rules.birthLoyalty().get(1) - low + 1);
+        Member born = new Member(Personnel.memberId(nextMemberSerial++), name, species, main, second,
+                rules.birthRank(), 0L, List.of(), null, null, null, null, Fixed.fromUnits(alignment), null,
+                atTick, false);
+        members.add(born);
+        events.add(new SimEvent.MemberBorn(atTick, born.id(), born.name()));
+        highMoraleSince = atTick + 1;
+        return true;
+    }
+
+    /** Hunting time accrues while a hunter works its role (docs/20 §6). */
+    private void accrueHunting(long ticks) {
+        People.Hunting h = people.enabled() ? people.hunting() : null;
+        if (h == null) {
+            return;
+        }
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            if (isHunter(m)) {
+                members.set(i, m.withHuntedTicks(m.huntedTicks() + ticks));
+            }
+        }
+    }
+
+    /** A working member of the hunting role with hunting switched on. */
+    private boolean isHunter(Member m) {
+        People.Hunting h = people.enabled() ? people.hunting() : null;
+        return h != null && m.hunting() && m.working() && h.role().equals(m.roleId());
+    }
+
+    private void hunt(String memberId, boolean on) {
+        People.Hunting h = people.enabled() ? people.hunting() : null;
+        if (h == null) {
+            throw new IllegalArgumentException("hunting is not available");
+        }
+        int i = memberIndex(memberId);
+        Member m = members.get(i);
+        if (on) {
+            if (!h.role().equals(m.roleId())) {
+                throw new IllegalArgumentException(nameOf(m) + " is no " + h.role());
+            }
+            if (h.retrainClass().equals(m.classId())) {
+                throw new IllegalArgumentException(nameOf(m) + " already gathers " + h.resource());
+            }
+            if (m.hunting()) {
+                throw new IllegalArgumentException(nameOf(m) + " is already hunting");
+            }
+        } else if (!m.hunting()) {
+            throw new IllegalArgumentException(nameOf(m) + " is not hunting");
+        }
+        members.set(i, m.withHunting(on));
+        recount();
+    }
+
+    private void retrain(String memberId) {
+        People.Hunting h = people.enabled() ? people.hunting() : null;
+        if (h == null) {
+            throw new IllegalArgumentException("retraining is not available");
+        }
+        Member m = members.get(memberIndex(memberId));
+        if (!canRetrain(memberId)) {
+            throw new IllegalArgumentException(nameOf(m) + " has not hunted long enough");
+        }
+        String second = h.retrainClass().equals(m.secondClassId()) ? null : m.secondClassId();
+        members.set(memberIndex(memberId), m.withClasses(h.retrainClass(), second).withHunting(false));
+        recount();
+    }
+
+    private static String nameOf(Member m) {
+        return m.name() != null ? m.name() : m.id();
+    }
+
+    // ------------------------------------------------------------------
     // allegiance (docs/17 town rules)
     // ------------------------------------------------------------------
 
@@ -1404,6 +1876,16 @@ public final class SimEngine {
             }
         } else if (!home.satisfies(m.rank())) {
             rate -= Fixed.fromUnits(a.belowDemandLossPerHour()) / HOUR_TICKS;
+        }
+        if (moraleActive()) {
+            // docs/19 §3 / docs/20 §4: not hungry and housed at demand rises;
+            // low morale falls
+            if (!hungry(m) && home != null && home.satisfies(m.rank())) {
+                rate += Fixed.fromUnits(a.wellHousedGainPerHourPercent()) / (100L * HOUR_TICKS);
+            }
+            if (moraleOf(m, townMorale()) < people.morale().lowBelow()) {
+                rate -= Fixed.fromUnits(people.morale().lowLossPerHourPercent()) / (100L * HOUR_TICKS);
+            }
         }
         return rate;
     }
@@ -1675,6 +2157,13 @@ public final class SimEngine {
      *  building order (sites without any absent). */
     private void recount() {
         assignLeaders();
+        eatingActive = computeEatingActive();
+        eatingPerTick = 0;
+        if (eatingActive) {
+            for (Member m : members) {
+                eatingPerTick += people.eatPerTickFixed(m.species());
+            }
+        }
         assignments.clear();
         for (Balance.RoleDef role : balance.roles()) {
             assignments.put(role.id(), 0);
@@ -2093,6 +2582,12 @@ public final class SimEngine {
         if (event instanceof SimEvent.MemberDeserted) {
             return Integer.MAX_VALUE / 4 + 1; // desertion rolls: after promotions
         }
+        if (event instanceof SimEvent.MembersHungry) {
+            return Integer.MAX_VALUE / 4 - 1; // saturation: after roles, before promotions
+        }
+        if (event instanceof SimEvent.MemberBorn) {
+            return Integer.MAX_VALUE / 2 + 2; // births: after the other arrivals
+        }
         return Integer.MAX_VALUE; // SiteCancelled (command-time, last resort)
     }
 
@@ -2124,6 +2619,12 @@ public final class SimEngine {
         if (event instanceof SimEvent.MemberDeserted) {
             return 6; // desertion rolls: member serial order, below
         }
+        if (event instanceof SimEvent.MembersHungry) {
+            return 7;
+        }
+        if (event instanceof SimEvent.MemberBorn) {
+            return 8;
+        }
         return 4; // SiteCancelled
     }
 
@@ -2144,6 +2645,8 @@ public final class SimEngine {
             id = promoted.memberId(); // promotions run in serial order
         } else if (event instanceof SimEvent.MemberDeserted deserted) {
             id = deserted.memberId(); // rolls run in serial order
+        } else if (event instanceof SimEvent.MemberBorn born) {
+            id = born.memberId();
         } else if (event instanceof SimEvent.StockpileFull full) {
             // one role may fill two resources in a tick (Forager): the role
             // loop produces them in resource-table order

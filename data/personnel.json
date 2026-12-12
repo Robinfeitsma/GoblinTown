@@ -1,5 +1,5 @@
 {
-  "$comment": "Personnel table per docs/16 (joining), docs/17 (starting loyalty bands, inclusive), docs/13 (spawn-rank odds per species, weights in percent, rank number -> weight). All numbers PLACEHOLDER. 'allegiance': town rules of docs/17 (user-approved 2026-12-12): pull per hour x leader rank multiplier / 100, x kinPercent for the same species; idle loss after the grace; below desertBelow an hourly roll of desertChancePerPointPercent per point below. 'housing' and the allegiance homeless/belowDemand fields: docs/19 (user-approved 2026-12-12): a member above its home's rankDemandUpTo works at 100 + belowDemandPercent percent and loses belowDemandLossPerHour; homeless members above rank homelessFreeUpToRank lose homelessLossPerHour.",
+  "$comment": "Personnel table per docs/16 (joining), docs/17 (starting loyalty bands, inclusive), docs/13 (spawn-rank odds per species, weights in percent, rank number -> weight). All numbers PLACEHOLDER. 'allegiance': town rules of docs/17 (user-approved 2026-12-12): pull per hour x leader rank multiplier / 100, x kinPercent for the same species; idle loss after the grace; below desertBelow an hourly roll of desertChancePerPointPercent per point below. 'housing' and the allegiance homeless/belowDemand fields: docs/19 (user-approved 2026-12-12): a member above its home's rankDemandUpTo works at 100 + belowDemandPercent percent and loses belowDemandLossPerHour; homeless members above rank homelessFreeUpToRank lose homelessLossPerHour. docs/20 (user-approved 2026-12-12): 'upkeep' — every member eats foodPerMinute (by species) of resource once a hall-ladder step >= startsWithHallStep stands; 'saturation' 0..100 rises/falls per hour while fed/unfed, hungry below hungryBelow; 'morale' per member = town part (maintained morale buildings, see buildings.json maintenance.moralePerBuilding, + halfMaintained when at least half of complete buildings are maintained) + own part (fed or hungry, homeless above homelessFreeUpToRank, belowDemand); below lowBelow loyalty falls lowLossPerHourPercent/100 per hour; births every birthEverySeconds while the town average >= highFrom and nobody is hungry; allegiance.wellHousedGainPerHourPercent: not hungry and housed at demand. 'hunting': a role member hunts resource at ratePercent of its rate; after retrainAfterSeconds it may retrain as retrainClass. All PLACEHOLDER.",
   "homelessDigs": "burrow",
   "wanderer": {
     "attractSeconds": 180,
@@ -75,9 +75,47 @@
     "rollEverySeconds": 3600,
     "homelessLossPerHour": 1,
     "belowDemandLossPerHour": 1,
-    "homelessFreeUpToRank": 1
+    "homelessFreeUpToRank": 1,
+    "wellHousedGainPerHourPercent": 50
   },
   "housing": {
     "belowDemandPercent": -10
+  },
+  "upkeep": {
+    "resource": "food",
+    "startsWithHallStep": 1,
+    "foodPerMinute": {
+      "goblin": 2,
+      "orc": 6,
+      "troll": 16
+    }
+  },
+  "saturation": {
+    "risePerHour": 25,
+    "fallPerHour": 25,
+    "hungryBelow": 50
+  },
+  "morale": {
+    "halfMaintained": 5,
+    "fed": 5,
+    "hungry": -10,
+    "homeless": -5,
+    "belowDemand": -3,
+    "lowBelow": 0,
+    "highFrom": 10,
+    "lowLossPerHourPercent": 50,
+    "birthEverySeconds": 3600,
+    "birthRank": 1,
+    "birthLoyalty": [
+      60,
+      80
+    ]
+  },
+  "hunting": {
+    "role": "gatherer",
+    "resource": "food",
+    "ratePercent": 50,
+    "retrainAfterSeconds": 7200,
+    "retrainClass": "forager"
   }
 }

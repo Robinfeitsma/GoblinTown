@@ -47,6 +47,8 @@ import java.util.List;
  *   --hero-classes <main,second>     choose the hero's two classes (once)
  *   --assign-site <memberId=buildingId>  put one named member on a site
  *   --recruit               recruit one goblin at the hall (food, docs/16)
+ *   --hunt id / --unhunt id a gatherer hunts food at half rate, or stops (docs/20)
+ *   --retrain id            retrain a long-time hunter as a Forager (docs/20)
  *   --ticks <n>             advance n ticks one-by-one
  *   --catch-up <n>          advance n ticks in closed form (H2)
  *   --save <file>           write the resulting state as a gzipped save
@@ -135,6 +137,9 @@ final class HeadlessRunner {
                         steps.add(new Command.AssignMemberToSite(value.substring(0, eq), value.substring(eq + 1)));
                     }
                     case "--recruit" -> steps.add(new Command.Recruit());
+                    case "--hunt" -> steps.add(new Command.Hunt(next(args, ++i, arg), true));
+                    case "--unhunt" -> steps.add(new Command.Hunt(next(args, ++i, arg), false));
+                    case "--retrain" -> steps.add(new Command.Retrain(next(args, ++i, arg)));
                     case "--ticks" -> steps.add(new TickBatch(Integer.parseInt(next(args, ++i, arg)), false));
                     case "--catch-up" -> steps.add(new TickBatch(Integer.parseInt(next(args, ++i, arg)), true));
                     case "--save" -> savePath = Path.of(next(args, ++i, arg));
@@ -228,7 +233,8 @@ final class HeadlessRunner {
             out.println(stock.append("}"));
             out.println("tier    " + engine.townTier());
             out.println("defence " + engine.defence() + "  residents " + engine.residents()
-                    + "  morale " + engine.morale() + "  maintained " + engine.maintainedBuildings().size());
+                    + "  morale " + engine.morale() + "  maintained " + engine.maintainedBuildings().size()
+                    + "  hungry " + engine.hungryCount());
             long idle = end.members().stream().filter(Member::idle).count();
             out.println("members " + end.members().size() + "  idle " + idle);
             out.println("ticks   " + startTick + " -> " + end.tick());

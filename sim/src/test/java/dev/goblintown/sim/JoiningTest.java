@@ -150,9 +150,11 @@ class JoiningTest {
         engine.execute(new Command.AssignWorkers("gatherer", 2));
         engine.tick(3_600); // one minute: 18 per worker (docs/16 OQ-7)
         GameState s = engine.snapshot();
-        assertThat(Fixed.unitsFloor(s.stockpile().get("food"))).isBetween(17L, 18L);
         assertThat(Fixed.unitsFloor(s.stockpile().get("wood"))).isBetween(17L, 18L);
-        assertThat(s.stockpile().get("food")).isEqualTo(s.stockpile().get("wood"));
+        // the three members eat 2 food/min each meanwhile (docs/20): 18 − 6
+        long eaten = 3 * TestSupport.people().eatPerTickFixed("goblin") * 3_600;
+        assertThat(s.stockpile().get("food")).isEqualTo(s.stockpile().get("wood") - eaten);
+        assertThat(Fixed.unitsFloor(s.stockpile().get("food"))).isBetween(11L, 12L);
     }
 
     @Test
@@ -192,7 +194,7 @@ class JoiningTest {
 
     @Test
     void aRecruitTakesAFreeHomeBeforeItDrawsAWanderer() {
-        SimEngine engine = hallTown(50);
+        SimEngine engine = hallTown(100); // 50 to recruit, the rest is eaten (docs/20)
         engine.execute(new Command.Build("burrow"));
         engine.execute(new Command.AssignMemberToSite(TestSupport.HERO, "burrow-000003"));
         engine.tick(1_800); // hero without a builder class: helper speed; not done yet
@@ -201,7 +203,7 @@ class JoiningTest {
         GameState s = engine.snapshot();
         assertThat(s.members()).hasSize(2);
         // second case: a free slot exists when the recruit arrives
-        SimEngine housed = hallTown(50);
+        SimEngine housed = hallTown(100);
         housed.execute(new Command.Build("burrow"));
         housed.execute(new Command.AssignMemberToSite(TestSupport.HERO, "burrow-000003"));
         housed.tick(7_200);

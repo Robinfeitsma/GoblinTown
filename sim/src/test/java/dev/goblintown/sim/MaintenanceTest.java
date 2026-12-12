@@ -58,7 +58,7 @@ class MaintenanceTest {
     void freeBuildersMaintainCompleteBuildingsInCreationOrder() {
         SimEngine one = town(hallSpotAndLeanTo(), 1, 0);
         assertThat(one.maintainedBuildings()).containsExactly("heros-burrow-000001");
-        assertThat(one.morale()).isEqualTo(1); // the hall ladder: no clear effect
+        assertThat(one.maintenanceMorale()).isEqualTo(1); // the hall ladder: no clear effect
         SimEngine five = town(hallSpotAndLeanTo(), 5, 0);
         assertThat(five.maintainedBuildings()).containsExactly("heros-burrow-000001",
                 "gathering-spot-000002", "builders-lean-to-000003", "burrow-000101", "burrow-000102");
@@ -98,7 +98,7 @@ class MaintenanceTest {
         long baseCap = Fixed.fromUnits(900);
         assertThat(e.storageCapFixed("wood")).isEqualTo(baseCap + Fixed.fromUnits(300) * 110 / 100);
         assertThat(e.defence()).isEqualTo(11); // 10 × 1 × 110 %, floored once
-        assertThat(e.morale()).isZero();       // the hero's burrow is 12th: unmaintained
+        assertThat(e.maintenanceMorale()).isZero();       // the hero's burrow is 12th: unmaintained
         assertThat(town(b, 0, 0).defence()).isEqualTo(10);
     }
 

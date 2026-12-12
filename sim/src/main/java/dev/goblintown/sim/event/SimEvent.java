@@ -22,7 +22,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.BuildingUpgraded.class),
         @JsonSubTypes.Type(SimEvent.MemberJoined.class),
         @JsonSubTypes.Type(SimEvent.CharacterPromoted.class),
-        @JsonSubTypes.Type(SimEvent.MemberDeserted.class)
+        @JsonSubTypes.Type(SimEvent.MemberDeserted.class),
+        @JsonSubTypes.Type(SimEvent.MemberBorn.class),
+        @JsonSubTypes.Type(SimEvent.MembersHungry.class)
 })
 public sealed interface SimEvent {
 
@@ -75,6 +77,16 @@ public sealed interface SimEvent {
     /** A member's hourly desertion roll hit at {@code tick} (docs/17): it
      *  left the town with {@code followers} followers. */
     record MemberDeserted(long tick, String memberId, String name, int followers) implements SimEvent {
+    }
+
+    /** A goblin was born at {@code tick} (docs/20: high town morale and
+     *  nobody hungry for a full birth interval). */
+    record MemberBorn(long tick, String memberId, String name) implements SimEvent {
+    }
+
+    /** {@code count} members fell below the hungry line at {@code tick}
+     *  (docs/20). */
+    record MembersHungry(long tick, int count) implements SimEvent {
     }
 
     /** Joining route: a free home slot drew a wanderer (docs/16 OQ-2). */

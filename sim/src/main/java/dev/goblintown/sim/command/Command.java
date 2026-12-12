@@ -27,7 +27,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(Command.UnassignMember.class),
         @JsonSubTypes.Type(Command.ChooseHeroClasses.class),
         @JsonSubTypes.Type(Command.AssignMemberToSite.class),
-        @JsonSubTypes.Type(Command.Recruit.class)
+        @JsonSubTypes.Type(Command.Recruit.class),
+        @JsonSubTypes.Type(Command.Hunt.class),
+        @JsonSubTypes.Type(Command.Retrain.class)
 })
 public sealed interface Command {
 
@@ -187,5 +189,25 @@ public sealed interface Command {
     /** Recruits one goblin at the hall (docs/16 OQ-2): cost paid now, the
      *  recruit arrives after the recruit time; one at a time. */
     record Recruit() implements Command {
+    }
+
+    /** Switches a gatherer to hunting food at a reduced rate, or back
+     *  (docs/20 §6). */
+    record Hunt(String memberId, boolean on) implements Command {
+        public Hunt {
+            if (memberId == null || memberId.isBlank()) {
+                throw new IllegalArgumentException("memberId required");
+            }
+        }
+    }
+
+    /** Retrains a member who has hunted long enough as a Forager (docs/20
+     *  §6). */
+    record Retrain(String memberId) implements Command {
+        public Retrain {
+            if (memberId == null || memberId.isBlank()) {
+                throw new IllegalArgumentException("memberId required");
+            }
+        }
     }
 }

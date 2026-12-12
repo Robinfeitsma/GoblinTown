@@ -136,7 +136,8 @@ class HeadlessRunnerTest {
     void cliMatchesTheEngineBitForBit() throws Exception {
         String cliOutput = run(founded(20260211, "--ticks", "6000"));
         assertThat(cliOutput).contains("tier    0");
-        assertThat(cliOutput).contains("defence 0  residents 3  morale 0  maintained 0"); // no builders
+        assertThat(cliOutput).contains("defence 0  residents 3  morale 5  maintained 0"); // no builders;
+        // morale 5: every member is fed (docs/20), nothing is maintained
         assertThat(cliOutput).contains("members 3  idle 1"); // the hero
 
         // the same world built directly through the engine API

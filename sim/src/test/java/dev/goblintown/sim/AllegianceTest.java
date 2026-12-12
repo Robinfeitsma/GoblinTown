@@ -32,7 +32,10 @@ class AllegianceTest {
             members.add(Personnel.standIn(serial++, 0).withName("G" + serial).withClasses("woodcutter", null)
                     .withRank(ra[0]).withAlignment(Fixed.fromUnits(ra[1])).withHome(home));
         }
-        GameState state = new GameState(0, base.stockpile(), base.assignments(), base.roleXp(),
+        // a full larder: nobody goes hungry within these tests (docs/20)
+        Map<String, Long> stock = new java.util.LinkedHashMap<>(base.stockpile());
+        stock.put("food", Fixed.fromUnits(800));
+        GameState state = new GameState(0, stock, base.assignments(), base.roleXp(),
                 base.roleLevel(), base.rngState(), List.of(), buildings, Map.of(), Map.of(), serial + 1,
                 members, serial, null, null);
         return new SimEngine(TestSupport.balance(), TestSupport.buildings(), TestSupport.people(), state);
@@ -40,6 +43,11 @@ class AllegianceTest {
 
     private static Member member(SimEngine e, String id) {
         return e.snapshot().members().stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** docs/19 §3: housed at demand and not hungry, +0.5 per hour. */
+    private static long wellHousedPerTick() {
+        return Fixed.fromUnits(50) / (100L * HOUR);
     }
 
     /** One hour of the hero's (Grunt) pull on a goblin: 1 × 100 % × 150 % kin. */
@@ -64,10 +72,13 @@ class AllegianceTest {
         SimEngine e = town(new int[]{3, 50});
         e.execute(new Command.AssignWorkers("gatherer", 1)); // working: no idle loss
         e.tick((int) HOUR);
+        // + the well-housed gain: a Grunt in a burrow, fed (docs/19, docs/20)
         assertThat(member(e, "m-000002").alignment())
-                .isEqualTo(Fixed.fromUnits(50) + heroPullPerTick() * HOUR);
-        assertThat(member(e, "m-000002").alignmentUnits()).isEqualTo(51); // +1.5/h
-        e.catchUp((int) (40 * HOUR));
+                .isEqualTo(Fixed.fromUnits(50) + (heroPullPerTick() + wellHousedPerTick()) * HOUR);
+        assertThat(member(e, "m-000002").alignmentUnits()).isEqualTo(51); // +2/h, truncated per tick
+        // the larder runs out after ~3 h; hungry and low in morale the goblin
+        // still climbs at +1/h (pull 1.5 − 0.5, docs/20)
+        e.catchUp((int) (60 * HOUR));
         assertThat(member(e, "m-000002").alignment()).isEqualTo(Fixed.fromUnits(100));
         assertThat(member(e, TestSupport.HERO).alignment()).isEqualTo(Fixed.fromUnits(100));
     }
@@ -77,8 +88,10 @@ class AllegianceTest {
         SimEngine e = town(new int[]{3, 50});
         e.tick((int) (3 * HOUR));
         long idleLoss = Fixed.fromUnits(1) / HOUR;
-        // hour 1: grace (+1.5/h); hours 2–3: +1.5 − 1 = +0.5/h
-        long expected = Fixed.fromUnits(50) + heroPullPerTick() * 3 * HOUR - idleLoss * 2 * HOUR;
+        // hour 1: grace (+1.5/h); hours 2–3: +1.5 − 1 = +0.5/h; all along
+        // the well-housed +0.5/h (fed from a full larder)
+        long expected = Fixed.fromUnits(50) + (heroPullPerTick() + wellHousedPerTick()) * 3 * HOUR
+                - idleLoss * 2 * HOUR;
         assertThat(member(e, "m-000002").alignment()).isEqualTo(expected);
     }
 

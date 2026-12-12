@@ -30,6 +30,7 @@ record TownPanelModel(
         String production,
         int idle,
         int morale,
+        int hungry,
         int defence,
         int maintained,
         boolean heroNeedsClasses,
@@ -102,18 +103,22 @@ record TownPanelModel(
                     new Action("-", remove, n == 0 ? "nobody on " + role.id() : null)));
         }
 
+        // food is shown net of eating (docs/20)
+        String eaten = people.enabled() && people.upkeep() != null ? people.upkeep().resource() : null;
         StringBuilder production = new StringBuilder();
         for (Balance.ResourceDef r : balance.resources()) {
-            long perMinute = Fixed.unitsFloor(engine.productionPerTickFixed(r.id())
-                    * 60 * Balance.TICKS_PER_SECOND);
-            if (perMinute > 0) {
+            long perTick = engine.productionPerTickFixed(r.id())
+                    - (r.id().equals(eaten) ? engine.eatingPerTickFixed() : 0);
+            long perMinute = Fixed.unitsFloor(perTick * 60 * Balance.TICKS_PER_SECOND);
+            if (perMinute != 0) {
                 production.append(production.length() == 0 ? "" : "  ")
-                        .append(r.id()).append(" +").append(perMinute).append("/min");
+                        .append(r.id()).append(perMinute > 0 ? " +" : " ").append(perMinute).append("/min");
             }
         }
 
         boolean needsClasses = people.enabled() && hero != null && hero.classId() == null;
         return new TownPanelModel(build, sites, town, roles, production.toString(), idle, engine.morale(),
+                engine.hungryCount(),
                 engine.defence(), engine.maintainedBuildings().size(), needsClasses,
                 needsClasses ? people.classesOpenTo(hero.species()) : List.of());
     }

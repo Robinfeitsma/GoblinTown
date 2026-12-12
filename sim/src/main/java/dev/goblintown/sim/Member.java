@@ -36,6 +36,12 @@ import java.util.List;
  * @param jobSinceTick  tick its current job began (renown accrual, step 3)
  * @param hero          true for the player's hero (docs/16: a member that
  *                      works and builds like any other)
+ * @param saturation    how well fed, 0…100 in Q32.32 (docs/20)
+ * @param lineSaturation its saturation when the meal line was last drawn
+ *                      (docs/20: hungriest first within a leader group)
+ * @param hunting       a gatherer hunting food instead of its resource
+ *                      (docs/20 §6)
+ * @param huntedTicks   ticks spent hunting (the Forager retrain offer)
  */
 public record Member(
         String id,
@@ -53,7 +59,14 @@ public record Member(
         long alignment,
         String leaderId,
         long jobSinceTick,
-        boolean hero) {
+        boolean hero,
+        long saturation,
+        long lineSaturation,
+        boolean hunting,
+        long huntedTicks) {
+
+    /** Full saturation (docs/20): new members arrive full. */
+    public static final long FULL = Fixed.fromUnits(100);
 
     /** Site task of a builder (full speed, docs/09 rev. 2). */
     public static final String TASK_BUILD = "build";
@@ -65,6 +78,14 @@ public record Member(
 
     public Member {
         marks = marks == null ? List.of() : List.copyOf(marks);
+    }
+
+    /** A new member: full, not hunting. */
+    public Member(String id, String name, String species, String classId, String secondClassId, int rank,
+                  long renown, List<String> marks, String roleId, String siteId, String siteTask,
+                  String homeId, long alignment, String leaderId, long jobSinceTick, boolean hero) {
+        this(id, name, species, classId, secondClassId, rank, renown, marks, roleId, siteId, siteTask,
+                homeId, alignment, leaderId, jobSinceTick, hero, FULL, FULL, false, 0L);
     }
 
     /** True when it holds no role and is on no site. */
@@ -84,27 +105,32 @@ public record Member(
 
     public Member withHome(String newHomeId) {
         return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
-                roleId, siteId, siteTask, newHomeId, alignment, leaderId, jobSinceTick, hero);
+                roleId, siteId, siteTask, newHomeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
     }
 
     public Member withClasses(String main, String second) {
         return new Member(id, name, species, main, second, rank, renown, marks,
-                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
     }
 
     public Member withRenown(long newRenown) {
         return new Member(id, name, species, classId, secondClassId, rank, newRenown, marks,
-                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
     }
 
     public Member withRank(int newRank) {
         return new Member(id, name, species, classId, secondClassId, newRank, renown, marks,
-                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
     }
 
     public Member withName(String newName) {
         return new Member(id, newName, species, classId, secondClassId, rank, renown, marks,
-                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
     }
 
     /** The integer counter (docs/17 OQ-3 scale): the floor of the drift. */
@@ -114,12 +140,39 @@ public record Member(
 
     public Member withAlignment(long newAlignment) {
         return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
-                roleId, siteId, siteTask, homeId, newAlignment, leaderId, jobSinceTick, hero);
+                roleId, siteId, siteTask, homeId, newAlignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
     }
 
     public Member withLeader(String newLeaderId) {
         return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
-                roleId, siteId, siteTask, homeId, alignment, newLeaderId, jobSinceTick, hero);
+                roleId, siteId, siteTask, homeId, alignment, newLeaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
+    }
+
+    public Member withSaturation(long newSaturation) {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                newSaturation, lineSaturation, hunting, huntedTicks);
+    }
+
+    /** The meal line is redrawn: its place follows its saturation now. */
+    public Member withLineDrawn() {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, saturation, hunting, huntedTicks);
+    }
+
+    public Member withHunting(boolean on) {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, on, huntedTicks);
+    }
+
+    public Member withHuntedTicks(long ticks) {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, ticks);
     }
 
     /** True when it is on {@code buildingId} with {@code task}. */
@@ -129,17 +182,21 @@ public record Member(
 
     public Member withRole(String newRoleId, long atTick) {
         return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
-                newRoleId, siteId, siteTask, homeId, alignment, leaderId, atTick, hero);
+                newRoleId, siteId, siteTask, homeId, alignment, leaderId, atTick, hero,
+                saturation, lineSaturation, hunting && java.util.Objects.equals(newRoleId, roleId),
+                huntedTicks);
     }
 
     public Member withSite(String newSiteId, String newTask, long atTick) {
         return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
-                roleId, newSiteId, newTask, homeId, alignment, leaderId, atTick, hero);
+                roleId, newSiteId, newTask, homeId, alignment, leaderId, atTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
     }
 
-    /** Leaves role and site: idle from {@code atTick}. */
+    /** Leaves role and site: idle from {@code atTick}; hunting stops. */
     public Member idled(long atTick) {
         return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
-                null, null, null, homeId, alignment, leaderId, atTick, hero);
+                null, null, null, homeId, alignment, leaderId, atTick, hero,
+                saturation, lineSaturation, false, huntedTicks);
     }
 }

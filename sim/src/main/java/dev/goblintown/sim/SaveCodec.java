@@ -63,7 +63,7 @@ public final class SaveCodec {
      * becomes Q32.32 (drift accumulates exactly, DR-0003; pre-v8 whole
      * counters are scaled), the state gains {@code deserters}.
      */
-    public static final int SAVE_VERSION = 8;
+    public static final int SAVE_VERSION = 9;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -191,6 +191,21 @@ public final class SaveCodec {
                 member.put("alignment", Fixed.fromUnits(member.path("alignment").asLong()));
             }
         }
+        if (version >= 6 && version < 9 && upgraded.has("members")) {
+            // docs/20: everyone starts full; nobody hunts yet
+            for (com.fasterxml.jackson.databind.JsonNode m : upgraded.withArray("members")) {
+                com.fasterxml.jackson.databind.node.ObjectNode member =
+                        (com.fasterxml.jackson.databind.node.ObjectNode) m;
+                member.put("saturation", Member.FULL);
+                member.put("lineSaturation", Member.FULL);
+            }
+            for (com.fasterxml.jackson.databind.JsonNode m : upgraded.withArray("deserters")) {
+                com.fasterxml.jackson.databind.node.ObjectNode member =
+                        (com.fasterxml.jackson.databind.node.ObjectNode) m;
+                member.put("saturation", Member.FULL);
+                member.put("lineSaturation", Member.FULL);
+            }
+        }
         try {
             return MAPPER.treeToValue(upgraded, GameState.class);
         } catch (Exception e) {
@@ -273,7 +288,7 @@ public final class SaveCodec {
         GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
                 s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial(),
-                s.recruitDueTick(), s.deserters());
+                s.recruitDueTick(), s.deserters(), s.highMoraleSince());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

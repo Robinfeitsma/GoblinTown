@@ -63,6 +63,12 @@ final class ReportText {
         if (report.desertions() > 0) {
             parts.add(report.desertions() + " deserted");
         }
+        if (report.births() > 0) {
+            parts.add(report.births() + " born");
+        }
+        if (report.wentHungry() > 0) {
+            parts.add(report.wentHungry() + " went hungry");
+        }
         if (report.levelUps() > 0) {
             parts.add(count(report.levelUps(), "level-up", "level-ups"));
         }
@@ -89,6 +95,13 @@ final class ReportText {
         }
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.MemberBorn born) {
+            return born.name() + " was born"; // docs/20
+        }
+        if (event instanceof SimEvent.MembersHungry hungry) {
+            return hungry.count() == 1 ? "a goblin went hungry"
+                    : hungry.count() + " goblins went hungry"; // docs/20
         }
         if (event instanceof SimEvent.MemberDeserted deserted) {
             return deserted.name() + " deserted" + (deserted.followers() == 0 ? ""

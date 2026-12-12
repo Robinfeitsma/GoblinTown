@@ -69,7 +69,7 @@ class SaveRoundTripTest {
         SaveCodec.SaveEnvelope envelope = SaveCodec.fromCanonicalJson(
                 SaveCodec.toCanonicalJson(engine.snapshot()));
         assertThat(envelope.version()).isEqualTo(SaveCodec.SAVE_VERSION);
-        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(8); // v8 = docs/17 allegiance (fixed alignment, deserters)
+        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(9); // v9 = docs/20 saturation, hunting, birth clock
         assertThat(envelope.savedAtEpochMillis()).isNull();
     }
 
@@ -152,6 +152,33 @@ class SaveRoundTripTest {
         assertThat(loaded.state().buildings().get(0).progress()).isEqualTo(Fixed.fromUnits(1_800));
         assertThat(loaded.state().buildings().get(0).upgradeTo()).isNull();
         assertThat(loaded.state().helperAssignments()).isEmpty();
+    }
+
+    @Test
+    void v8SavesStartEveryoneFullAndNotHunting() throws Exception {
+        // docs/20: v8 had no saturation, hunting or birth clock
+        GameState state = TestSupport.foundedTown(TestSupport.SEED).snapshot();
+        com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
+        com.fasterxml.jackson.databind.node.ObjectNode root =
+                (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(SaveCodec.toCanonicalJson(state));
+        root.put("version", 8);
+        com.fasterxml.jackson.databind.node.ObjectNode v8State =
+                (com.fasterxml.jackson.databind.node.ObjectNode) root.get("state");
+        v8State.remove("highMoraleSince");
+        for (com.fasterxml.jackson.databind.JsonNode m : v8State.withArray("members")) {
+            com.fasterxml.jackson.databind.node.ObjectNode member =
+                    (com.fasterxml.jackson.databind.node.ObjectNode) m;
+            member.remove(java.util.List.of("saturation", "lineSaturation", "hunting", "huntedTicks"));
+        }
+
+        SaveCodec.SaveEnvelope loaded = SaveCodec.fromCanonicalJson(json.writeValueAsString(root));
+        assertThat(loaded.state().members()).isNotEmpty().allSatisfy(m -> {
+            assertThat(m.saturation()).isEqualTo(Member.FULL);
+            assertThat(m.lineSaturation()).isEqualTo(Member.FULL);
+            assertThat(m.hunting()).isFalse();
+            assertThat(m.huntedTicks()).isZero();
+        });
+        assertThat(loaded.state().highMoraleSince()).isNull();
     }
 
     @Test
