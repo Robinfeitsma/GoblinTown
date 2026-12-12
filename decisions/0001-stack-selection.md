@@ -1,7 +1,7 @@
 ---
 title: DR-0001 — Stack Selection (Language & Engine)
 status: approved
-updated: 2026-02-11
+updated: 2026-12-12
 ---
 
 # DR-0001 — Stack Selection (Language & Engine)
@@ -55,6 +55,13 @@ the original recommendation converts from *gate* to *first validation tasks*
    GL shim, speed not measured). Timeline: `--assign gatherer=4 --ticks
    1668000 --catch-up 3600 --timeline` covers task 1–2 in CI.
 4. Plan-overlay drawing + hit testing — part of the first plan UI task.
+   **Result 2026-12-12: PASS (visuals + interaction).** `core/PlanOverlayFixture`
+   (`--fixture overlay`, docs/10) confirmed by the user on dev hardware:
+   zone clicks append to the drawn route, re-clicks truncate it, invalid
+   clicks are rejected. Hit-test logic is covered headless in CI
+   (`PlanOverlayFixtureTest`, `IsoGridTest`). Frame budget during the
+   cursor-move stress was **not measured**: the fixture prints no frame
+   stats (unlike the horde fixture); no slowdown was reported.
 
 ## Rationale
 
@@ -82,6 +89,8 @@ scene2d covers the widget-y parts (reports, menus, loadouts).
 
 ## Changelog
 
+- 2026-12-12 — Validation 4 result recorded (on-GPU visual/interaction
+  PASS; frame budget not measured).
 - 2026-02-11 — Approved: user selected libGDX + Java, overriding the
   Godot/GDScript recommendation; spike checklist converted to first
   validation tasks; consequences updated for the JVM path.

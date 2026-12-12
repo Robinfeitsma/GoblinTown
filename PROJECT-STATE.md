@@ -1,6 +1,6 @@
 ---
 title: Project State (session-to-session continuity)
-updated: 2026-11-22
+updated: 2026-12-12
 status: living document
 ---
 
@@ -20,7 +20,7 @@ and pointers, never replaces the docs themselves.
 | docs/08 economy balance (caps 800/900/600, gatherer 3 wood/s, miner 2 stone/s, XP 100/50 + 120/60) | approved + wired in `data/economy.json` |
 | docs/09 buildings & construction (abstract slots Phase 2a, upfront cost, full refund on cancel) | approved + implemented in `:sim` |
 | docs/10 UI shell & plan overlay (screens, input→command boundary, `IsoGrid`, plan-overlay fixture) | approved + implemented in `:core` |
-| Stack (DR-0001): libGDX + Java 17 release target, Q32.32 sim math (DR-0003) | approved; validations 1–3 PASS (recorded in decisions/0001) |
+| Stack (DR-0001): libGDX + Java 17 release target, Q32.32 sim math (DR-0003) | approved; validations 1–4 PASS (recorded in decisions/0001; v4 frame budget not measured) |
 | GitHub | https://github.com/Robinfeitsma/GoblinTown (public), branch `main`, REMOTE MANDATORY: push after every commit |
 
 Tests: 57 green repo-wide (`./gradlew check`). Golden seeds in
@@ -28,10 +28,6 @@ Tests: 57 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **DR-0001 validation 4 on-GPU record**: user runs
-  `./gradlew :lwjgl3:run --args="--fixture overlay"`, confirms visuals, then
-  the result is written into `decisions/0001-stack-selection.md` like
-  validations 1–3.
 - **foundingSupplies ratification** (optional): `data/economy.json` has
   `"foundingSupplies": {"food":0,"wood":450,"stone":0}` — agent-introduced
   deadlock-breaker (first building costs 450 wood); a stand-in for founding
@@ -78,14 +74,15 @@ Tests: 57 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Next steps (agreed order; each starts with a design doc per rules/01)
 
-1. Record validation 4 in DR-0001 (after the user's GPU run — see above).
-2. **Return-report UI** (docs/03 §Return report: headline + full paginated
+1. **Return-report UI** (docs/03 §Return report: headline + full paginated
    timeline + call to action) — design doc, then `:core` + `:headless` work.
-3. Construction/building screen (docs/09: build menu, sites, builder pills).
-4. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
+2. Construction/building screen (docs/09: build menu, sites, builder pills).
+3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
 
+- 2026-12-12 (session 4): CLAUDE.md added; DR-0001 validation 4 recorded
+  (user confirmed overlay fixture on GPU; frame budget not measured).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).
