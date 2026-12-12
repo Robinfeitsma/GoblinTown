@@ -59,8 +59,11 @@ public final class SaveCodec {
      * (free home slots), the state gains {@code recruitDueTick}. Both are
      * optional: pre-v7 states load with no vacancies and no pending recruit;
      * the engine settles homeless members and opens vacancies at load.
+     * v8 (2026-12-12): docs/17 allegiance — a member's {@code alignment}
+     * becomes Q32.32 (drift accumulates exactly, DR-0003; pre-v8 whole
+     * counters are scaled), the state gains {@code deserters}.
      */
-    public static final int SAVE_VERSION = 7;
+    public static final int SAVE_VERSION = 8;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -180,6 +183,14 @@ public final class SaveCodec {
             }
             upgraded.set("helperAssignments", MAPPER.createObjectNode());
         }
+        if (version >= 6 && version < 8 && upgraded.has("members")) { // members exist from v6
+            // whole alignment counters → Q32.32 (DR-0003)
+            for (com.fasterxml.jackson.databind.JsonNode m : upgraded.withArray("members")) {
+                com.fasterxml.jackson.databind.node.ObjectNode member =
+                        (com.fasterxml.jackson.databind.node.ObjectNode) m;
+                member.put("alignment", Fixed.fromUnits(member.path("alignment").asLong()));
+            }
+        }
         try {
             return MAPPER.treeToValue(upgraded, GameState.class);
         } catch (Exception e) {
@@ -262,7 +273,7 @@ public final class SaveCodec {
         GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
                 s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial(),
-                s.recruitDueTick());
+                s.recruitDueTick(), s.deserters());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

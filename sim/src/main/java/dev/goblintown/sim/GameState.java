@@ -50,6 +50,9 @@ import java.util.Map;
  * @param nextMemberSerial   monotonically increasing serial for member ids
  * @param recruitDueTick     tick the pending hall recruit arrives
  *                           (docs/16), or {@code null} when none is pending
+ * @param deserters          members who deserted (docs/17), in desertion
+ *                           order (a group in id order); kept
+ *                           so diplomacy can win them back later
  */
 public record GameState(
         long tick,
@@ -65,11 +68,13 @@ public record GameState(
         long nextBuildingSerial,
         List<Member> members,
         long nextMemberSerial,
-        Long recruitDueTick) {
+        Long recruitDueTick,
+        List<Member> deserters) {
 
     public GameState {
         // pre-v5 shapes and hand-built test states may omit helpers
         helperAssignments = helperAssignments == null ? new LinkedHashMap<>() : helperAssignments;
+        deserters = deserters == null ? List.of() : List.copyOf(deserters);
     }
 
     /** Pre-personnel shape (hand-built test states): members are
@@ -80,7 +85,7 @@ public record GameState(
                      Map<String, Integer> builderAssignments,
                      Map<String, Integer> helperAssignments, long nextBuildingSerial) {
         this(tick, stockpile, assignments, roleXp, roleLevel, rngState, events, buildings,
-                builderAssignments, helperAssignments, nextBuildingSerial, null, 0L, null);
+                builderAssignments, helperAssignments, nextBuildingSerial, null, 0L, null, null);
     }
 
     public static GameState initial(Balance balance, long seed) {
@@ -104,7 +109,7 @@ public record GameState(
         members.add(Personnel.hero(0L));
         return new GameState(0L, stock, assigned, xp, level, seed, new ArrayList<>(),
                 new ArrayList<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), 1L,
-                members, 2L, null);
+                members, 2L, null, null);
     }
 
     /** Deep copy — used by tests and by the save/restore path. */
@@ -114,6 +119,6 @@ public record GameState(
                 new ArrayList<>(events), new ArrayList<>(buildings),
                 new LinkedHashMap<>(builderAssignments), new LinkedHashMap<>(helperAssignments),
                 nextBuildingSerial, members == null ? null : new ArrayList<>(members),
-                nextMemberSerial, recruitDueTick);
+                nextMemberSerial, recruitDueTick, deserters);
     }
 }

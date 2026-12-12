@@ -273,6 +273,27 @@ with housing effects. Choices the docs did not fix:
    later on others (or with a Forager rolled). Numbers stay
    `PLACEHOLDER`.
 
+### Implementation notes — step 4 (awaiting user approval)
+
+Step 4 landed 2026-12-12 with the docs/17 town rules. Choices those rules
+did not fix:
+
+1. **Loyalty is stored in Q32.32** (save v8 scales old whole counters);
+   the counter shown and compared is its floor.
+2. **Desertion rolls happen on the full hours of the game clock** (tick 0,
+   1 h, 2 h …), not counted from when a member dropped below +20.
+3. **Tick order:** roles → renown → drift → promotions → desertion rolls
+   → construction → arrivals. A tick's drift uses the leader and job at
+   the tick's start; a promotion or desertion changes drift from the next
+   tick.
+4. **"Idle"** means no job at all (the renown rule's opposite); the idle
+   clock is the tick its last job ended.
+5. **Deserters** leave with job and home cleared but keep rank, class,
+   renown, loyalty and leader links; a dig site they leave stays
+   unfinished. Freed homes open a free slot at once.
+6. **Leaders are reassigned on every change** of ranks or membership, so
+   a follower can switch leaders when a higher one appears.
+
 ## Open questions
 
 - **OQ-1 (founding size):** RESOLVED 2026-12-12 — **zero**: the hero
@@ -301,6 +322,8 @@ with housing effects. Choices the docs did not fix:
 
 ## Changelog
 
+- 2026-12-12 — Step 4 implemented (allegiance: leaders, drift, desertion; save v8);
+  implementation notes 1–6 await approval.
 - 2026-12-12 — Step 3 implementation notes 1–7 approved.
 - 2026-12-12 — Step 3 implemented (rank-scaled output, renown trickle, promotions);
   implementation notes 1–7 await approval.

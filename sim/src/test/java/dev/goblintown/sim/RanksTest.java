@@ -32,7 +32,7 @@ class RanksTest {
         }
         GameState state = new GameState(0, base.stockpile(), base.assignments(), base.roleXp(),
                 base.roleLevel(), base.rngState(), List.of(), buildings, Map.of(), Map.of(), serial + 1,
-                members, serial, null);
+                members, serial, null, null);
         return new SimEngine(TestSupport.balance(), TestSupport.buildings(), TestSupport.people(), state);
     }
 
@@ -79,7 +79,7 @@ class RanksTest {
         empty.put("wood", 0L);
         GameState emptied = new GameState(s.tick(), empty, s.assignments(), s.roleXp(), s.roleLevel(),
                 s.rngState(), s.events(), s.buildings(), s.builderAssignments(), s.helperAssignments(),
-                s.nextBuildingSerial(), s.members(), s.nextMemberSerial(), s.recruitDueTick());
+                s.nextBuildingSerial(), s.members(), s.nextMemberSerial(), s.recruitDueTick(), s.deserters());
         SimEngine next = new SimEngine(TestSupport.balance(), TestSupport.buildings(), TestSupport.people(),
                 emptied);
         next.tick(1);

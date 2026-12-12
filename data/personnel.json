@@ -1,5 +1,5 @@
 {
-  "$comment": "Personnel table per docs/16 (joining), docs/17 (starting loyalty bands, inclusive), docs/13 (spawn-rank odds per species, weights in percent, rank number -> weight). All numbers PLACEHOLDER.",
+  "$comment": "Personnel table per docs/16 (joining), docs/17 (starting loyalty bands, inclusive), docs/13 (spawn-rank odds per species, weights in percent, rank number -> weight). All numbers PLACEHOLDER. 'allegiance': town rules of docs/17 (user-approved 2026-12-12): pull per hour x leader rank multiplier / 100, x kinPercent for the same species; idle loss after the grace; below desertBelow an hourly roll of desertChancePerPointPercent per point below.",
   "homelessDigs": "burrow",
   "wanderer": {
     "attractSeconds": 180,
@@ -64,5 +64,14 @@
       "7": 10,
       "8": 5
     }
+  },
+  "allegiance": {
+    "pullPerHour": 1,
+    "kinPercent": 150,
+    "idleGraceSeconds": 3600,
+    "idleLossPerHour": 1,
+    "desertBelow": 20,
+    "desertChancePerPointPercent": 5,
+    "rollEverySeconds": 3600
   }
 }

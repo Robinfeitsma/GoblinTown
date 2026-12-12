@@ -23,7 +23,7 @@ class PersonnelTest {
         assertThat(hero.hero()).isTrue();
         assertThat(hero.species()).isEqualTo("goblin");
         assertThat(hero.rank()).isEqualTo(3);        // docs/12: the hero starts at Grunt
-        assertThat(hero.alignment()).isEqualTo(100); // docs/17 OQ-1
+        assertThat(hero.alignmentUnits()).isEqualTo(100); // docs/17 OQ-1
         assertThat(hero.idle()).isTrue();
         assertThat(state.nextMemberSerial()).isEqualTo(2);
     }

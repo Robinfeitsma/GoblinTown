@@ -28,7 +28,9 @@ import java.util.List;
  *                      site, else {@code null}
  * @param homeId        building id of its home, or {@code null} (housing
  *                      occupancy lands with step 2)
- * @param alignment     loyalty toward the faction, −100…+100 (docs/17)
+ * @param alignment     loyalty toward the faction, −100…+100 (docs/17), in
+ *                      Q32.32 so drift accumulates exactly (DR-0003); the
+ *                      counter shown and compared is {@link #alignmentUnits()}
  * @param leaderId      the higher-ranked character it follows (docs/17), or
  *                      {@code null}
  * @param jobSinceTick  tick its current job began (renown accrual, step 3)
@@ -48,7 +50,7 @@ public record Member(
         String siteId,
         String siteTask,
         String homeId,
-        int alignment,
+        long alignment,
         String leaderId,
         long jobSinceTick,
         boolean hero) {
@@ -103,6 +105,21 @@ public record Member(
     public Member withName(String newName) {
         return new Member(id, newName, species, classId, secondClassId, rank, renown, marks,
                 roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero);
+    }
+
+    /** The integer counter (docs/17 OQ-3 scale): the floor of the drift. */
+    public int alignmentUnits() {
+        return (int) Fixed.unitsFloor(alignment);
+    }
+
+    public Member withAlignment(long newAlignment) {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, newAlignment, leaderId, jobSinceTick, hero);
+    }
+
+    public Member withLeader(String newLeaderId) {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, marks,
+                roleId, siteId, siteTask, homeId, alignment, newLeaderId, jobSinceTick, hero);
     }
 
     /** True when it is on {@code buildingId} with {@code task}. */

@@ -60,6 +60,9 @@ final class ReportText {
         if (report.promotions() > 0) {
             parts.add(count(report.promotions(), "promotion", "promotions"));
         }
+        if (report.desertions() > 0) {
+            parts.add(report.desertions() + " deserted");
+        }
         if (report.levelUps() > 0) {
             parts.add(count(report.levelUps(), "level-up", "level-ups"));
         }
@@ -86,6 +89,11 @@ final class ReportText {
         }
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.MemberDeserted deserted) {
+            return deserted.name() + " deserted" + (deserted.followers() == 0 ? ""
+                    : " with " + deserted.followers()
+                    + (deserted.followers() == 1 ? " follower" : " followers"));
         }
         if (event instanceof SimEvent.CharacterPromoted promoted) {
             return promoted.name() + " rose to " + promoted.rankName(); // docs/12; marks later

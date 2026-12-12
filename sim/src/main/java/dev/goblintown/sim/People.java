@@ -62,8 +62,15 @@ public final class People {
         public List<RankDef> ranks;
     }
 
+    /** docs/17 town rules (user-approved 2026-12-12). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Allegiance(long pullPerHour, int kinPercent, long idleGraceSeconds, long idleLossPerHour,
+                             int desertBelow, int desertChancePerPointPercent, long rollEverySeconds) {
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     static final class PersonnelRaw {
+        public Allegiance allegiance;
         public String homelessDigs;
         public Route wanderer;
         public Route hallRecruit;
@@ -91,6 +98,7 @@ public final class People {
     private final int memberCap;
     private final int heroCap;
     private final long workRenownPerHour;
+    private Allegiance allegiance;
 
     private People(boolean enabled, String homelessDigs, Route wanderer, Route hallRecruit,
                    Map<String, Map<Integer, Integer>> rankOdds,
@@ -159,6 +167,7 @@ public final class People {
             }
             People people = new People(true, p.homelessDigs, p.wanderer, p.hallRecruit, odds,
                     c.callings, c.multiclassPermille, c.classes, names, ladder);
+            people.allegiance = p.allegiance;
             people.validate(balance, buildings);
             return people;
         } catch (IOException e) {
@@ -201,6 +210,10 @@ public final class People {
                 }
             }
         }
+        if (allegiance == null || allegiance.kinPercent() < 0 || allegiance.idleGraceSeconds() < 0
+                || allegiance.desertChancePerPointPercent() < 0 || allegiance.rollEverySeconds() <= 0) {
+            throw new IllegalArgumentException("personnel: allegiance block missing or invalid");
+        }
         if (ranks.isEmpty()) {
             throw new IllegalArgumentException("ranks: the ladder is empty");
         }
@@ -223,6 +236,10 @@ public final class People {
 
     public boolean enabled() {
         return enabled;
+    }
+
+    public Allegiance allegiance() {
+        return allegiance;
     }
 
     public RankDef rank(int rank) {

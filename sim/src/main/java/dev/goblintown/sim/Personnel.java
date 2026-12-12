@@ -40,13 +40,13 @@ public final class Personnel {
     /** The hero: always serial 1. */
     public static Member hero(long atTick) {
         return new Member(memberId(1), null, GOBLIN, null, null, GRUNT, 0L, List.of(),
-                null, null, null, null, HERO_ALIGNMENT, null, atTick, true);
+                null, null, null, null, Fixed.fromUnits(HERO_ALIGNMENT), null, atTick, true);
     }
 
     /** A step-1 stand-in goblin (see class doc). */
     public static Member standIn(long serial, long atTick) {
         return new Member(memberId(serial), null, GOBLIN, null, null, GRUNT, 0L, List.of(),
-                null, null, null, null, STAND_IN_ALIGNMENT, null, atTick, false);
+                null, null, null, null, Fixed.fromUnits(STAND_IN_ALIGNMENT), null, atTick, false);
     }
 
     /** Result of {@link #materialize}. */

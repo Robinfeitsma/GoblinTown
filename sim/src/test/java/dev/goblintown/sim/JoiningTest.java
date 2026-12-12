@@ -108,7 +108,7 @@ class JoiningTest {
         assertThat(w.idle()).isTrue();
         assertThat(w.species()).isEqualTo("goblin");
         assertThat(w.rank()).isBetween(1, 5);                     // docs/13 goblin odds
-        assertThat(w.alignment()).isBetween(40, 60);              // docs/17 home band
+        assertThat(w.alignmentUnits()).isBetween(40, 60);              // docs/17 home band
         assertThat(TestSupport.people().classDef(w.classId()).openTo("goblin")).isTrue();
         assertThat(s.buildings().get(1).vacantSince()).isEmpty();
     }
@@ -140,7 +140,7 @@ class JoiningTest {
         Map<String, Long> stock = new LinkedHashMap<>(base.stockpile());
         stock.put("food", Fixed.fromUnits(foodUnits));
         GameState state = new GameState(0, stock, base.assignments(), base.roleXp(), base.roleLevel(),
-                base.rngState(), List.of(), buildings, Map.of(), Map.of(), serial + 1, members, serial, null);
+                base.rngState(), List.of(), buildings, Map.of(), Map.of(), serial + 1, members, serial, null, null);
         return new SimEngine(TestSupport.balance(), TestSupport.buildings(), TestSupport.people(), state);
     }
 
@@ -169,7 +169,7 @@ class JoiningTest {
         Member recruit = s.members().get(s.members().size() - 1);
         assertThat(events(s, SimEvent.MemberJoined.class)).extracting(SimEvent.MemberJoined::route)
                 .containsExactly(SimEvent.ROUTE_HALL);
-        assertThat(recruit.alignment()).isBetween(30, 50);        // docs/17 hall band
+        assertThat(recruit.alignmentUnits()).isBetween(30, 50);        // docs/17 hall band
         assertThat(recruit.homeId()).isNull();                     // docs/16 OQ-3
         assertThat(recruit.digging()).isTrue();                    // docs/09 OQ-10
         assertThat(s.buildings().get(s.buildings().size() - 1).type()).isEqualTo("burrow");

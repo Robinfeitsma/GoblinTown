@@ -107,11 +107,11 @@ kinship; some kinds of characters follow special rules.
 | scattered members (docs/16) | keep their alignment; a high one makes them return sooner |
 | alliances (docs/13) | an alliance's level follows the alignment of the allied tribe's chief |
 
-### Town rules for the first implementation (proposal, 2026-12-12)
+### Town rules for the first implementation (user-approved 2026-12-12)
 
 docs/16 step 4 implements allegiance **inside the tribe only**: outsiders,
-runs, gifts and housing demands don't exist in the sim yet. Proposed rules
-and numbers (`PLACEHOLDER`), awaiting approval:
+runs, gifts and housing demands don't exist in the sim yet. Rules and
+numbers (`PLACEHOLDER`, in `data/personnel.json` → `allegiance`):
 
 1. **Leaders:** recomputed whenever ranks or membership change. Members
    of rank Veteran+ lead up to (rank − 6) × 3 followers (OQ-2). Members
@@ -188,6 +188,7 @@ and numbers (`PLACEHOLDER`), awaiting approval:
 
 ## Changelog
 
+- 2026-12-12 — Town rules approved and implemented (docs/16 step 4).
 - 2026-12-12 — Step-4 proposal: idle drift slowed to −1/h; desertion rolled hourly
   below +20 (user direction; chance proposed).
 - 2026-12-12 — Town rules for the first implementation (docs/16 step 4) proposed:

@@ -21,7 +21,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.SiteCancelled.class),
         @JsonSubTypes.Type(SimEvent.BuildingUpgraded.class),
         @JsonSubTypes.Type(SimEvent.MemberJoined.class),
-        @JsonSubTypes.Type(SimEvent.CharacterPromoted.class)
+        @JsonSubTypes.Type(SimEvent.CharacterPromoted.class),
+        @JsonSubTypes.Type(SimEvent.MemberDeserted.class)
 })
 public sealed interface SimEvent {
 
@@ -69,6 +70,11 @@ public sealed interface SimEvent {
      *  offline). Marks arrive with the run system. */
     record CharacterPromoted(long tick, String memberId, String name, int rank, String rankName)
             implements SimEvent {
+    }
+
+    /** A member's hourly desertion roll hit at {@code tick} (docs/17): it
+     *  left the town with {@code followers} followers. */
+    record MemberDeserted(long tick, String memberId, String name, int followers) implements SimEvent {
     }
 
     /** Joining route: a free home slot drew a wanderer (docs/16 OQ-2). */

@@ -58,6 +58,12 @@ import java.util.Map;
  * rate, scaled by its rank through the role's production weight; every
  * member with any job earns renown and is promoted on the tick it crosses
  * the next threshold. Promotions are catch-up boundaries too.
+ *
+ * <p>Allegiance (docs/17 town rules): leaders are reassigned on every
+ * recount; each member's loyalty drifts at a constant rate (leader pull,
+ * idle loss) and members below the threshold roll hourly to desert, taking
+ * their followers. Full tick order: roles → renown → allegiance drift →
+ * promotions → desertion rolls → construction → arrivals.
  */
 public final class SimEngine {
 
@@ -103,6 +109,7 @@ public final class SimEngine {
     private final List<Member> members;
     private long nextMemberSerial;
     private Long recruitDueTick;
+    private final List<Member> deserters;
     /** Derived: role → resource → summed Q32.32 per-tick rate of the
      *  working members making it (rank-scaled, docs/12; a class may make
      *  another resource than its role, docs/14 Forager). */
@@ -205,6 +212,7 @@ public final class SimEngine {
             this.nextMemberSerial = state.nextMemberSerial();
         }
         this.recruitDueTick = state.recruitDueTick();
+        this.deserters = new ArrayList<>(state.deserters());
         if (people.enabled()) {
             // load normalization (idempotent): names/classes for members
             // without (docs/16 step-1 note 2), homeless settle, vacancies
@@ -231,7 +239,7 @@ public final class SimEngine {
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState,
                 new ArrayList<>(events), new ArrayList<>(buildSites),
                 new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial,
-                new ArrayList<>(members), nextMemberSerial, recruitDueTick);
+                new ArrayList<>(members), nextMemberSerial, recruitDueTick, new ArrayList<>(deserters));
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -374,7 +382,7 @@ public final class SimEngine {
         while (remaining > 0) {
             tick = start;
             long boundary = Math.min(Math.min(earliestCompletionOffset(), earliestArrivalOffset()),
-                    earliestPromotionOffset()); // ≥ 1
+                    Math.min(earliestPromotionOffset(), earliestAllegianceOffset(start))); // ≥ 1
             long length = Math.min(remaining, boundary);
             for (Balance.RoleDef role : balance.roles()) {
                 int workers = assignments.get(role.id());
@@ -384,6 +392,7 @@ public final class SimEngine {
             }
             produceSegment(start, length);
             accrueRenown(length);
+            driftAlignment(start + 1, length);
             // construction phase for each of the `length` ticks (index loop:
             // entries are REPLACED in place here, never removed)
             for (int i = 0; i < buildSites.size(); i++) {
@@ -399,6 +408,7 @@ public final class SimEngine {
             }
             tick = start + length;
             promotions(start + length);
+            desertionRolls(start + length);
             completeReachingSites(start + length);
             arrivals(start + length);
             start += length;
@@ -429,7 +439,9 @@ public final class SimEngine {
             }
         }
         accrueRenown(1);
+        driftAlignment(tick, 1);
         promotions(tick);
+        desertionRolls(tick);
         construct();
         arrivals(tick);
     }
@@ -686,7 +698,7 @@ public final class SimEngine {
         int low = alignmentBand.get(0);
         int alignment = low + roll(alignmentBand.get(1) - low + 1);
         return new Member(Personnel.memberId(nextMemberSerial++), name, species, main, second, rank,
-                0L, List.of(), null, null, null, null, alignment, null, atTick, false);
+                0L, List.of(), null, null, null, null, Fixed.fromUnits(alignment), null, atTick, false);
     }
 
     /** Members without a name get one, non-heroes without a class get one
@@ -973,6 +985,225 @@ public final class SimEngine {
         return earliest;
     }
 
+    // ------------------------------------------------------------------
+    // allegiance (docs/17 town rules)
+    // ------------------------------------------------------------------
+
+    private static final long HOUR_TICKS = 3600L * Balance.TICKS_PER_SECOND;
+
+    /**
+     * docs/17 OQ-2: Veteran+ members lead (rank − 6) × 3 followers. Members
+     * are placed highest rank first (then id), each under the highest-ranked
+     * leader of its own species that outranks it and has room (then id),
+     * else under the hero.
+     */
+    private void assignLeaders() {
+        if (!people.enabled()) {
+            return;
+        }
+        String heroId = null;
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).hero()) {
+                heroId = members.get(i).id();
+            } else {
+                order.add(i);
+            }
+        }
+        order.sort(Comparator.<Integer>comparingInt(i -> -members.get(i).rank())
+                .thenComparing(i -> members.get(i).id()));
+        Map<String, Integer> room = new HashMap<>();
+        for (int i : order) {
+            Member m = members.get(i);
+            if (m.rank() >= 7) {
+                room.put(m.id(), (m.rank() - 6) * 3);
+            }
+        }
+        for (int i : order) {
+            Member m = members.get(i);
+            String leader = heroId;
+            for (int j : order) {
+                Member l = members.get(j);
+                Integer left = room.get(l.id());
+                if (left != null && left > 0 && l.rank() > m.rank() && l.species().equals(m.species())) {
+                    leader = l.id();
+                    room.put(l.id(), left - 1);
+                    break;
+                }
+            }
+            if (!java.util.Objects.equals(leader, m.leaderId())) {
+                members.set(i, m.withLeader(leader));
+            }
+        }
+    }
+
+    private Member memberById(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (Member m : members) {
+            if (m.id().equals(id)) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A member's loyalty drift per tick at absolute tick {@code atTick}
+     * (Q32.32): the leader's pull (pullPerHour × leader multiplier ÷ 100,
+     * × kin for the same species; one truncation) minus the idle loss once
+     * the member has been idle longer than the grace. The hero is fixed.
+     */
+    private long driftRate(Member m, Map<String, Member> byId, long atTick) {
+        if (m.hero()) {
+            return 0;
+        }
+        People.Allegiance a = people.allegiance();
+        long rate = 0;
+        Member leader = m.leaderId() == null ? null : byId.get(m.leaderId());
+        if (leader != null) {
+            long kin = leader.species().equals(m.species()) ? a.kinPercent() : 100;
+            rate += Fixed.fromUnits(a.pullPerHour()) * people.rank(leader.rank()).multiplier() * kin
+                    / (100L * 100L * HOUR_TICKS);
+        }
+        if (!hasJob(m) && atTick > m.jobSinceTick() + a.idleGraceSeconds() * Balance.TICKS_PER_SECOND) {
+            rate -= Fixed.fromUnits(a.idleLossPerHour()) / HOUR_TICKS;
+        }
+        return rate;
+    }
+
+    private Map<String, Member> membersById() {
+        Map<String, Member> byId = new HashMap<>();
+        for (Member m : members) {
+            byId.put(m.id(), m);
+        }
+        return byId;
+    }
+
+    /** {@code ticks} ticks of drift whose first tick is {@code firstTick};
+     *  clamped to −100…+100 (a clamp is a catch-up boundary). */
+    private void driftAlignment(long firstTick, long ticks) {
+        if (!people.enabled()) {
+            return;
+        }
+        Map<String, Member> byId = membersById();
+        long top = Fixed.fromUnits(100);
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            long rate = driftRate(m, byId, firstTick);
+            if (rate == 0) {
+                continue;
+            }
+            long next = Math.max(-top, Math.min(top, m.alignment() + rate * ticks));
+            if (next != m.alignment()) {
+                members.set(i, m.withAlignment(next));
+            }
+        }
+    }
+
+    /** Ticks (≥ 1) from {@code start} to the next allegiance boundary: the
+     *  next full hour (desertion rolls), an idle grace running out, a
+     *  loyalty reaching ±100. */
+    private long earliestAllegianceOffset(long start) {
+        if (!people.enabled()) {
+            return Long.MAX_VALUE;
+        }
+        long roll = people.allegiance().rollEverySeconds() * Balance.TICKS_PER_SECOND;
+        long earliest = roll - Math.floorMod(start, roll);
+        long grace = people.allegiance().idleGraceSeconds() * Balance.TICKS_PER_SECOND;
+        long top = Fixed.fromUnits(100);
+        Map<String, Member> byId = membersById();
+        for (Member m : members) {
+            if (m.hero()) {
+                continue;
+            }
+            if (!hasJob(m) && m.jobSinceTick() + grace > start) {
+                earliest = Math.min(earliest, m.jobSinceTick() + grace - start);
+            }
+            long rate = driftRate(m, byId, start + 1);
+            if (rate > 0 && m.alignment() < top) {
+                earliest = Math.min(earliest, Fixed.ceilDiv(top - m.alignment(), rate));
+            } else if (rate < 0 && m.alignment() > -top) {
+                earliest = Math.min(earliest, Fixed.ceilDiv(m.alignment() + top, -rate));
+            }
+        }
+        return Math.max(1, earliest);
+    }
+
+    /**
+     * On every full hour, each member below the threshold rolls (docs/17,
+     * user-approved): chance = points below × percent per point. A hit
+     * deserts it with all its followers (transitively); their jobs and
+     * homes free up. Id order; the hero never rolls.
+     */
+    private void desertionRolls(long atTick) {
+        if (!people.enabled()) {
+            return;
+        }
+        People.Allegiance a = people.allegiance();
+        if (Math.floorMod(atTick, a.rollEverySeconds() * Balance.TICKS_PER_SECOND) != 0) {
+            return;
+        }
+        List<String> rolling = new ArrayList<>();
+        for (Member m : members) {
+            if (!m.hero() && m.alignmentUnits() < a.desertBelow()) {
+                rolling.add(m.id());
+            }
+        }
+        boolean changed = false;
+        for (String id : rolling) {
+            Member m = memberById(id);
+            if (m == null) {
+                continue; // already left with its leader
+            }
+            int chance = (a.desertBelow() - m.alignmentUnits()) * a.desertChancePerPointPercent();
+            if (roll(100) < Math.min(100, chance)) {
+                desert(m, atTick);
+                changed = true;
+            }
+        }
+        if (changed) {
+            recount();
+        }
+    }
+
+    private void desert(Member deserter, long atTick) {
+        java.util.Set<String> group = new java.util.HashSet<>();
+        group.add(deserter.id());
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (Member m : members) {
+                if (!group.contains(m.id()) && m.leaderId() != null && group.contains(m.leaderId())) {
+                    group.add(m.id());
+                    grew = true;
+                }
+            }
+        }
+        // deserters keep rank, class, renown, alignment and leader links
+        // (docs/17: they can be won back); job and home are cleared
+        java.util.Set<String> freedHomes = new java.util.HashSet<>();
+        List<Member> leaving = new ArrayList<>();
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            if (group.contains(m.id())) {
+                if (m.homeId() != null) {
+                    freedHomes.add(m.homeId());
+                }
+                leaving.add(m.idled(atTick).withHome(null));
+            }
+        }
+        members.removeIf(m -> group.contains(m.id()));
+        deserters.addAll(leaving); // id order within the group
+        for (int i = 0; i < buildSites.size(); i++) {
+            if (freedHomes.contains(buildSites.get(i).id())) {
+                refreshVacancies(i, atTick);
+            }
+        }
+        events.add(new SimEvent.MemberDeserted(atTick, deserter.id(), deserter.name(), group.size() - 1));
+    }
+
     /** Creates a fresh step-1 site of {@code type} (no checks, no cost: the
      *  free homes the engine digs on its own). */
     private String addSite(String type) {
@@ -1107,6 +1338,7 @@ public final class SimEngine {
      *  per role (every role present), builders and helpers per site in
      *  building order (sites without any absent). */
     private void recount() {
+        assignLeaders();
         assignments.clear();
         for (Balance.RoleDef role : balance.roles()) {
             assignments.put(role.id(), 0);
@@ -1519,6 +1751,9 @@ public final class SimEngine {
         if (event instanceof SimEvent.CharacterPromoted) {
             return Integer.MAX_VALUE / 4; // renown phase: after roles, before construction
         }
+        if (event instanceof SimEvent.MemberDeserted) {
+            return Integer.MAX_VALUE / 4 + 1; // desertion rolls: after promotions
+        }
         return Integer.MAX_VALUE; // SiteCancelled (command-time, last resort)
     }
 
@@ -1547,6 +1782,9 @@ public final class SimEngine {
         if (event instanceof SimEvent.CharacterPromoted) {
             return 5; // renown phase: member serial order, below
         }
+        if (event instanceof SimEvent.MemberDeserted) {
+            return 6; // desertion rolls: member serial order, below
+        }
         return 4; // SiteCancelled
     }
 
@@ -1565,6 +1803,8 @@ public final class SimEngine {
             id = joined.memberId(); // arrivals run in serial order
         } else if (event instanceof SimEvent.CharacterPromoted promoted) {
             id = promoted.memberId(); // promotions run in serial order
+        } else if (event instanceof SimEvent.MemberDeserted deserted) {
+            id = deserted.memberId(); // rolls run in serial order
         } else if (event instanceof SimEvent.StockpileFull full) {
             // one role may fill two resources in a tick (Forager): the role
             // loop produces them in resource-table order
