@@ -201,10 +201,10 @@ run report; offline catch-up itself produces none.
 - **OQ-2 ("high-rank follower"):** RESOLVED 2026-12-12 — renamed to
   **earned follower** in docs/00 (glossary), docs/02, docs/04, docs/05 and
   data/README; "rank" now only means this ladder.
-- **OQ-3 (enemy promotion):** should enemies also climb — e.g. an enemy that
-  wipes the squad gains renown, is promoted, and returns with a mark in a
-  later run? Needs persistent enemies, which the run system does not have
-  yet. Proposal: yes in principle, designed with the run-system phase.
+- **OQ-3 (enemy promotion):** RESOLVED 2026-12-12 — **yes in principle**:
+  enemies can earn renown (e.g. by wiping a squad), be promoted with a mark,
+  and return in later runs. Which enemies persist, how they return and any
+  limits are designed in the run-system phase.
 - **OQ-4 (top of the ladder):** proposal — player characters cap at Warlord
   (the hero included); Dread stays enemy-only. Alternative: the hero alone
   can reach Dread as an endgame goal.
@@ -222,6 +222,7 @@ run report; offline catch-up itself produces none.
 
 ## Changelog
 
+- 2026-12-12 — OQ-3 resolved: enemies can climb too (details with the run system).
 - 2026-12-12 — OQ-2 resolved: "earned follower" replaces "high-rank follower".
 - 2026-12-12 — OQ-1 resolved: every goblin has an individual rank; OQ-6
   (rank in town work) and OQ-7 (renown outside runs) opened.
