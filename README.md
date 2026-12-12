@@ -31,7 +31,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/15-natural-forces.md`](docs/15-natural-forces.md) | approved | Third party: beasts, elder entities, spirits/undead, hazards; stances, depth presence, symmetric light with surface day/night, binders, thralls, loyalty roll, binding flags |
 | [`docs/16-personnel.md`](docs/16-personnel.md) | approved | Every member an individual; hero starts alone; joining by homes (free), hall (food), rescue; homeless dig burrows; wipe scatters members; Foragers make food; seeded names; save v6; implemented in four steps |
 | [`docs/17-allegiance.md`](docs/17-allegiance.md) | approved | Alignment on every character (joining / loyalty, desertion), allegiance chain (followers join and desert with their leader), Highfolk can turn (dark dwarves/elves) via event + roll, direct binding by the hero's class |
-| [`docs/18-construction-screen.md`](docs/18-construction-screen.md) | draft | First order-giving screen: build / sites / town tabs, builders, helpers, hero, upgrades, cancel, workers strip; every button is one sim command |
+| [`docs/18-construction-screen.md`](docs/18-construction-screen.md) | approved | First order-giving screen: build / sites / town tabs, builders, helpers, hero, upgrades, cancel, workers strip; every button is one sim command |
 
 ### Archive
 

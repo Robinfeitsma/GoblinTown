@@ -12,6 +12,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.ZoneOffset;
+import java.util.List;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -74,6 +76,67 @@ class GoblinTownGameBootTest {
         second.render();
         assertThat(second.getScreen()).isInstanceOf(TownHudView.class);
         second.dispose();
+    }
+
+    @Test
+    void theConstructionPanelDrivesTheSim() throws Exception {
+        ensureApp();
+        GoblinTownGame game = new GoblinTownGame("founding", dir.resolve("save.json.gz"));
+        game.create();
+        game.foundTownForTest(); // docs/18: a click on the founding view
+        assertThat(game.getScreen()).isInstanceOf(TownHudView.class);
+        TownHudView hud = (TownHudView) game.getScreen();
+        game.render();
+        assertThat(hud.modelForTest().heroNeedsClasses()).isTrue();
+
+        // the class dialog: main, then second → ChooseHeroClasses
+        press(hud, "Mason (builder)");
+        press(hud, "Woodcutter (gatherer)");
+        GameSession session = game.sessionForTest();
+        assertThat(session.engine().snapshot().members().get(0).classId()).isEqualTo("mason");
+        assertThat(hud.modelForTest().heroNeedsClasses()).isFalse();
+        assertThat(find(hud.stageForTest().getRoot(), "Mason (builder)")).isNull(); // dialog gone
+
+        // Build tab: the gathering spot's Build button sends Build
+        hud.refreshForTest(TownHudView.Tab.BUILD);
+        int spot = 0;
+        while (!hud.modelForTest().build().get(spot).type().equals("gathering-spot")) {
+            spot++;
+        }
+        List<TextButton> builds = all(hud.contentForTest(), "Build");
+        builds.get(spot).fire(new ChangeListener.ChangeEvent());
+        assertThat(session.engine().snapshot().buildings())
+                .anyMatch(b -> b.type().equals("gathering-spot"));
+
+        press(hud, "Pause");
+        assertThat(session.speed()).isZero();
+        press(hud, "x4");
+        assertThat(session.speed()).isEqualTo(4);
+        game.dispose();
+    }
+
+    private static void press(TownHudView hud, String text) {
+        TextButton b = find(hud.stageForTest().getRoot(), text);
+        assertThat(b).as("button " + text).isNotNull();
+        b.fire(new ChangeListener.ChangeEvent()); // what a click delivers
+    }
+
+    private static TextButton find(com.badlogic.gdx.scenes.scene2d.Group group, String text) {
+        List<TextButton> found = all(group, text);
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private static List<TextButton> all(com.badlogic.gdx.scenes.scene2d.Group group, String text) {
+        List<TextButton> out = new java.util.ArrayList<>();
+        for (com.badlogic.gdx.scenes.scene2d.Actor a : group.getChildren()) {
+            if (a instanceof TextButton b && b.getText().toString().equals(text)) {
+                out.add(b);
+            }
+            if (a instanceof com.badlogic.gdx.scenes.scene2d.Group g) {
+                out.addAll(all(g, text));
+            }
+        }
+        return out;
     }
 
     private static void ensureApp() {

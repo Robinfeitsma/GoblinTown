@@ -310,6 +310,18 @@ public final class People {
         return out;
     }
 
+    /** Every class open to {@code species}, table order (docs/16 OQ-1:
+     *  the hero's class choice). */
+    public List<ClassDef> classesOpenTo(String species) {
+        List<ClassDef> out = new ArrayList<>();
+        for (ClassDef c : classes) {
+            if (c.openTo(species)) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
     public ClassDef classDef(String id) {
         ClassDef c = classesById.get(id);
         if (c == null) {

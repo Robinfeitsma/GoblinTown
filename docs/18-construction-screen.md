@@ -1,6 +1,6 @@
 ---
 title: Construction Screen
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: false
 supersedes:
@@ -93,6 +93,32 @@ idle members, and morale / defence / maintained count.
 - Zero idle members: `+` buttons are disabled with "nobody idle".
 - Runs: none yet.
 
+### Implementation notes (awaiting user approval)
+
+Landed 2026-12-12. Choices the design did not fix:
+
+1. **Lock reasons are a dry run:** each button's command is tried on a
+   throwaway copy of the sim (`SimEngine.refusals()`), so the greyed
+   reason is exactly the sim's message. Two more read-only sim queries:
+   production per resource and the classes open to the hero.
+2. **Names come from ids** ("gathering-spot" → "Gathering spot", "Heros
+   burrow") until the tables carry display names.
+3. **New game:** a click or key on the founding view opens the town; the
+   class dialog sits over it until both classes are picked (main, then a
+   different second; no back button).
+4. **The panel starts open**; `B` or the "Construction" button hides it.
+5. **Build tab** lists every step-1 type, locked ones greyed with the
+   reason under the row.
+6. **Upgrades under way are on Sites** ("Burrow -> Hovel"); Town shows
+   finished buildings that are not upgrading.
+7. **Hero button** shows on every site the hero is not on; while the hero
+   digs its home it is disabled with the sim's reason.
+8. **`−` buttons** are disabled when nobody is there to remove (the
+   screen's own reason; the sim clamps those commands rather than refuse).
+9. **Refresh:** rows are re-derived 4× a second and rebuilt only when the
+   set of rows changes, so a click is never lost to a rebuild.
+10. **The workers strip also shows production per minute** per resource.
+
 ## Open questions
 
 - **OQ-1 (form):** RESOLVED 2026-12-12 — a panel over the town view.
@@ -108,3 +134,4 @@ idle members, and morale / defence / maintained count.
 
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–4 resolved with the user; §Time controls added.
+- 2026-12-12 — Approved; implemented; implementation notes 1–10 await approval.

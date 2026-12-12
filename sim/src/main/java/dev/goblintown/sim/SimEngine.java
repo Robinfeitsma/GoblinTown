@@ -239,6 +239,39 @@ public final class SimEngine {
                 builders, helpers, state.nextBuildingSerial());
     }
 
+    /**
+     * A dry-run checker for the UI (docs/18 §Rules): returns, for a command,
+     * the sim's refusal message, or null when the command would be
+     * accepted now. Each check runs on a fresh copy of the current state
+     * (events left out: no check reads them), so the live engine never
+     * changes and the reasons are exactly the sim's own.
+     */
+    public java.util.function.Function<Command, String> refusals() {
+        GameState probe = new GameState(tick, new LinkedHashMap<>(stockpile), new LinkedHashMap<>(assignments),
+                new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState, List.of(),
+                new ArrayList<>(buildSites), new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers),
+                nextBuildingSerial, new ArrayList<>(members), nextMemberSerial, recruitDueTick,
+                new ArrayList<>(deserters));
+        return command -> {
+            try {
+                new SimEngine(balance, buildingsTable, people, probe).execute(command);
+                return null;
+            } catch (IllegalArgumentException e) {
+                return e.getMessage();
+            }
+        };
+    }
+
+    /** Current production of a resource per tick, Q32.32: the sum of every
+     *  working member's rate (rank and maintenance included). Derived. */
+    public long productionPerTickFixed(String resourceId) {
+        long total = 0;
+        for (Map<String, Long> made : producers.values()) {
+            total += made.getOrDefault(resourceId, 0L);
+        }
+        return total;
+    }
+
     /** Current state as an immutable snapshot (saved, hashed, rendered). */
     public GameState snapshot() {
         return new GameState(tick, new LinkedHashMap<>(stockpile), new LinkedHashMap<>(assignments),

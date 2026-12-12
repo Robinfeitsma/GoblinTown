@@ -178,6 +178,42 @@ class GameSessionTest {
     }
 
     @Test
+    void speedScalesTicksAndPauseHoldsWithoutMakingUpTime() {
+        GameSession session = open();
+        long second = Balance.TICKS_PER_SECOND;
+        session.setSpeed(4);
+        now.addAndGet(1000);
+        session.advance();
+        assertThat(session.engine().tick()).isEqualTo(4 * second);
+
+        session.setSpeed(0); // docs/18: pause
+        now.addAndGet(5000);
+        session.advance();
+        assertThat(session.engine().tick()).isEqualTo(4 * second);
+
+        session.setSpeed(1); // resuming re-anchors: the paused 5 s are not made up
+        now.addAndGet(1000);
+        session.advance();
+        assertThat(session.engine().tick()).isEqualTo(5 * second);
+
+        session.setSpeed(2);
+        now.addAndGet(500);
+        session.advance();
+        assertThat(session.engine().tick()).isEqualTo(6 * second);
+    }
+
+    @Test
+    void commandsReturnTheSimsRefusalOrNull() {
+        GameSession session = open();
+        assertThat(session.execute(new dev.goblintown.sim.command.Command.AssignWorkers("gatherer", 1)))
+                .contains("exceeds capacity"); // no gathering spot yet
+        assertThat(session.execute(new dev.goblintown.sim.command.Command.Build("gathering-spot")))
+                .isNull();
+        assertThat(session.execute(new dev.goblintown.sim.command.Command.Build("no-such-building")))
+                .isNotNull();
+    }
+
+    @Test
     void autosaveFiresOnTheInterval() throws Exception {
         GameSession session = open();
         now.addAndGet(GameSession.AUTOSAVE_INTERVAL_MILLIS - 1);

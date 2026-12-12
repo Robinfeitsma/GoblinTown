@@ -51,6 +51,8 @@ final class GameSession {
     private long anchorMillis;
     private long anchorTick;
     private long lastSaveMillis;
+    /** docs/18 §Time controls: 0 = paused, else ticks per wall tick. Not saved. */
+    private int speed = 1;
 
     private GameSession(Balance balance, Buildings buildings, Path savePath, LongSupplier clock,
                         SimEngine engine, ReturnReport report, long absenceStartMillis,
@@ -145,12 +147,14 @@ final class GameSession {
      */
     void advance() {
         long now = clock.getAsLong();
-        if (now < anchorMillis) {
+        if (now < anchorMillis || speed == 0) {
+            // backwards clock, or paused (docs/18): re-anchor, run nothing
             anchorMillis = now;
             anchorTick = engine.tick();
+            autosave(now);
             return;
         }
-        long due = absenceTicks(now - anchorMillis) - (engine.tick() - anchorTick);
+        long due = absenceTicks(now - anchorMillis) * speed - (engine.tick() - anchorTick);
         if (due > balance.absenceCapTicks()) {
             due = balance.absenceCapTicks();
             anchorMillis = now;
@@ -159,8 +163,38 @@ final class GameSession {
         if (due > 0) {
             advanceEngine(engine, due);
         }
+        autosave(now);
+    }
+
+    private void autosave(long now) {
         if (now - lastSaveMillis >= AUTOSAVE_INTERVAL_MILLIS) {
             save();
+        }
+    }
+
+    /** docs/18 §Time controls: 0 (pause), 1, 2 or 4. Re-anchors so that a
+     *  switch never makes up or loses ticks. */
+    void setSpeed(int newSpeed) {
+        if (newSpeed != 0 && newSpeed != 1 && newSpeed != 2 && newSpeed != 4) {
+            throw new IllegalArgumentException("speed must be 0, 1, 2 or 4: " + newSpeed);
+        }
+        anchorMillis = clock.getAsLong();
+        anchorTick = engine.tick();
+        speed = newSpeed;
+    }
+
+    int speed() {
+        return speed;
+    }
+
+    /** Runs one player command (docs/18: every button is one command);
+     *  returns the sim's refusal message, or null when it was accepted. */
+    String execute(dev.goblintown.sim.command.Command command) {
+        try {
+            engine.execute(command);
+            return null;
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
         }
     }
 

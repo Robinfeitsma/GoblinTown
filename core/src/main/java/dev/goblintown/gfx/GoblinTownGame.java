@@ -37,6 +37,10 @@ public class GoblinTownGame extends Game {
     private long devExtraAwayMillis;
     private GameSession session;
     private TownHudView hud;
+    private FoundingView founding;
+    private Balance balance;
+    private Buildings buildings;
+    private People people;
     private ReturnReportView reportView;
 
     public GoblinTownGame() {
@@ -62,9 +66,9 @@ public class GoblinTownGame extends Game {
 
     @Override
     public void create() {
-        Balance balance = Balance.fromJson(table("/economy.json"));
-        Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
-        People people = People.fromJson(table("/personnel.json"), table("/classes.json"),
+        balance = Balance.fromJson(table("/economy.json"));
+        buildings = Buildings.fromJson(table("/buildings.json"), balance);
+        people = People.fromJson(table("/personnel.json"), table("/classes.json"),
                 table("/names.json"), table("/ranks.json"), balance, buildings);
         Path savePath = savePathOverride != null ? savePathOverride
                 : Gdx.files.external(SAVE_FILE).file().toPath();
@@ -79,7 +83,7 @@ public class GoblinTownGame extends Game {
             return;
         }
         boolean toTown = "hud".equals(startScreen) || !session.isNewGame();
-        setScreen(toTown ? (hud = new TownHudView()) : new FoundingView());
+        setScreen(toTown ? newHud() : (founding = new FoundingView()));
     }
 
     @Override
@@ -89,7 +93,15 @@ public class GoblinTownGame extends Game {
             // docs/11 §Call to action: "Back to town" (only reachable case)
             ReturnReportView done = reportView;
             reportView = null;
-            setScreen(hud = new TownHudView());
+            setScreen(newHud());
+            done.dispose();
+        }
+        if (founding != null && getScreen() == founding
+                && (Gdx.input.justTouched() || Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ANY_KEY))) {
+            // docs/18: the founding view opens the town (hero-class dialog first)
+            FoundingView done = founding;
+            founding = null;
+            setScreen(newHud());
             done.dispose();
         }
         if (hud != null && getScreen() == hud) {
@@ -97,6 +109,22 @@ public class GoblinTownGame extends Game {
                     session.engine().defence());
         }
         super.render();
+    }
+
+    /** The town screen with the construction panel bound (docs/18). */
+    private TownHudView newHud() {
+        hud = new TownHudView().bind(session, balance, buildings, people);
+        return hud;
+    }
+
+    /** Test seam: what a click on the founding view does. */
+    void foundTownForTest() {
+        if (founding != null) {
+            FoundingView done = founding;
+            founding = null;
+            setScreen(newHud());
+            done.dispose();
+        }
     }
 
     @Override

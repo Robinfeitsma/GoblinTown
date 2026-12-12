@@ -13,9 +13,9 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 /**
  * The founding view (docs/10 screen graph): the first render task — the
  * isometric ground plane through the SHARED {@link IsoGrid} transform, with
- * the standing hero goblin rendered as a placeholder glyph. No input, no
- * state (M6: nothing here owns game truth); commands and the real founding
- * economy arrive with the founding phase.
+ * the standing hero goblin rendered as a placeholder glyph. A click or key
+ * opens the town (docs/18, handled by the game). No state (M6: nothing
+ * here owns game truth).
  *
  * <p>Placeholder visuals: procedural tinted diamonds (no binary assets, H5
  * spirit — the scheduled art pass replaces the Pixmap glyphs).
@@ -34,6 +34,7 @@ final class FoundingView implements Screen {
     private Texture groundA;
     private Texture groundB;
     private Texture hero;
+    private com.badlogic.gdx.graphics.g2d.BitmapFont font;
 
     @Override
     public void show() {
@@ -43,6 +44,7 @@ final class FoundingView implements Screen {
         batch = new SpriteBatch();
         groundA = diamond(new com.badlogic.gdx.graphics.Color(0.2f, 0.26f, 0.2f, 1f));
         groundB = diamond(new com.badlogic.gdx.graphics.Color(0.16f, 0.21f, 0.16f, 1f));
+        font = new com.badlogic.gdx.graphics.g2d.BitmapFont(true); // y-down camera
         hero = PlainTexture.solid(new com.badlogic.gdx.graphics.Color(0.5f, 0.8f, 0.4f, 1f));
     }
 
@@ -64,6 +66,8 @@ final class FoundingView implements Screen {
             }
         }
         batch.draw(hero, iso.screenX(0, 0) - 8, iso.screenY(0, 0) - 16, 16, 32);
+        // docs/18: a click or key opens the town (the hero's classes first)
+        font.draw(batch, "Click to found the town", LOGICAL_WIDTH / 2f - 80, LOGICAL_HEIGHT - 60);
         batch.end();
     }
 
@@ -104,5 +108,6 @@ final class FoundingView implements Screen {
         groundA.dispose();
         groundB.dispose();
         hero.dispose();
+        font.dispose();
     }
 }
