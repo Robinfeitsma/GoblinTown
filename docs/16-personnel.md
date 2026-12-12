@@ -243,7 +243,7 @@ split elsewhere, hybrids ⅓. Choices the docs did not fix:
     hall at about tick 81,000 and finishes it at about 88,500 (≈ 25 min);
     docs/08 P4 aims at 10–20 min. Numbers stay `PLACEHOLDER`.
 
-### Implementation notes — step 3 (awaiting user approval)
+### Implementation notes — step 3 (user-approved 2026-12-12)
 
 Step 3 landed 2026-12-12. User decisions taken into it: any job earns the
 renown trickle (a role, building, helping, digging); rank does not change
@@ -301,6 +301,7 @@ with housing effects. Choices the docs did not fix:
 
 ## Changelog
 
+- 2026-12-12 — Step 3 implementation notes 1–7 approved.
 - 2026-12-12 — Step 3 implemented (rank-scaled output, renown trickle, promotions);
   implementation notes 1–7 await approval.
 - 2026-12-12 — Step 2 implementation notes 1–11 approved.
