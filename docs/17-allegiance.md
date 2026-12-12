@@ -68,7 +68,7 @@ kinship; some kinds of characters follow special rules.
   counter as their loyalty.
 - **When a member deserts, its followers desert with it** and form an
   independent group that can be won back.
-- **Who leads whom in your tribe** (OQ-2): proposal — members of rank
+- **Who leads whom in your tribe** (OQ-2): members of rank
   Elite (8) or higher can lead, up to (rank − 7) × 3 followers
   `PLACEHOLDER`; a member follows the highest-ranked available leader of
   its own species, else the hero.
@@ -125,8 +125,8 @@ kinship; some kinds of characters follow special rules.
   docs/15 gains direct binding by the hero. Open detail: how many
   creatures the hero may hold directly — proposal: one per binder class it
   holds (docs/15 limit), `PLACEHOLDER`.
-- **OQ-2 (who leads whom):** rank Elite+ leads, (rank − 7) × 3 followers,
-  same species first — keep?
+- **OQ-2 (who leads whom):** RESOLVED 2026-12-12 — kept: Elite+ leads,
+  (rank − 7) × 3 followers, own species first, else the hero.
 - **OQ-3 (scale and thresholds):** −100…+100, join at +60, desert below +20
   — keep?
 - **OQ-4 (new members' starting loyalty):** home-drawn wanderers and hall
@@ -139,6 +139,7 @@ kinship; some kinds of characters follow special rules.
 
 ## Changelog
 
+- 2026-12-12 — OQ-2 resolved: leadership rule kept.
 - 2026-12-12 — OQ-1 resolved: Highfolk can turn (dark dwarves/elves); direct binding
   needs the hero's matching class.
 - 2026-12-12 — Initial draft (user request): alignment counter on every
