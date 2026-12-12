@@ -53,7 +53,7 @@ build on.
 | Field | Meaning | Source |
 |---|---|---|
 | `id` | stable serial, `m-000001` | assigned at spawn |
-| `name` | display name, seeded pick from a name table | `PLACEHOLDER` (OQ-8) |
+| `name` | display name, picked with the seeded RNG from `data/names.json` per species (OQ-8) | spawn |
 | `species` | goblin / orc / troll (docs/13) | spawn |
 | `classId`, `secondClassId` | class and rare multiclass (docs/14) | spawn roll |
 | `rank` | 1–15 (docs/12) | spawn roll, promotions |
@@ -191,12 +191,15 @@ docs/02 L4 deletes the town; its members are not simply lost:
   seeded rolls; the hero is added.
 - **OQ-7 (upkeep):** RESOLVED 2026-12-12 — Foragers produce food now;
   members don't eat yet (upkeep with morale).
-- **OQ-8 (names):** seeded goblin names from a name table — now or later?
+- **OQ-8 (names):** RESOLVED 2026-12-12 — yes, seeded names from a name
+  table (`data/names.json`, per species); names may repeat; display only,
+  ids stay the key.
 - **OQ-9 (order of work):** implement personnel first, then maintenance
   (its XP rule simplifies with individuals)?
 
 ## Changelog
 
+- 2026-12-12 — OQ-8 resolved: seeded names from data/names.json.
 - 2026-12-12 — OQ-7 resolved: Forager food now, no upkeep yet.
 - 2026-12-12 — OQ-6 resolved: v5 counts migrate to members (seeded rolls) + hero.
 - 2026-12-12 — OQ-5 resolved: wipe scatters members; they return as wanderers/rescues.
