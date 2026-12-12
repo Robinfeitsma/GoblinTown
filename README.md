@@ -28,6 +28,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/12-character-ranks.md`](docs/12-character-ranks.md) | approved | Character ranks, revision 2: 15 ranks Wretch → Mythic for every character, spawn odds per species, slow renown promotion (runs + work), one mark per promotion, Overlord cap / hero to Mythic; rev. 1 archived |
 | [`docs/13-species-factions.md`](docs/13-species-factions.md) | approved | Deepkin (goblin/orc/troll) vs Highfolk (dwarf/human/elf), presence by depth, independent tribes, join routes, alliances, roles and spawn odds per species |
 | [`docs/14-classes.md`](docs/14-classes.md) | approved | 27 classes over 6 roles (incl. healers, leaders, hybrids; new town role healer), rolled at spawn per species, class = calling, retraining, rare multiclass, hero classes |
+| [`docs/15-natural-forces.md`](docs/15-natural-forces.md) | draft | Third party: beasts, elder entities, spirits/undead, hazards; mixed stances, depth presence, symmetric light (only idle force), binder classes; OQ-1–OQ-6 open |
 
 ### Archive
 

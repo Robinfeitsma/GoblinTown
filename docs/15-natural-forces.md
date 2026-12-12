@@ -1,0 +1,151 @@
+---
+title: Natural Forces
+status: draft
+updated: 2026-12-12
+placeholders: true
+supersedes:
+---
+
+# Natural Forces
+
+## Summary
+
+Besides the two sides — Deepkin and Highfolk (docs/13) — the world holds a
+third party that belongs to neither: the **natural forces**. They come in
+four **kinds**: wild beasts, elder entities (monsters from below), spirits
+and undead, and natural hazards. The first three are creatures with ranks
+(docs/12); their stance (passive, territorial or hunting) is set per
+creature and applies to both sides alike. Some can be **bound** to the
+tribe by a matching binder class: a Beastmaster tames beasts, a Necromancer
+raises undead, a Demonsinger binds elder entities. For now the only force
+that acts on an idle town is **light**: Deepkin are weakened in sunlight,
+Highfolk in darkness. Natural events (floods, raids, cave-ins) come later.
+
+## Links
+
+- Depends on: [World & Environment](05-world-environment.md) (strata, fauna &
+  hazards, elderthings), [Species & Factions](13-species-factions.md) (sides,
+  depth bands), [Character Ranks](12-character-ranks.md) (rank ladder),
+  [Classes](14-classes.md) (binder classes extend its list)
+- Related: [Run System](04-run-system.md) (encounters, squad),
+  [Idle Loop](03-idle-loop.md) (what acts while away)
+
+## Player-facing behavior
+
+| Trigger (what the player does) | State change | Observable outcome |
+|---|---|---|
+| Plans a run through a zone with creatures | creature stance and rank known for scouted zones | plan overlay marks passive / territorial / hunter creatures |
+| The squad enters a territorial creature's zone | the creature engages whichever side is present | fight in the run view; passive creatures don't engage |
+| A binder in the squad defeats a bindable creature | binding attempt (seeded roll) | success: the creature joins as a bound companion; run report row |
+| The town sits in sunlight (surface) or darkness (underground) | light level applies to each side present | output/combat modifiers shown on the town panel |
+
+## Design
+
+### The four kinds
+
+| Kind | Examples `PLACEHOLDER` | Character? | Ranks (docs/12) | Bindable by |
+|---|---|---|---|---|
+| Wild beasts | cave spiders, bats, blind stalkers, burrowers, cave wolves | yes | Wretch → Champion (apex beasts) | Beastmaster |
+| Elder entities | oozes, deep horrors, things from below | yes | Marked → Mythic | Demonsinger |
+| Spirits & undead | restless dead, cave haunts, bound shades | yes | Rabble → Dread | Necromancer |
+| Natural hazards | floods, gas pockets, cave-ins, heat vents, sunlight | no — severity tiers 1–5 `PLACEHOLDER` | — | never |
+
+### Stance (mixed per creature)
+
+Each creature type has one stance, the same toward Deepkin and Highfolk:
+
+| Stance | Behaviour | Typical |
+|---|---|---|
+| Passive | never engages; flees when attacked | grazing beasts, some spirits |
+| Territorial | engages anyone inside its zone; ignores those who leave | most beasts, haunts at ruins |
+| Hunter | seeks out and attacks anyone in its stratum's zones it can reach | apex beasts, elder entities |
+
+Stances matter in runs (docs/04). Creatures do not attack an idle town in
+this phase (§Light is the only idle force).
+
+### Where they live (by depth, docs/13 bands)
+
+| Kind | Deep | Middle | Upper | Surface |
+|---|---|---|---|---|
+| Wild beasts | regular (different beasts per band) | regular | regular | regular |
+| Elder entities | regular | very sparse | — | — |
+| Spirits & undead | at ruins and old battle sites — limited | limited | very sparse | very sparse |
+| Hazards (theme) | floods, gas pockets | cave-ins | cave-ins, unstable ground | sunlight |
+
+Presence words and weights as in docs/13 (`PLACEHOLDER`).
+
+### Light: the only idle force for now
+
+Four light levels: **dark** (unlit underground), **dim** (lit underground:
+torches, fungus), **daylight**, **sunlight** (open surface by day).
+
+| Light | Deepkin | Highfolk |
+|---|---|---|
+| dark | 100 % | −25 % `PLACEHOLDER` |
+| dim | 100 % | −10 % `PLACEHOLDER` |
+| daylight | −10 % `PLACEHOLDER` | 100 % |
+| sunlight | −25 % `PLACEHOLDER` | 100 % |
+
+- The modifier applies to output and combat of every member of that side.
+- Underground towns are dark or dim, so Deepkin work at full strength;
+  Highfolk raiders (later) fight weakened there. On the surface the
+  modifiers swap: the climb toward the sun gets harder at the top.
+- Light is a constant of the place, not an event: it adds no timeline
+  events and keeps catch-up linear (H2).
+
+### Binding (taming)
+
+| Binder class | Binds | Species `PLACEHOLDER` | Role |
+|---|---|---|---|
+| **Beastmaster** | wild beasts | goblin, orc | warrior |
+| **Necromancer** | spirits & undead | goblin | warrior |
+| **Demonsinger** | elder entities | goblin, troll | warrior |
+
+- A binding is attempted when the binder's squad defeats a bindable
+  creature in a run; success chance falls with the creature's rank above the
+  binder's (`PLACEHOLDER`: 50 % at equal rank, −15 % per rank above).
+- A bound creature keeps its rank and can climb (renown, docs/12); it can
+  never outrank its binder (it stops one rank below).
+- Each binder holds one bound creature at a time (`PLACEHOLDER`).
+- Bound beasts can work in town in roles that fit them (e.g. hauler);
+  undead and elder entities fight only.
+
+### Data and determinism
+
+- `data/creatures.json`: creature types, kind, stance, depth presence,
+  rank range, bindable flag. `data/light.json` (or a block in an existing
+  table): light levels and side modifiers.
+- Binding rolls use the seeded RNG (H1); light modifiers are integer
+  percent (DR-0003).
+
+### Edge cases
+
+- **Offline:** only light applies; no creature activity, no events.
+- **Wipe:** a bound creature shares its binder's fate (lost with squad
+  goblins, kept with surviving followers/hero).
+- **Binder dies or retrains:** the bound creature is released (it leaves;
+  no fight).
+- **Hazards in runs:** designed with the run system; not in this phase.
+
+## Open questions
+
+- **OQ-1 (day and night):** does the surface have a day/night cycle (so
+  sunlight comes and goes), or is the surface always daylight/sunlight?
+- **OQ-2 (spirits vs undead):** does the Necromancer bind both spirits and
+  undead, or do spirits need their own binder (e.g. a Spiritcaller)?
+- **OQ-3 (binder species and role):** the table above — keep? And are
+  binders warrior classes, or a new mystic role?
+- **OQ-4 (binding limits):** one bound creature per binder, never above the
+  binder's rank minus one — keep?
+- **OQ-5 (Demonsinger risk):** can a bound elder entity break free (e.g. if
+  its binder is defeated, it turns on the squad)?
+- **OQ-6 (approval consequences):** on approval, docs/14 gains Beastmaster,
+  Necromancer and Demonsinger; the glossary gains Natural forces, Kind,
+  Stance, Light level, Binder.
+
+## Changelog
+
+- 2026-12-12 — Initial draft: four kinds (beasts, elder entities,
+  spirits/undead, hazards), mixed stances, depth presence, symmetric light
+  as the only idle force, binder classes (Beastmaster, Necromancer,
+  Demonsinger); OQ-1–OQ-6 opened.

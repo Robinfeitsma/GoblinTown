@@ -29,6 +29,9 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/15 natural forces (draft)**: OQ-1–OQ-6 one by one with the user
+  (day/night, spirits binder, binder species/role, binding limits,
+  Demonsinger risk, approval consequences).
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
