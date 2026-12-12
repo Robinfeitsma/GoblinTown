@@ -122,7 +122,8 @@ roleRate = Σ over members working the role:
   demands.
 - **Helpers become real:** helpers are idle members put on a basic site;
   the unbounded helper pool ends.
-- **Births / natural growth:** OQ-4.
+- **Births (OQ-4):** later, with the morale system — a happy town grows by
+  itself.
 
 ### Assignment
 
@@ -169,8 +170,7 @@ follower (followers are designed with the run system) (OQ-5).
   special ones.
 - **OQ-3 (housing limit):** RESOLVED 2026-12-12 — recruits may arrive
   homeless and dig a burrow first.
-- **OQ-4 (births):** do goblins also grow on their own (e.g. one per hour
-  while food and homes allow), or only by recruitment?
+- **OQ-4 (births):** RESOLVED 2026-12-12 — later, together with morale.
 - **OQ-5 (wipe):** all non-followers lost — confirm.
 - **OQ-6 (migration):** as proposed above?
 - **OQ-7 (upkeep):** do members eat (food upkeep) in this phase, or later?
@@ -180,6 +180,7 @@ follower (followers are designed with the run system) (OQ-5).
 
 ## Changelog
 
+- 2026-12-12 — OQ-4 resolved: births come later with morale.
 - 2026-12-12 — OQ-3 resolved: recruits may arrive homeless.
 - 2026-12-12 — OQ-2 resolved: joining by homes (free), hall (food), rescue (runs).
 - 2026-12-12 — OQ-1 resolved: the hero starts alone (zero goblins).
