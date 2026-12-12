@@ -106,8 +106,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    per-member morale, births, hunting/retrain; save v9; 230 tests green);
    notes 1–11 approved. **Personnel screen DONE 2026-12-12** (docs/21;
    P key, members/deserters, sort/filter, expanded details and job
-   buttons incl. Hunt/Retrain; 234 tests green); notes 1–9 await
-   approval; not yet tried on a real display. Next: per docs/02 —
+   buttons incl. Hunt/Retrain; 234 tests green); notes 1–9
+   approved; not yet tried on a real display. Next: per docs/02 —
    recruitment/personnel follow-ups, town tier content, world-gen (each
    needs a doc).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.

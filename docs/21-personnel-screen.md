@@ -105,7 +105,7 @@ second) · job · home · loyalty bar · morale · warning icons.
 - **Hero:** always the first row; its loyalty shows "fixed"; no
   `Unassign` while it digs.
 
-### Implementation notes (awaiting user approval)
+### Implementation notes (approved 2026-12-12)
 
 Landed 2026-12-12. Choices the doc did not fix:
 
@@ -144,3 +144,4 @@ Landed 2026-12-12. Choices the doc did not fix:
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–5 resolved per proposals; approved by the user.
 - 2026-12-12 — Implemented; implementation notes 1–9 await approval.
+- 2026-12-12 — Implementation notes 1–9 approved by the user.
