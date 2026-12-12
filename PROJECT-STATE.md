@@ -29,6 +29,17 @@ Tests: 76 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **Level-up pacing bug (found 2026-12-12, NOT fixed)**: `RoleDef.levelThresholdFixed`
+  is the per-level cost but is compared to the never-reset role XP pool, so
+  every level costs a constant +50 XP (574 level-ups/h with 4 gatherers);
+  docs/08 specifies cumulative S(n). XP is also pooled per role while docs/08
+  tables count per goblin. Balance-affecting → user decides (docs/08 revision).
+- **docs/08 fill-time arithmetic (found 2026-12-12)**: "4 gatherers @ 3/s fill
+  900 wood in ~12.5 min" — actually 75 s (P1 target off by 10×). User decides
+  rates vs target.
+- **README cmd 7 broken (found 2026-12-12)**: `:headless:run` runs in
+  `headless/`, default `data/*.json` paths fail; workaround: absolute
+  `--balance/--buildings`. Proposed 1-line fix: run workingDir = repo root.
 - **foundingSupplies ratification** (optional): `data/economy.json` has
   `"foundingSupplies": {"food":0,"wood":450,"stone":0}` — agent-introduced
   deadlock-breaker (first building costs 450 wood); a stand-in for founding
