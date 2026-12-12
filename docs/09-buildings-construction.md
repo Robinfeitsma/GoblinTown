@@ -230,8 +230,8 @@ ladder a higher step **replaces** the lower one's effect (a wood shed gives
 
 ### Maintenance (builders' endgame job)
 
-Concept user-approved 2026-12-12; numbers `PLACEHOLDER`, details marked
-**(proposal)** await approval.
+User-approved 2026-12-12 (concept and details); numbers `PLACEHOLDER`.
+Morale points: 1 per maintained building without a clear effect.
 
 - **Effect — a pure buff, no decay:** a maintained building works better;
   an unmaintained one is simply normal.
@@ -249,19 +249,19 @@ Concept user-approved 2026-12-12; numbers `PLACEHOLDER`, details marked
   player may later pin a builder to a building (with the construction
   screen). A building under upgrade is a site, not maintained.
 - **Strength — one builder per building, scaled:** +10 % at builder role
-  level 1, +1 % per further 10 levels, capped at +25 % **(proposal)**. The
+  level 1, +1 % per further 10 levels, capped at +25 %. The
   class bonus (Mason for stone buildings, Carpenter for wood, docs/14)
   adds on top once classes exist in the sim.
 - **XP:** builders earn full builder XP while **building or maintaining**;
   idle builders (no site, nothing left to maintain) earn a small fraction
-  so they never go fully stale: 10 % **(proposal)**. This replaces
+  so they never go fully stale: 10 %. This replaces
   implementation choice 3 (XP whenever the role has workers).
 - **Advanced buildings give more XP** (user, 2026-12-12): building or
   maintaining a higher ladder step pays more — ×1 for step 1, +50 % per
   step above it (step 2 ×1.5, step 3 ×2; hall steps likewise)
-  **(proposal)**. XP belongs to the role (docs/08: one pool), so the role
+ . XP belongs to the role (docs/08: one pool), so the role
   gains at the **highest** multiplier among its current jobs
-  **(proposal)**.
+ .
 - **Offline/determinism:** the buff is constant between events; catch-up
   re-segments where it changes — at completions (already), at assignment
   changes (commands) and at builder level-ups that cross a +1 % step. Exact
@@ -364,6 +364,9 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — Maintenance details approved (buff +10 %/+1 % per 10 levels/cap 25 %,
+  idle XP 10 %, upgrades not maintained, XP ×1.5 per step above 1, highest
+  multiplier, 1 morale point).
 - 2026-12-12 — Maintenance: user adds morale buff for buildings without a clear
   effect, and more XP for advanced buildings (multiplier per ladder step).
 - 2026-12-12 — Maintenance section (builders' endgame job): concept user-approved;
