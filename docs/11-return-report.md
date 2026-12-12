@@ -138,7 +138,7 @@ to the start of the reported span instead.
 | `StockpileFull` | `<resourceId> storage full` |
 | `SiteCancelled` | `construction cancelled (<buildingId>)` — command-time only, cannot occur while away; rendered for completeness |
 | `BuildingUpgraded` | `<fromType> upgraded to <toType> (<buildingId>)` (docs/09 rev. 2) |
-| `MemberJoined` | `<name> joined (drawn by a free home)` / `<name> joined (recruited at the hall)` (docs/16; awaiting approval) |
+| `MemberJoined` | `<name> joined (drawn by a free home)` / `<name> joined (recruited at the hall)` (docs/16; user-approved 2026-12-12) |
 
 - Paginated, `TIMELINE_PAGE_SIZE` rows per page; only the visible page's rows
   are built as widgets (virtualized). Zero events → the timeline area shows
@@ -238,7 +238,7 @@ All resolved 2026-12-12 (user: "go with the proposals").
 ## Changelog
 
 - 2026-12-12 — `MemberJoined` row and headline part "N goblins joined" (field
-  `membersJoined`, after upgrades) for docs/16 step 2; awaiting approval.
+  `membersJoined`, after upgrades) for docs/16 step 2; user-approved 2026-12-12.
 - 2026-12-12 — docs/09 rev. 2 adds the `BuildingUpgraded` event: timeline row
   and headline part "N upgrades" (report field `buildingsUpgraded`, counted
   apart from `buildingsFinished`); user-approved 2026-12-12.

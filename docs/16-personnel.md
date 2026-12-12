@@ -202,7 +202,7 @@ fix:
    the construction screen.
 8. **`binding` is not stored yet;** it lands with the docs/15 phase.
 
-### Implementation notes — step 2 (awaiting user approval)
+### Implementation notes — step 2 (user-approved 2026-12-12)
 
 Step 2 landed 2026-12-12. User decisions taken into it: homeless members
 dig automatically; the hero's home is the hero's burrow, stage 0 of the
@@ -271,6 +271,7 @@ split elsewhere, hybrids ⅓. Choices the docs did not fix:
 
 ## Changelog
 
+- 2026-12-12 — Step 2 implementation notes 1–11 approved.
 - 2026-12-12 — Step 2 implemented (hero alone, joining, digging, Foragers, names,
   save v7); implementation notes 1–11 await approval.
 - 2026-12-12 — Step 1 implementation notes 1–8 approved.
