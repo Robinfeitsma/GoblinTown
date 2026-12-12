@@ -1,6 +1,6 @@
 ---
 title: Town Tier Content
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -117,32 +117,21 @@ build order from the CLI) is part of the implementation, as for tier 1.
 
 ## Open questions
 
-- **OQ-1 (gating):** proposal: tier + list of required buildings, as
-  above. Alternative: tier only.
-- **OQ-2 (house at tier 1):** proposal: the house unlocks with the goblin
-  hall, so Veterans get a fitting home early. Alternative: tier 2.
-- **OQ-3 (held-back buildings):** the catalogue also has warrior, healer,
-  mystic and hauler workplaces, light, lookout/watchtower, the stone wall
-  and binder buildings. Their effects need runs, raids, light rules or
-  the grid. Proposal: leave them out of the data until their systems
-  exist, and assign their tiers then. Alternative: add them now as
-  buildable shells with no effect.
-- **OQ-4 (pacing):** proposal: the targets above (tier 2 ≈ 2 h, 3 ≈ 8 h,
-  4 ≈ 1 day, 5 ≈ 3 days).
-- **OQ-5 (losing the hall):** proposal: buildings already standing keep
-  working at their step even if the tier drops; only new builds and
-  upgrades need the tier. Alternative: higher-tier buildings stop
-  working.
-- **OQ-6 (dread throne):** proposal: two mansions as its extra need until
-  late content exists. Alternative: leave tier 5 out for now.
-- **OQ-7 (role unlocks):** docs/02 says tiers unlock roles. The town
-  roles today (gatherer, miner, builder) are open from tier 0; warrior,
-  healer, mystic and hauler come with runs. Proposal: their unlock tiers
-  are set with the run system, not here.
-- **OQ-8 (new resources):** proposal: no new resources in this doc; wood,
-  stone and food carry tiers 2–5. Alternative: a fourth resource (e.g.
-  ore) for the upper halls.
+All resolved 2026-12-12 per the proposals (user):
+
+- **OQ-1 (gating):** tier + list of required buildings.
+- **OQ-2 (house):** unlocks at tier 1.
+- **OQ-3 (held-back buildings):** warrior, healer, mystic and hauler
+  workplaces, light, lookout/watchtower, stone wall and binder buildings
+  stay out of the data until their systems exist; tiers assigned then.
+- **OQ-4 (pacing):** tier 2 ≈ 2 h, 3 ≈ 8 h, 4 ≈ 1 day, 5 ≈ 3 days.
+- **OQ-5 (losing the hall):** standing buildings keep working; only new
+  builds and upgrades need the tier.
+- **OQ-6 (dread throne):** two mansions as its extra need.
+- **OQ-7 (role unlocks):** set with the run system.
+- **OQ-8 (new resources):** none; wood, stone and food.
 
 ## Changelog
 
 - 2026-12-12 — Initial draft.
+- 2026-12-12 — OQ-1–8 resolved per proposals; approved by the user.

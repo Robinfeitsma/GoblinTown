@@ -107,9 +107,9 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    notes 1–11 approved. **Personnel screen DONE 2026-12-12** (docs/21;
    P key, members/deserters, sort/filter, expanded details and job
    buttons incl. Hunt/Retrain; 234 tests green); notes 1–9
-   approved; not yet tried on a real display. Next: per docs/02 —
-   recruitment/personnel follow-ups, town tier content, world-gen (each
-   needs a doc).
+   approved; not yet tried on a real display. **docs/22 town tiers
+   APPROVED 2026-12-12** (tiers 2–5, tier + building gating); building it
+   next. Then per docs/02: recruitment follow-ups, world-gen / runs.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
