@@ -1,6 +1,6 @@
 ---
 title: Species & Factions
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -178,11 +178,13 @@ earn marks.
   "alliances (weakened)" on approval (OQ-6).
 - **OQ-5 (Highfolk joining):** RESOLVED 2026-12-12 — not in this phase;
   Highfolk stay the other side. Revisit with the surface endgame (docs/05 V3).
-- **OQ-6 (glossary):** add Species, Side, Deepkin, Highfolk, Alliance,
-  Independent tribe to docs/00 on approval.
+- **OQ-6 (glossary):** RESOLVED 2026-12-12 — Species, Side, Deepkin,
+  Highfolk, Alliance and Independent tribe added to docs/00; docs/02 lists
+  alliances (weakened) among what survives a wipe.
 
 ## Changelog
 
+- 2026-12-12 — **Approved** (OQ-1–OQ-6 resolved). User plans further refinements.
 - 2026-12-12 — OQ-5 resolved: Highfolk do not join (revisit with docs/05 V3).
 - 2026-12-12 — OQ-4 resolved: wipes weaken alliances one level, never end them.
 - 2026-12-12 — OQ-3 resolved: starting role set per species.

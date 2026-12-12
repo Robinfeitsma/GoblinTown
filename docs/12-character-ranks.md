@@ -3,22 +3,32 @@ title: Character Ranks
 status: approved
 updated: 2026-12-12
 placeholders: true
-supersedes:
+supersedes: ../archive/12-character-ranks-v1.md
 ---
 
-# Character Ranks
+# Character Ranks — revision 2
 
 ## Summary
 
-Every character — hero, followers, squad goblins and enemies — carries a
-**rank** next to its level: a seven-step ladder from Rabble to Dread that
-says what kind of threat or asset the character is, while the level says how
-experienced it is. A character's rank is set when it spawns and can rise
-very slowly by earning **renown** in runs. Each promotion also grants a
-**mark**: a unique, permanent trait. A character that climbed to a rank
-therefore carries more marks than one that spawned there, so the long, risky
-road ends stronger and more distinct than the short one. Rank also changes
-combat behaviour, loot, rewards and what the return report tells the player.
+Every character — of every species (docs/13), on both sides — carries a
+**rank** next to its level. Revision 2 widens the ladder from 7 to **15
+named ranks**, from Wretch to Mythic, so climbs have more milestones and the
+top of the world has room for its strongest foes. A character's rank is set
+at spawn (its species sets the odds) and rises very slowly through
+**renown**; each promotion grants a **mark**, so the long road from a low
+spawn ends stronger and more distinct than a short one. Rank weighs on
+production and combat per role, and changes behaviour, loot, rewards and the
+return report. Everything not listed under §Changes vs revision 1 is
+unchanged from [revision 1](../archive/12-character-ranks-v1.md).
+
+## Changes vs revision 1
+
+| # | Revision 1 | Revision 2 (proposal) |
+|---|---|---|
+| R1 | 7 ranks, Rabble → Dread | 15 ranks, Wretch → Mythic (user decision 2026-12-12) |
+| R2 | Spawn odds per source (recruit, follower, hero) | Spawn odds per **species** and source, defined in docs/13 |
+| R3 | Caps: Warlord for all, Dread for the hero | Overlord (12) for all, **Mythic (15) for the hero** (OQ-8) |
+| R4 | Mark +10 % each | +5 % each `PLACEHOLDER` — about twice as many promotions per climb |
 
 ## Links
 
@@ -51,13 +61,24 @@ One ladder for everyone, friend and foe (one term per concept — rules/01).
 
 | # | Rank | Typical holder | Stat multiplier | Behaviour tier | Loot tier |
 |---|---|---|---|---|---|
-| 1 | Rabble | fodder in packs, fresh recruits | 50 % `PLACEHOLDER` | B1 | L0 |
-| 2 | Grunt | ordinary enemies and goblins | 100 % | B2 | L1 |
-| 3 | Marked | named zone enemies, promising goblins | 150 % `PLACEHOLDER` | B3 | L2 |
-| 4 | Elite | dangerous enemies, veteran followers | 250 % `PLACEHOLDER` | B4 | L3 |
-| 5 | Champion | zone bosses | 400 % `PLACEHOLDER` | B5 | L4 |
-| 6 | Warlord | stratum bosses | 650 % `PLACEHOLDER` | B6 | L5 |
-| 7 | Dread | depth-end bosses (planning required) | 1 000 % `PLACEHOLDER` | B7 | L6 |
+| 1 | Wretch | the weakest spawn: thralls, runts | 40 % | B1 | L0 |
+| 2 | Rabble | fodder in packs, fresh goblin recruits | 60 % | B1 | L0 |
+| 3 | Grunt | ordinary fighters and workers (the docs/08 baseline) | 100 % | B2 | L1 |
+| 4 | Blooded | survived real fights | 125 % | B2 | L1 |
+| 5 | Marked | named zone enemies, promising recruits | 150 % | B3 | L2 |
+| 6 | Seasoned | dependable veterans of many runs | 185 % | B3 | L2 |
+| 7 | Veteran | squad backbone, patrol leaders | 220 % | B4 | L3 |
+| 8 | Elite | dangerous enemies, veteran followers | 260 % | B4 | L3 |
+| 9 | Hardened | elite with a reputation | 310 % | B4 | L4 |
+| 10 | Champion | zone bosses | 400 % | B5 | L4 |
+| 11 | Warlord | stratum bosses, warband leaders | 520 % | B6 | L5 |
+| 12 | Overlord | rulers of large settlements (docs/05 V2) | 680 % | B6 | L5 |
+| 13 | Dread | depth-end bosses (planning required) | 900 % | B7 | L6 |
+| 14 | Ancient | legendary beings of a whole depth band | 1 200 % | B7 | L6 |
+| 15 | Mythic | the single strongest beings in the world | 1 600 % | B7 | L7 |
+
+All multipliers except Grunt (100 %) are `PLACEHOLDER`; the curve grows
+about ×1.25–1.35 per rank.
 
 - **Stats:** `stat = base(level) × multiplier(rank) × (100 % + Σ mark bonuses)`,
   integer percent, floor (DR-0003). The combat stat model itself is part of
@@ -68,10 +89,10 @@ One ladder for everyone, friend and foe (one term per concept — rules/01).
 
   `effective multiplier = 100 % + (multiplier(rank) − 100 %) × weight(role, domain)`
 
-  | Role | Production weight | Combat weight | Elite (250 %) gives |
+  | Role | Production weight | Combat weight | Elite (260 %) gives |
   |---|---|---|---|
-  | gatherer, miner (workers) | 20 % `PLACEHOLDER` | 50 % `PLACEHOLDER` | output 130 %, combat 175 % |
-  | warrior (combat role, future) | 0 % `PLACEHOLDER` | 100 % | output —, combat 250 % |
+  | gatherer, miner (workers) | 20 % `PLACEHOLDER` | 50 % `PLACEHOLDER` | output 132 %, combat 180 % |
+  | warrior (combat role, future) | 0 % `PLACEHOLDER` | 100 % | output —, combat 260 % |
 
   docs/08 pacing assumes Grunt workers (100 %), so its targets are unchanged;
   higher-ranked workers speed it up modestly. A work-trickle promotion
@@ -83,17 +104,14 @@ One ladder for everyone, friend and foe (one term per concept — rules/01).
 
 ### Spawn rank
 
-Rolled once, from the seeded RNG (H1), when the character first exists.
+Rolled once, from the seeded RNG (H1), when the character first exists. The
+odds depend on the character's **species** and how it appears (recruit,
+conquest, rescue, alliance, enemy spawn) — the tables live in
+[docs/13 Species & Factions](13-species-factions.md). Fixed rules here:
 
-| Source | Rabble | Grunt | Marked | Elite | Champion+ |
-|---|---|---|---|---|---|
-| Goblin recruit (town) | 60 % | 35 % | 5 % | — | — |
-| Follower (ordinary) | — | 70 % | 25 % | 5 % | — |
-| Earned follower (docs/04) | — | — | 60 % | 35 % | 5 % |
-| Hero | — | fixed: Grunt at the first founding | — | — | — |
-| Enemy | per zone table (dungeon data, run-system phase) | | | | |
-
-All percentages `PLACEHOLDER`.
+- The **hero** starts at **Grunt** at the first founding.
+- **Earned followers** (docs/04) spawn at Marked or higher.
+- Enemy spawn ranks also scale with depth (docs/05: deeper = harder).
 
 ### Promotion (slow by design)
 
@@ -105,12 +123,23 @@ catch-up.
 
 | Promotion to | Renown threshold (cumulative) | Target pace for a squad goblin |
 |---|---|---|
-| Grunt | 30 `PLACEHOLDER` | ~3 successful runs |
-| Marked | 150 `PLACEHOLDER` | ~12 runs |
-| Elite | 500 `PLACEHOLDER` | ~35 runs |
-| Champion | 1 500 `PLACEHOLDER` | ~90 runs |
-| Warlord | 4 000 `PLACEHOLDER` | the cap for every player character except the hero |
-| Dread | 10 000 `PLACEHOLDER` | **hero only** — the long endgame goal (OQ-4) |
+| Rabble | 10 | ~1 successful run |
+| Grunt | 30 | ~3 runs |
+| Blooded | 80 | ~7 runs |
+| Marked | 150 | ~12 runs |
+| Seasoned | 260 | ~20 runs |
+| Veteran | 380 | ~27 runs |
+| Elite | 500 | ~35 runs |
+| Hardened | 800 | ~50 runs |
+| Champion | 1 500 | ~90 runs |
+| Warlord | 4 000 | rare: long-lived followers and the hero |
+| Overlord | 6 500 | the cap for every player character except the hero |
+| Dread | 10 000 | hero only |
+| Ancient | 15 000 | hero only |
+| Mythic | 25 000 | hero only — the longest road in the game |
+
+All thresholds `PLACEHOLDER`. Pace per rank stays close to revision 1 for
+Grunt, Marked, Elite and Champion; the new ranks add milestones between them.
 
 Renown sources (`PLACEHOLDER`):
 
@@ -134,12 +163,13 @@ is a permanent trait: a stat bonus **plus** one distinct effect (e.g. "fights
 on for 3 ticks at zero health", "+1 squad member protected"). A character
 that spawned at its rank has **no** marks.
 
-| Elite character | Promotions | Marks | Power vs. a born Elite (marks +10 % each `PLACEHOLDER`) |
+| Elite character (rank 8) | Promotions | Marks | Power vs. a born Elite (marks +5 % each `PLACEHOLDER`) |
 |---|---|---|---|
 | Spawned Elite | 0 | 0 | 100 % |
-| Marked → Elite | 1 | 1 | 110 % + 1 unique effect |
-| Grunt → Elite | 2 | 2 | 120 % + 2 unique effects |
-| Rabble → Elite | 3 | 3 | 130 % + 3 unique effects |
+| Veteran → Elite | 1 | 1 | 105 % + 1 unique effect |
+| Grunt → Elite | 5 | 5 | 125 % + 5 unique effects |
+| Rabble → Elite | 6 | 6 | 130 % + 6 unique effects |
+| Wretch → Elite | 7 | 7 | 135 % + 7 unique effects |
 
 **How we find the right size for a mark (proposal):** the value of a mark
 should match the expected cost of the step that earned it. Once combat
@@ -168,8 +198,8 @@ no randomness beyond the seeded RNG.
 
 ### Loot and rewards
 
-- Loot tier L0–L6 sets the loot table an enemy draws from (dungeon data).
-- Defeating a Champion or higher is the trigger for an earned follower
+- Loot tier L0–L7 sets the loot table an enemy draws from (dungeon data).
+- Defeating a Champion (rank 10) or higher is the trigger for an earned follower
   (docs/04 "boss-clear" reward, OQ-2).
 - Carried loot is still only safe on success (docs/04 R3).
 
@@ -181,7 +211,7 @@ requires one before shipping):
 | Event | Row text |
 |---|---|
 | `CharacterPromoted` | `<name> rose to <rank> (mark: <mark>)` |
-| `NotableDefeated` (enemy rank ≥ Elite) | `an <rank> was defeated: <enemy>` |
+| `NotableDefeated` (enemy rank ≥ Elite, rank 8) | `an <rank> was defeated: <enemy>` |
 | `CharacterFallen` | `<name> (<rank>, <n> marks) fell` |
 
 Headline part: `1 promotion` / `2 Elites defeated`. Runs pause while the
@@ -205,8 +235,9 @@ report.
 - **Wipe:** squad goblins are lost with their rank and marks (docs/04 R4);
   the hero keeps rank and marks forever; earned followers are scarred and
   keep theirs; ordinary followers die with theirs (docs/04 R2).
-- **Max rank:** Warlord for goblins and followers, Dread for the hero
-  (OQ-4); renown keeps accruing past the cap, nothing further happens.
+- **Max rank:** Overlord for goblins, followers and all other player
+  characters, Mythic for the hero (OQ-8); renown keeps accruing past the
+  cap, nothing further happens.
 - **Enough renown for two ranks in one run:** promoted once; the next
   promotion happens at the next run end.
 - **Mark pool exhausted:** a character never draws the same mark twice; if a
@@ -214,37 +245,25 @@ report.
 
 ## Open questions
 
-- **OQ-1 (role goblins vs. individuals):** RESOLVED 2026-12-12 — **every
-  goblin is an individual with its own rank**, town workers included.
-  Consequences: the glossary's "units are interchangeable within a role"
-  (docs/00) must change, and the town layer stops being a pure pool —
-  per-goblin state in the sim and the save (its own design step, with the
-  recruitment/personnel phase). Opens OQ-6 and OQ-7.
-- **OQ-2 ("high-rank follower"):** RESOLVED 2026-12-12 — renamed to
-  **earned follower** in docs/00 (glossary), docs/02, docs/04, docs/05 and
-  data/README; "rank" now only means this ladder.
-- **OQ-3 (enemy promotion):** RESOLVED 2026-12-12 — **yes in principle**:
-  enemies can earn renown (e.g. by wiping a squad), be promoted with a mark,
-  and return in later runs. Which enemies persist, how they return and any
-  limits are designed in the run-system phase.
-- **OQ-4 (top of the ladder):** RESOLVED 2026-12-12 — player characters
-  cap at **Warlord**, except the **hero**, who can reach **Dread** as a long
-  endgame goal (the hero never resets, so it walks the longest road).
-- **OQ-5 (rank names):** RESOLVED 2026-12-12 — kept: Rabble, Grunt, Marked,
-  Elite, Champion, Warlord, Dread.
-- **OQ-6 (rank in town work):** RESOLVED 2026-12-12 — rank affects
-  **production and combat**, weighted per role: a worker gains less combat
-  power from its rank than a warrior would (§Role weighting). Needs a
-  docs/08 balance row for the production weights when implemented.
-- **OQ-7 (renown outside runs):** RESOLVED 2026-12-12 — a **slow trickle
-  from town work** (+1 renown per hour worked, `PLACEHOLDER`), also offline;
-  runs stay the fast road.
-- **Phase:** nothing here can be implemented before the run-system sim
-  (combat, enemies, squad) exists; this doc fixes the structure so that phase
-  builds it in from the start.
+Revision 1's OQ-1–OQ-7 stay resolved as recorded there (every character
+ranked individually, "earned follower", enemies climb, names, role
+weighting, renown trickle from work). New:
+
+- **OQ-8 (caps on the 15-rank ladder):** RESOLVED 2026-12-12 — player
+  characters cap at **Overlord** (rank 12); the **hero** can reach **Mythic**
+  (rank 15). Dread, Ancient and Mythic enemies always outrank the squad.
+- **OQ-9 (rank names):** RESOLVED 2026-12-12 — all 15 kept.
+- **Phase:** unchanged — implementation waits for the run-system sim.
 
 ## Changelog
 
+- 2026-12-12 — **Approved** (OQ-8, OQ-9 resolved); revision 1 archived.
+  User plans further refinements in a later revision.
+- 2026-12-12 — OQ-9 resolved: the 15 names kept.
+- 2026-12-12 — OQ-8 resolved: Overlord cap, hero to Mythic.
+- 2026-12-12 — Revision 2 draft: 15 named ranks (Wretch → Mythic), spawn odds
+  move to docs/13 (per species), mark value halved to +5 %, caps remapped
+  (OQ-8), names (OQ-9). Revision 1 stays in force until approval.
 - 2026-12-12 — **Approved** by the user (OQ-1–OQ-7 resolved); additions to
   follow in a later revision.
 - 2026-12-12 — OQ-7 resolved: slow renown trickle from town work, also

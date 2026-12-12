@@ -73,7 +73,8 @@ deliberate, and dramatic. That acceleration *is* the progression.
   town and surviving units come home.
 - **Wipe (resolved L4):** **everything town** is deleted — buildings, layout,
   stockpile, squad role-goblins. Two cleanly separated layers: town (reset) vs
-  hero + followers + role knowledge (persist). Wipe cost = rebuild time +
+  hero + followers + role knowledge + alliances (weakened one level, docs/13)
+  (persist). Wipe cost = rebuild time +
   all carried loot (`PLACEHOLDER` outcome pacing in run system doc). Followers:
   earned ones are scarred, ordinary ones permadeath (run system R2).
 
@@ -103,6 +104,7 @@ deliberate, and dramatic. That acceleration *is* the progression.
 
 ## Changelog
 
+- 2026-12-12 — Wipe: alliances persist, weakened one level (docs/13 OQ-4, user-approved).
 - 2026-12-12 — Term rename (user-approved, docs/12 OQ-2): "high-rank follower" → "earned follower"; rules unchanged.
 - 2026-02-11 — Resolved L1 (role knowledge persists), L2 (failed runs +
   voluntary migration), L3 (dynamic pacing: wipes rarer/more dramatic over

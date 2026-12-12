@@ -88,7 +88,13 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 - **Follower** — loyalist NPC bound to the hero; part of the persistent (meta) layer, survives wipes.
 - **Earned follower** — a follower gained as a reward (e.g. a boss clear); scarred instead of lost on a wipe (docs/04 R2). Ordinary followers face permadeath.
 - **Role** — a progression track tribe goblins level (miner, warrior, ...); all goblins in a role share the role's level, but each goblin is an individual with its own rank (docs/12).
-- **Rank** — a character's place on the seven-step ladder Rabble → Grunt → Marked → Elite → Champion → Warlord → Dread (docs/12); separate from level.
+- **Rank** — a character's place on the fifteen-step ladder Wretch → Rabble → Grunt → Blooded → Marked → Seasoned → Veteran → Elite → Hardened → Champion → Warlord → Overlord → Dread → Ancient → Mythic (docs/12); separate from level.
+- **Species** — what a character is: goblin, orc, troll (Deepkin) or dwarf, human, elf (Highfolk); sets base stats and spawn-rank odds (docs/13).
+- **Side** — one of the two groups of species: Deepkin or Highfolk (docs/13).
+- **Deepkin** — the player's side: goblins (the hero's species), orcs and trolls.
+- **Highfolk** — the other side: dwarves, humans and elves, more common the higher the tribe climbs.
+- **Independent tribe** — an orc or troll tribe outside the player's tribe: a rival to raid or conquer, or an ally.
+- **Alliance** — a pact with an independent tribe that sends members over time; a wipe weakens it by one level but never ends it.
 - **Role knowledge** — meta-permanent record that a role has been unlocked; survives wipes.
 - **Town layer** — the reset layer: buildings, layout, stockpile, squad goblins.
 - **Wipe** — deletion of the town layer after a failed run or voluntary migration.
@@ -99,6 +105,7 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 
 ## Changelog
 
+- 2026-12-12 — Glossary: Rank lists 15 ranks; Species, Side, Deepkin, Highfolk, Independent tribe, Alliance added (docs/12 rev. 2, docs/13; user-approved).
 - 2026-12-12 — Glossary: "Role" no longer says goblins are interchangeable; "Rank" added (docs/12, user-approved).
 - 2026-12-12 — Glossary: "Earned follower" added (replaces "high-rank follower", docs/12 OQ-2, user-approved).
 - 2026-02-11 — Fourth draft: vertical underworld setting adopted (user
