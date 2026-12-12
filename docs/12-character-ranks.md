@@ -36,7 +36,7 @@ combat behaviour, loot, rewards and what the return report tells the player.
 
 | Trigger (what the player does) | State change | Observable outcome |
 |---|---|---|
-| Recruits a squad goblin / a follower joins | spawn rank rolled from the recruit table (seeded RNG) | portrait shows the rank badge; recruit panel shows the roll |
+| A goblin joins the tribe / a follower joins | spawn rank rolled from the recruit table (seeded RNG) | portrait shows the rank badge; recruit panel shows the roll |
 | Plans a run | enemy ranks of known zones shown on the plan overlay | zone markers show the highest enemy rank in the zone |
 | A run resolves | survivors gain renown (sources table) | run report: renown bars move; promotion banner if a threshold is crossed |
 | A character's renown crosses the next rank's threshold at run end | rank +1; one mark drawn and granted | `CharacterPromoted` timeline row; badge changes; mark shown on the character sheet |
@@ -71,7 +71,7 @@ Rolled once, from the seeded RNG (H1), when the character first exists.
 
 | Source | Rabble | Grunt | Marked | Elite | Champion+ |
 |---|---|---|---|---|---|
-| Squad recruit (town) | 60 % | 35 % | 5 % | — | — |
+| Goblin recruit (town) | 60 % | 35 % | 5 % | — | — |
 | Follower (ordinary) | — | 70 % | 25 % | 5 % | — |
 | Follower (earned reward, docs/04) | — | — | 60 % | 35 % | 5 % |
 | Hero | — | fixed: Grunt at the first founding | — | — | — |
@@ -192,13 +192,12 @@ run report; offline catch-up itself produces none.
 
 ## Open questions
 
-- **OQ-1 (role goblins vs. individuals):** the glossary says role goblins
-  are "interchangeable within a role", and the sim tracks levels per role.
-  Proposal: town role pools have **no** rank; a goblin becomes an individual
-  with a spawn rank when it is drafted into a squad (and returns to the pool
-  without its rank if it leaves the squad). Alternative: give every goblin an
-  individual rank (big sim and save change; the town layer stops being a
-  pool).
+- **OQ-1 (role goblins vs. individuals):** RESOLVED 2026-12-12 — **every
+  goblin is an individual with its own rank**, town workers included.
+  Consequences: the glossary's "units are interchangeable within a role"
+  (docs/00) must change, and the town layer stops being a pure pool —
+  per-goblin state in the sim and the save (its own design step, with the
+  recruitment/personnel phase). Opens OQ-6 and OQ-7.
 - **OQ-2 ("high-rank follower"):** docs/04 R2 already calls earned followers
   "high-rank". Proposal: rename that term to **earned follower** in docs/04
   and the glossary, so "rank" means only this ladder. Alternative: define
@@ -212,12 +211,20 @@ run report; offline catch-up itself produces none.
   can reach Dread as an endgame goal.
 - **OQ-5 (rank names):** Rabble, Grunt, Marked, Elite, Champion, Warlord,
   Dread — keep or rename?
+- **OQ-6 (rank in town work):** does a town worker's rank change its
+  production or its role XP (e.g. the rank multiplier applies to output), or
+  is rank purely a combat/run property? Note: docs/08 rev. 2 keeps role
+  levels per role.
+- **OQ-7 (renown outside runs):** can town workers earn renown without going
+  on runs (e.g. a very slow trickle from working), or only through runs?
 - **Phase:** nothing here can be implemented before the run-system sim
   (combat, enemies, squad) exists; this doc fixes the structure so that phase
   builds it in from the start.
 
 ## Changelog
 
+- 2026-12-12 — OQ-1 resolved: every goblin has an individual rank; OQ-6
+  (rank in town work) and OQ-7 (renown outside runs) opened.
 - 2026-12-12 — Initial draft: seven-rank ladder for all characters, spawn
   rank, slow renown promotion, one mark per promotion (long road ends
   stronger), behaviour/loot tiers, return-report events; OQ-1–OQ-5 opened.
