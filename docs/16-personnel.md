@@ -38,7 +38,7 @@ build on.
 
 | Trigger (what the player does) | State change | Observable outcome |
 |---|---|---|
-| Founds a new town | founding members spawn (seeded rolls: species goblin, class, rank) | roster lists each member: name, rank badge, class icon |
+| Founds a new town | only the hero exists | the hero starts building alone |
 | Assigns "2 gatherers" | the two idle members first in roster order become gatherers | role panel shows who works where |
 | Assigns a named member to a role / site | that member's job changes | portrait moves to the role/site |
 | Recruits a goblin | cost paid; after the recruit time a new member spawns | `MemberJoined` row in the return report |
@@ -97,9 +97,12 @@ roleRate = Σ over members working the role:
 
 ### Population: where members come from
 
-- **Founding:** a new founding starts with the hero and **N goblins**
-  (`PLACEHOLDER` 10, OQ-1), spawned with seeded rolls (class per docs/14
-  spawn table, rank per docs/12/13 goblin odds).
+- **Founding (OQ-1):** a new founding starts with **the hero alone** — no
+  goblins, no stock. The hero builds up from scratch: the hero is a member
+  that works and builds like any other (as a builder at full speed if one
+  of its chosen classes is a builder class, docs/14 OQ-5; otherwise as a
+  helper on basic buildings). The first goblins must therefore be
+  obtainable **without resources** (OQ-2).
 - **Recruitment** (OQ-2): the player recruits a goblin for a cost and a
   recruit time; it arrives as a new member (seeded rolls). Orcs and trolls
   follow docs/13 (×3 / ×8 cost, their own buildings).
@@ -147,8 +150,8 @@ follower (followers are designed with the run system) (OQ-5).
 
 ## Open questions
 
-- **OQ-1 (founding size):** how many goblins does a founding start with?
-  Proposal: 10.
+- **OQ-1 (founding size):** RESOLVED 2026-12-12 — **zero**: the hero
+  starts alone and builds up from scratch.
 - **OQ-2 (goblin recruitment):** cost and time per goblin, and where?
   Proposal: at the goblin hall / founding fire, 50 food, 2 min, one at a
   time `PLACEHOLDER` — food then needs a producer (Forager, docs/14 OQ-6
@@ -166,6 +169,7 @@ follower (followers are designed with the run system) (OQ-5).
 
 ## Changelog
 
+- 2026-12-12 — OQ-1 resolved: the hero starts alone (zero goblins).
 - 2026-12-12 — Initial draft: member record, production as a sum of
   individual multipliers, catch-up event queue, population sources,
   assignment by count and by member, wipe, save v6 migration; OQ-1–OQ-9.
