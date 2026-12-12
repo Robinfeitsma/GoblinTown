@@ -34,8 +34,11 @@ public final class SaveCodec {
      * v2 (2026-11-22): adds the town layer — {@code buildings},
      * {@code builderAssignments}, {@code nextBuildingSerial} (docs/09);
      * v1 states migrate by adding an empty town (there were none).
+     * v3 (2026-12-12): envelope gains the optional platform field
+     * {@code savedAtEpochMillis} (docs/11 OQ-2); the state shape is unchanged,
+     * so v2 states load as-is with the timestamp absent.
      */
-    public static final int SAVE_VERSION = 2;
+    public static final int SAVE_VERSION = 3;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -45,20 +48,44 @@ public final class SaveCodec {
             .serializationInclusion(JsonInclude.Include.NON_NULL)
             .build();
 
-    /** Versioned save envelope: the on-disk / on-the-wire save shape. */
+    /**
+     * Versioned save envelope: the on-disk / on-the-wire save shape.
+     *
+     * @param savedAtEpochMillis wall-clock save time written by the HOST
+     *        (docs/11 §Save timestamp), or {@code null} when unknown (v1/v2
+     *        saves, headless saves). The sim never reads it — the no-clock
+     *        rule (rules/02 §10) holds: it is opaque data carried beside
+     *        {@code state}, and it never enters {@link #stateHash}.
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record SaveEnvelope(
             @JsonProperty("version") int version,
-            @JsonProperty("state") GameState state) {
+            @JsonProperty("state") GameState state,
+            @JsonProperty("savedAtEpochMillis") Long savedAtEpochMillis) {
+
+        public SaveEnvelope(int version, GameState state) {
+            this(version, state, null);
+        }
     }
 
     private SaveCodec() {
     }
 
-    /** Canonical JSON of a versioned envelope (no whitespace, sorted keys). */
+    /** Canonical JSON of a versioned envelope without a timestamp (no
+     *  whitespace, sorted keys) — also the {@link #stateHash} input. */
     public static String toCanonicalJson(GameState state) {
+        return write(new SaveEnvelope(SAVE_VERSION, state));
+    }
+
+    /** Canonical JSON of a versioned envelope carrying the host's save time
+     *  (docs/11 §Save timestamp). */
+    public static String toCanonicalJson(GameState state, long savedAtEpochMillis) {
+        return write(new SaveEnvelope(SAVE_VERSION, state, savedAtEpochMillis));
+    }
+
+    private static String write(SaveEnvelope envelope) {
         try {
-            return MAPPER.writeValueAsString(new SaveEnvelope(SAVE_VERSION, state));
+            return MAPPER.writeValueAsString(envelope);
         } catch (Exception e) {
             throw new IllegalStateException("save serialization failed", e);
         }
@@ -85,9 +112,17 @@ public final class SaveCodec {
             if (stateNode == null) {
                 throw new IllegalArgumentException("save has no state");
             }
-            GameState state = version < SAVE_VERSION ? migrate(stateNode, version)
-                    : MAPPER.treeToValue(stateNode, GameState.class);
-            return new SaveEnvelope(version, state);
+            GameState state = migrate(stateNode, version);
+            // the timestamp exists from v3 on; anything older has none
+            com.fasterxml.jackson.databind.JsonNode savedAt = root.get("savedAtEpochMillis");
+            Long savedAtEpochMillis = null;
+            if (version >= 3 && savedAt != null && !savedAt.isNull()) {
+                if (!savedAt.isIntegralNumber() || !savedAt.canConvertToLong()) {
+                    throw new IllegalArgumentException("savedAtEpochMillis is not an int64");
+                }
+                savedAtEpochMillis = savedAt.asLong();
+            }
+            return new SaveEnvelope(version, state, savedAtEpochMillis);
         } catch (IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
@@ -96,24 +131,28 @@ public final class SaveCodec {
     }
 
     /**
-     * The one place save migrations live (rules/02). v1 → current: the town
-     * layer fields didn't exist yet; a v1 state IS a state with no buildings
-     * (docs/09), so it loads with an empty town and serial 1.
+     * The one place save migrations live (rules/02); steps chain v1 → v2 →
+     * current. v1 → v2: the town layer fields didn't exist yet; a v1 state IS
+     * a state with no buildings (docs/09), so it gains an empty town and
+     * serial 1. v2 → v3: the state shape is unchanged (v3 only adds the
+     * envelope timestamp), so the state passes through as-is.
      */
     private static GameState migrate(com.fasterxml.jackson.databind.JsonNode stateNode,
                                      int version) {
-        if (version != 1) {
+        if (version < 1) {
             throw new IllegalArgumentException("no migration for save version " + version);
         }
         com.fasterxml.jackson.databind.node.ObjectNode upgraded =
                 stateNode.deepCopy();
-        upgraded.set("buildings", MAPPER.createArrayNode());
-        upgraded.set("builderAssignments", MAPPER.createObjectNode());
-        upgraded.put("nextBuildingSerial", 1L);
+        if (version == 1) {
+            upgraded.set("buildings", MAPPER.createArrayNode());
+            upgraded.set("builderAssignments", MAPPER.createObjectNode());
+            upgraded.put("nextBuildingSerial", 1L);
+        }
         try {
             return MAPPER.treeToValue(upgraded, GameState.class);
         } catch (Exception e) {
-            throw new IllegalArgumentException("v1 save migration failed", e);
+            throw new IllegalArgumentException("save v" + version + " state load failed", e);
         }
     }
 
@@ -137,10 +176,21 @@ public final class SaveCodec {
     // here within the sim's deterministic core (rules/02 §Java).
     // ------------------------------------------------------------------
 
-    /** Canonical JSON → gzip bytes (the exact on-disk save format). */
+    /** Canonical JSON → gzip bytes (the exact on-disk save format), no
+     *  timestamp (headless/tool saves: "no absence known", docs/11). */
     public static byte[] toGzipBytes(GameState state) {
+        return gzip(toCanonicalJson(state));
+    }
+
+    /** As {@link #toGzipBytes(GameState)}, carrying the host's save time —
+     *  the desktop save path (docs/11 §Save timestamp). */
+    public static byte[] toGzipBytes(GameState state, long savedAtEpochMillis) {
+        return gzip(toCanonicalJson(state, savedAtEpochMillis));
+    }
+
+    private static byte[] gzip(String json) {
         try {
-            var bytes = toCanonicalJson(state).getBytes(StandardCharsets.UTF_8);
+            var bytes = json.getBytes(StandardCharsets.UTF_8);
             var out = new java.io.ByteArrayOutputStream();
             try (var gzip = new java.util.zip.GZIPOutputStream(out)) {
                 gzip.write(bytes);

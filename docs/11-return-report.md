@@ -73,11 +73,16 @@ cases).
 
 The save envelope gains a platform field `savedAtEpochMillis` (int64,
 milliseconds since the Unix epoch, written by the host at save time). It sits
-**beside** `state`, not inside it: `SaveCodec.stateHash` hashes `state` only,
-so the determinism hash and every golden seed are unchanged. The envelope
+**beside** `state`, not inside it, and never enters `SaveCodec.stateHash`
+(the hash input is the envelope *without* the timestamp): the same state
+saved at two times hashes identically. As with every version bump, hash
+*values* change once because the hash recipe includes the version (rules/03);
+no hash values are stored anywhere, golden seeds are unchanged. The envelope
 shape change bumps `SAVE_VERSION` 2 → 3; a v2 save migrates with
 `savedAtEpochMillis` absent, which the host treats as "no absence known" (no
-catch-up, no report).
+catch-up, no report). A timestamp field found in a pre-v3 save is ignored; a
+non-integer timestamp fails the load. Saves written without a host clock
+(`:headless --save`) carry no timestamp.
 
 ### Report model (`:sim`, pure)
 
@@ -229,6 +234,9 @@ All resolved 2026-12-12 (user: "go with the proposals").
 
 ## Changelog
 
+- 2026-12-12 — Save v3 implemented. Clarifications for approval: hash values
+  change once with the version bump (timestamp itself never hashed);
+  pre-v3 timestamp fields ignored; headless saves carry no timestamp.
 - 2026-12-12 — Implementation clarifications (no behavior change to the
   approved design): `between` also takes the balance table (effective caps);
   the event span is sliced by history position instead of `tick >

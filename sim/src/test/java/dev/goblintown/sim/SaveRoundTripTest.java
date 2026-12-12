@@ -69,7 +69,68 @@ class SaveRoundTripTest {
         SaveCodec.SaveEnvelope envelope = SaveCodec.fromCanonicalJson(
                 SaveCodec.toCanonicalJson(engine.snapshot()));
         assertThat(envelope.version()).isEqualTo(SaveCodec.SAVE_VERSION);
-        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(2); // v2 = town layer (docs/09)
+        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(3); // v3 = envelope timestamp (docs/11)
+        assertThat(envelope.savedAtEpochMillis()).isNull();
+    }
+
+    @Test
+    void hostTimestampRoundTripsBesideTheState() {
+        // docs/11 §Save timestamp: the desktop host stamps the wall-clock
+        // save time into the envelope; it comes back exactly
+        long savedAt = 1_765_500_000_123L;
+        GameState state = advancedEngine().snapshot();
+        SaveCodec.SaveEnvelope reloaded = SaveCodec.fromGzipBytes(
+                SaveCodec.toGzipBytes(state, savedAt));
+
+        assertThat(reloaded.version()).isEqualTo(SaveCodec.SAVE_VERSION);
+        assertThat(reloaded.savedAtEpochMillis()).isEqualTo(savedAt);
+        assertThat(SaveCodec.toCanonicalJson(reloaded.state()))
+                .isEqualTo(SaveCodec.toCanonicalJson(state));
+    }
+
+    @Test
+    void timestampNeverEntersTheStateHash() {
+        // the same state saved at two different wall-clock times is the
+        // same sim state: identical hash (docs/11 OQ-2, H1)
+        GameState state = advancedEngine().snapshot();
+        GameState early = SaveCodec.fromCanonicalJson(
+                SaveCodec.toCanonicalJson(state, 1_000L)).state();
+        GameState late = SaveCodec.fromCanonicalJson(
+                SaveCodec.toCanonicalJson(state, 9_000_000_000_000L)).state();
+
+        assertThat(SaveCodec.toCanonicalJson(state, 1_000L))
+                .contains("\"savedAtEpochMillis\":1000");
+        assertThat(SaveCodec.stateHash(early)).isEqualTo(SaveCodec.stateHash(state));
+        assertThat(SaveCodec.stateHash(late)).isEqualTo(SaveCodec.stateHash(state));
+        assertThat(SaveCodec.toCanonicalJson(state)).doesNotContain("savedAtEpochMillis");
+    }
+
+    @Test
+    void v2SavesLoadAsIsWithNoKnownAbsence() {
+        // v2 → v3 changes only the envelope: a v2 state loads unchanged and
+        // carries no timestamp ("no absence known": no catch-up, no report)
+        GameState state = advancedEngine().snapshot();
+        String v2 = SaveCodec.toCanonicalJson(state)
+                .replace("\"version\":" + SaveCodec.SAVE_VERSION, "\"version\":2");
+        assertThat(v2).contains("\"version\":2");
+
+        SaveCodec.SaveEnvelope loaded = SaveCodec.fromCanonicalJson(v2);
+        assertThat(loaded.version()).isEqualTo(2);
+        assertThat(loaded.savedAtEpochMillis()).isNull();
+        assertThat(SaveCodec.stateHash(loaded.state())).isEqualTo(SaveCodec.stateHash(state));
+
+        // a stray timestamp field in a pre-v3 save is not trusted
+        String v2WithStamp = v2.replace("{\"state\"", "{\"savedAtEpochMillis\":5,\"state\"");
+        assertThat(v2WithStamp).startsWith("{\"savedAtEpochMillis\":5,");
+        assertThat(SaveCodec.fromCanonicalJson(v2WithStamp).savedAtEpochMillis()).isNull();
+    }
+
+    @Test
+    void malformedTimestampIsRejected() {
+        String bad = SaveCodec.toCanonicalJson(advancedEngine().snapshot(), 42L)
+                .replace("\"savedAtEpochMillis\":42", "\"savedAtEpochMillis\":\"yesterday\"");
+        assertThatThrownBy(() -> SaveCodec.fromCanonicalJson(bad))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
