@@ -234,8 +234,9 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 - **Upgrading a building whose workers are assigned:** they keep working at
   the current step; extra slots open at completion.
 - **Wipe mid-upgrade:** deleted with the town, no refund (rev. 1 rule).
-- **Housing shortfall:** characters without a home slot — effect lands
-  with personnel (OQ-10).
+- **Housing shortfall:** a homeless character digs its own burrow before
+  working again (OQ-10); offline this happens during catch-up like any
+  other construction.
 
 ## Open questions
 
@@ -255,8 +256,11 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 - **OQ-9 (builder XP):** RESOLVED 2026-12-12 — builders earn builder XP
   while building at the gatherer's XP rate; docs/08 gains a builder row
   (`PLACEHOLDER`) when this revision is implemented.
-- **OQ-10 (homeless):** what does a character without a home slot suffer?
-  Proposal: −25 % output and no rest; decided with the personnel doc.
+- **OQ-10 (homeless):** RESOLVED 2026-12-12 — a homeless character
+  **digs its own burrow**: the sim starts a burrow site for it and it builds
+  there (basic speed) instead of working until the burrow completes, then
+  returns to its assignment. Deterministic (a sim rule, no player command;
+  site order by character id). Details with the personnel doc.
 - **OQ-11 (upgrade progress costs):** `progressCost` = cost in units × 10
   as in rev. 1; free basic steps use a fixed small `progressCost`
   (e.g. 600 = 10 s with one builder) — keep?
@@ -266,6 +270,7 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — OQ-10 resolved: homeless characters dig their own burrow.
 - 2026-12-12 — OQ-9 resolved: builder XP at the gatherer's rate.
 - 2026-12-12 — OQ-8 resolved: rank demands kept as proposed.
 - 2026-12-12 — OQ-7 resolved: hall ladder = town tiers, five tiers.
