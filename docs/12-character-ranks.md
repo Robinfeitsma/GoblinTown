@@ -74,8 +74,10 @@ One ladder for everyone, friend and foe (one term per concept — rules/01).
   | warrior (combat role, future) | 0 % `PLACEHOLDER` | 100 % | output —, combat 250 % |
 
   docs/08 pacing assumes Grunt workers (100 %), so its targets are unchanged;
-  higher-ranked workers speed it up modestly. Rank changes only at run end,
-  so production stays linear between commands and catch-up stays exact (H2).
+  higher-ranked workers speed it up modestly. A work-trickle promotion
+  (OQ-7) changes a worker's output mid-absence, so offline catch-up must
+  re-segment at promotion ticks — the same technique as level-ups and
+  capacity bonuses (docs/09), keeping catch-up exact (H2).
 - **Badge:** a frame around the portrait whose **shape and colour** both
   change per rank (shape for colour-blind readability).
 
@@ -97,7 +99,9 @@ All percentages `PLACEHOLDER`.
 
 A character holds a **renown** pool (whole points, never reset by promotion).
 At run end, if renown ≥ the threshold of the next rank, the character is
-promoted one rank (at most one per run).
+promoted one rank (at most one per run). Renown from town work (OQ-7)
+promotes at the tick the threshold is crossed — online or during offline
+catch-up.
 
 | Promotion to | Renown threshold (cumulative) | Target pace for a squad goblin |
 |---|---|---|
@@ -116,6 +120,7 @@ Renown sources (`PLACEHOLDER`):
 | Run ends partial | +3 |
 | Defeat of an enemy at the character's rank or higher | +2 × 2^(enemy rank − own rank), at most +64 |
 | Character is scarred (earned follower) | +0 for that run |
+| Town work (OQ-7) | +1 per hour worked `PLACEHOLDER`, per goblin, also offline |
 
 The cost of a climb is built in rather than added: lower ranks have lower
 stats, so a Rabble survives fewer runs, and every rank needs more renown
@@ -180,8 +185,9 @@ requires one before shipping):
 | `CharacterFallen` | `<name> (<rank>, <n> marks) fell` |
 
 Headline part: `1 promotion` / `2 Elites defeated`. Runs pause while the
-player is offline (docs/03), so these rows appear after live runs and in the
-run report; offline catch-up itself produces none.
+player is offline (docs/03), so defeats and falls appear after live runs;
+promotions from the town-work trickle (OQ-7) can appear in any return
+report.
 
 ### Data and determinism
 
@@ -193,7 +199,9 @@ run report; offline catch-up itself produces none.
 
 ### Edge cases
 
-- **Offline:** no runs → no renown, no promotions; ranks are frozen.
+- **Offline:** runs are paused, but working goblins keep earning the work
+  trickle and can be promoted during catch-up (`CharacterPromoted` rows in
+  the return report).
 - **Wipe:** squad goblins are lost with their rank and marks (docs/04 R4);
   the hero keeps rank and marks forever; earned followers are scarred and
   keep theirs; ordinary followers die with theirs (docs/04 R2).
@@ -228,14 +236,17 @@ run report; offline catch-up itself produces none.
   **production and combat**, weighted per role: a worker gains less combat
   power from its rank than a warrior would (§Role weighting). Needs a
   docs/08 balance row for the production weights when implemented.
-- **OQ-7 (renown outside runs):** can town workers earn renown without going
-  on runs (e.g. a very slow trickle from working), or only through runs?
+- **OQ-7 (renown outside runs):** RESOLVED 2026-12-12 — a **slow trickle
+  from town work** (+1 renown per hour worked, `PLACEHOLDER`), also offline;
+  runs stay the fast road.
 - **Phase:** nothing here can be implemented before the run-system sim
   (combat, enemies, squad) exists; this doc fixes the structure so that phase
   builds it in from the start.
 
 ## Changelog
 
+- 2026-12-12 — OQ-7 resolved: slow renown trickle from town work, also
+  offline (catch-up re-segments at promotion ticks).
 - 2026-12-12 — OQ-6 resolved: rank affects production and combat, weighted
   per role (workers get less combat gain than warriors).
 - 2026-12-12 — OQ-5 resolved: draft rank names kept.
