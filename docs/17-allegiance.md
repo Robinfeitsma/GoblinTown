@@ -107,6 +107,37 @@ kinship; some kinds of characters follow special rules.
 | scattered members (docs/16) | keep their alignment; a high one makes them return sooner |
 | alliances (docs/13) | an alliance's level follows the alignment of the allied tribe's chief |
 
+### Town rules for the first implementation (proposal, 2026-12-12)
+
+docs/16 step 4 implements allegiance **inside the tribe only**: outsiders,
+runs, gifts and housing demands don't exist in the sim yet. Proposed rules
+and numbers (`PLACEHOLDER`), awaiting approval:
+
+1. **Leaders:** recomputed whenever ranks or membership change. Members
+   of rank Veteran+ lead up to (rank − 6) × 3 followers (OQ-2). Members
+   are placed highest rank first (then lowest id), each under the
+   highest-ranked leader of its own species with room and a higher rank
+   (then lowest id), else under the hero.
+2. **Pull up:** every member's alignment rises at **+1 per hour × its
+   leader's rank multiplier ÷ 100** (the hero as a Grunt: +1/h; an Elite
+   leader: +2.6/h), **×1.5 when leader and follower share a species**.
+   It stops at +100.
+3. **Idle too long:** a member with no job for more than **1 hour** loses
+   **2 per hour** while it stays idle, before the pull is added (net
+   −0.5/h under a goblin hero). Homelessness and rank demands add their
+   drift with the housing effects.
+4. **Desertion:** below **+20** a member deserts on that tick, taking its
+   followers (and theirs) with it, whatever their own alignment. They
+   leave the town: jobs and homes free up (a freed home slot draws a
+   wanderer again). They are kept in a **deserters** list so diplomacy
+   can win them back later. The hero never deserts.
+5. **Report:** `MemberDeserted` row `<name> deserted with <n> followers`
+   (or `<name> deserted`) and headline part "N deserted".
+6. **Determinism:** every rate is constant between events; new catch-up
+   boundaries are the tick a member's idle hour runs out, reaches +100,
+   or drops below +20. Alignment drifts in Q32.32 (the stored counter is
+   its floor, OQ-3 scale).
+
 ### Offline and determinism
 
 - Drift rates are constant between events, so the tick where a counter
@@ -153,6 +184,8 @@ kinship; some kinds of characters follow special rules.
 
 ## Changelog
 
+- 2026-12-12 — Town rules for the first implementation (docs/16 step 4) proposed:
+  leaders, pull, idle drift, desertion, report; awaiting approval.
 - 2026-12-12 — Leaders from Veteran (7), (rank − 6) × 3 followers (user-approved;
   matches docs/12's Veteran description).
 - 2026-12-12 — **Approved** (OQ-1–OQ-6 resolved); docs/13, 15, 16 and glossary updated.
