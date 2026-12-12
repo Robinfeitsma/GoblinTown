@@ -177,12 +177,13 @@ normal rule.
   hero's main class at the start, the hero is multiclass from the start
   (second class), and gains further classes at rank milestones (§The hero's
   classes; milestone ranks `PLACEHOLDER`).
-- **OQ-6 (Forager and food):** introducing a food producer touches docs/08
-  (food capacity 800 exists, no producer or consumer). Proposal: Forager is
-  in the class list now; its rate lands with the upkeep phase.
+- **OQ-6 (Forager and food):** RESOLVED 2026-12-12 — Forager stays in the
+  class list; its food rate lands together with food upkeep (a consumer) in
+  the upkeep phase, so food never piles up unused.
 
 ## Changelog
 
+- 2026-12-12 — OQ-6 resolved: Forager's food rate lands with the upkeep phase.
 - 2026-12-12 — OQ-5 resolved: hero picks main + second class at start, more at
   rank milestones.
 - 2026-12-12 — OQ-4 resolved: multiclass from a rare spawn roll or a Champion+ mark.
