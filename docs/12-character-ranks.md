@@ -208,8 +208,8 @@ run report; offline catch-up itself produces none.
 - **OQ-4 (top of the ladder):** RESOLVED 2026-12-12 — player characters
   cap at **Warlord**, except the **hero**, who can reach **Dread** as a long
   endgame goal (the hero never resets, so it walks the longest road).
-- **OQ-5 (rank names):** Rabble, Grunt, Marked, Elite, Champion, Warlord,
-  Dread — keep or rename?
+- **OQ-5 (rank names):** RESOLVED 2026-12-12 — kept: Rabble, Grunt, Marked,
+  Elite, Champion, Warlord, Dread.
 - **OQ-6 (rank in town work):** does a town worker's rank change its
   production or its role XP (e.g. the rank multiplier applies to output), or
   is rank purely a combat/run property? Note: docs/08 rev. 2 keeps role
@@ -222,6 +222,7 @@ run report; offline catch-up itself produces none.
 
 ## Changelog
 
+- 2026-12-12 — OQ-5 resolved: draft rank names kept.
 - 2026-12-12 — OQ-4 resolved: Warlord cap, hero alone can reach Dread.
 - 2026-12-12 — OQ-3 resolved: enemies can climb too (details with the run system).
 - 2026-12-12 — OQ-2 resolved: "earned follower" replaces "high-rank follower".
