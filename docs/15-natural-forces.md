@@ -17,7 +17,8 @@ and undead, and natural hazards. The first three are creatures with ranks
 (docs/12); their stance (passive, territorial or hunting) is set per
 creature and applies to both sides alike. Some can be **bound** to the
 tribe by a matching binder class: a Beastmaster tames beasts, a Necromancer
-raises undead, a Demonsinger binds elder entities. For now the only force
+raises undead, a Shaman binds spirits, a Demonsinger binds elder
+entities. For now the only force
 that acts on an idle town is **light**: Deepkin are weakened in sunlight,
 Highfolk in darkness. Natural events (floods, raids, cave-ins) come later.
 
@@ -47,7 +48,7 @@ Highfolk in darkness. Natural events (floods, raids, cave-ins) come later.
 |---|---|---|---|---|
 | Wild beasts | cave spiders, bats, blind stalkers, burrowers, cave wolves | yes | Wretch → Champion (apex beasts) | Beastmaster |
 | Elder entities | oozes, deep horrors, things from below | yes | Marked → Mythic | Demonsinger |
-| Spirits & undead | restless dead, cave haunts, bound shades | yes | Rabble → Dread | Necromancer |
+| Spirits & undead | restless dead, cave haunts, bound shades | yes | Rabble → Dread | Necromancer (undead), Shaman (spirits) |
 | Natural hazards | floods, gas pockets, cave-ins, heat vents, sunlight | no — severity tiers 1–5 `PLACEHOLDER` | — | never |
 
 ### Stance (mixed per creature)
@@ -103,7 +104,8 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 | Binder class | Binds | Species `PLACEHOLDER` | Role |
 |---|---|---|---|
 | **Beastmaster** | wild beasts | goblin, orc | warrior |
-| **Necromancer** | spirits & undead | goblin | warrior |
+| **Necromancer** | undead (bodies) | goblin | warrior |
+| **Shaman** (existing, docs/14) | spirits (bodiless) | goblin, orc, troll | warrior (healer) |
 | **Demonsinger** | elder entities | goblin, troll | warrior |
 
 - A binding is attempted when the binder's squad defeats a bindable
@@ -136,8 +138,8 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 
 - **OQ-1 (day and night):** RESOLVED 2026-12-12 — yes: a tick-based
   day/night cycle on the surface (12 h + 12 h `PLACEHOLDER`).
-- **OQ-2 (spirits vs undead):** does the Necromancer bind both spirits and
-  undead, or do spirits need their own binder (e.g. a Spiritcaller)?
+- **OQ-2 (spirits vs undead):** RESOLVED 2026-12-12 — the existing
+  **Shaman** (docs/14) binds spirits; the Necromancer binds undead only.
 - **OQ-3 (binder species and role):** the table above — keep? And are
   binders warrior classes, or a new mystic role?
 - **OQ-4 (binding limits):** one bound creature per binder, never above the
@@ -145,11 +147,12 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 - **OQ-5 (Demonsinger risk):** can a bound elder entity break free (e.g. if
   its binder is defeated, it turns on the squad)?
 - **OQ-6 (approval consequences):** on approval, docs/14 gains Beastmaster,
-  Necromancer and Demonsinger; the glossary gains Natural forces, Kind,
+  Necromancer and Demonsinger, and the Shaman's kit gains spirit binding; the glossary gains Natural forces, Kind,
   Stance, Light level, Binder.
 
 ## Changelog
 
+- 2026-12-12 — OQ-2 resolved: Shaman binds spirits; Necromancer undead only.
 - 2026-12-12 — OQ-1 resolved: tick-based day/night cycle on the surface.
 - 2026-12-12 — Initial draft: four kinds (beasts, elder entities,
   spirits/undead, hazards), mixed stances, depth presence, symmetric light
