@@ -273,7 +273,7 @@ with housing effects. Choices the docs did not fix:
    later on others (or with a Forager rolled). Numbers stay
    `PLACEHOLDER`.
 
-### Implementation notes — step 4 (awaiting user approval)
+### Implementation notes — step 4 (user-approved 2026-12-12)
 
 Step 4 landed 2026-12-12 with the docs/17 town rules. Choices those rules
 did not fix:
@@ -322,6 +322,7 @@ did not fix:
 
 ## Changelog
 
+- 2026-12-12 — Step 4 implementation notes 1–6 approved.
 - 2026-12-12 — Step 4 implemented (allegiance: leaders, drift, desertion; save v8);
   implementation notes 1–6 await approval.
 - 2026-12-12 — Step 3 implementation notes 1–7 approved.
