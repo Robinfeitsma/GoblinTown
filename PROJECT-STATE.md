@@ -29,6 +29,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/17 allegiance (draft)**: OQ-1–OQ-6 one by one; OQ-6 decides
+  whether docs/16 step 1 already stores alignment + leader.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 

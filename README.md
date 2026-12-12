@@ -30,6 +30,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/14-classes.md`](docs/14-classes.md) | approved | 31 classes over 7 roles (incl. healers, leaders, hybrids, binders; town role healer, caster role mystic), rolled at spawn per species, class = calling, retraining, rare multiclass, hero classes |
 | [`docs/15-natural-forces.md`](docs/15-natural-forces.md) | approved | Third party: beasts, elder entities, spirits/undead, hazards; stances, depth presence, symmetric light with surface day/night, binders, thralls, loyalty roll, binding flags |
 | [`docs/16-personnel.md`](docs/16-personnel.md) | approved | Every member an individual; hero starts alone; joining by homes (free), hall (food), rescue; homeless dig burrows; wipe scatters members; Foragers make food; seeded names; save v6; implemented in four steps |
+| [`docs/17-allegiance.md`](docs/17-allegiance.md) | draft | Alignment counter on every character (joining for outsiders, loyalty for members), allegiance chain (followers join/desert with their leader), sources, special rules; OQ-1–OQ-6 open |
 
 ### Archive
 
