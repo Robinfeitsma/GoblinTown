@@ -91,8 +91,8 @@ promoted one rank (at most one per run).
 | Marked | 150 `PLACEHOLDER` | ~12 runs |
 | Elite | 500 `PLACEHOLDER` | ~35 runs |
 | Champion | 1 500 `PLACEHOLDER` | ~90 runs |
-| Warlord | 4 000 `PLACEHOLDER` | hero / earned followers only in practice |
-| Dread | — | not reachable by the player's characters (OQ-4) |
+| Warlord | 4 000 `PLACEHOLDER` | the cap for every player character except the hero |
+| Dread | 10 000 `PLACEHOLDER` | **hero only** — the long endgame goal (OQ-4) |
 
 Renown sources (`PLACEHOLDER`):
 
@@ -183,8 +183,8 @@ run report; offline catch-up itself produces none.
 - **Wipe:** squad goblins are lost with their rank and marks (docs/04 R4);
   the hero keeps rank and marks forever; earned followers are scarred and
   keep theirs; ordinary followers die with theirs (docs/04 R2).
-- **Max rank:** renown keeps accruing past the last reachable rank; nothing
-  further happens (OQ-4).
+- **Max rank:** Warlord for goblins and followers, Dread for the hero
+  (OQ-4); renown keeps accruing past the cap, nothing further happens.
 - **Enough renown for two ranks in one run:** promoted once; the next
   promotion happens at the next run end.
 - **Mark pool exhausted:** a character never draws the same mark twice; if a
@@ -205,9 +205,9 @@ run report; offline catch-up itself produces none.
   enemies can earn renown (e.g. by wiping a squad), be promoted with a mark,
   and return in later runs. Which enemies persist, how they return and any
   limits are designed in the run-system phase.
-- **OQ-4 (top of the ladder):** proposal — player characters cap at Warlord
-  (the hero included); Dread stays enemy-only. Alternative: the hero alone
-  can reach Dread as an endgame goal.
+- **OQ-4 (top of the ladder):** RESOLVED 2026-12-12 — player characters
+  cap at **Warlord**, except the **hero**, who can reach **Dread** as a long
+  endgame goal (the hero never resets, so it walks the longest road).
 - **OQ-5 (rank names):** Rabble, Grunt, Marked, Elite, Champion, Warlord,
   Dread — keep or rename?
 - **OQ-6 (rank in town work):** does a town worker's rank change its
@@ -222,6 +222,7 @@ run report; offline catch-up itself produces none.
 
 ## Changelog
 
+- 2026-12-12 — OQ-4 resolved: Warlord cap, hero alone can reach Dread.
 - 2026-12-12 — OQ-3 resolved: enemies can climb too (details with the run system).
 - 2026-12-12 — OQ-2 resolved: "earned follower" replaces "high-rank follower".
 - 2026-12-12 — OQ-1 resolved: every goblin has an individual rank; OQ-6
