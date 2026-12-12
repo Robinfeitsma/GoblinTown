@@ -29,6 +29,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/16 personnel (draft)**: OQ-1–OQ-9 one by one with the user.
+  Maintenance (docs/09, approved) is implemented after or with it (OQ-9).
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 

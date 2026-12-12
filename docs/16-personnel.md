@@ -1,0 +1,171 @@
+---
+title: Personnel
+status: draft
+updated: 2026-12-12
+placeholders: true
+supersedes:
+---
+
+# Personnel
+
+## Summary
+
+Today a role is just a number ("4 gatherers") and helpers are unlimited.
+This doc makes every member of the tribe an **individual**: a record in
+the game state with its own species, class, rank, renown, marks, home and
+job. Production stays summed per role; each individual only changes its
+role's rate through multipliers that are constant between events, so
+offline catch-up stays closed-form and byte-exact (H1/H2). The doc also
+defines where members come from (founding, recruitment), how they are
+assigned, and how old saves migrate. It is the base the approved docs/09
+(housing, rank demands, homeless burrows, maintenance), docs/12 (ranks,
+renown), docs/13 (species), docs/14 (classes) and docs/15 (binding flags)
+build on.
+
+## Links
+
+- Depends on: [Core Game Loop](02-core-loop.md) (wipe layers),
+  [Idle Loop](03-idle-loop.md) (assignments), [Economy Balance](08-economy-balance.md)
+  (role pools, rates), [Buildings](09-buildings-construction.md) (housing,
+  maintenance, builders/helpers), [Character Ranks](12-character-ranks.md),
+  [Species & Factions](13-species-factions.md), [Classes](14-classes.md),
+  [Natural Forces](15-natural-forces.md) (binding flags),
+  [Technical Requirements](01-technical-requirements.md) (H1, H2, H4)
+- Related: [Return Report](11-return-report.md) (new events),
+  [Run System](04-run-system.md) (squads, deaths — later)
+
+## Player-facing behavior
+
+| Trigger (what the player does) | State change | Observable outcome |
+|---|---|---|
+| Founds a new town | founding members spawn (seeded rolls: species goblin, class, rank) | roster lists each member: name, rank badge, class icon |
+| Assigns "2 gatherers" | the two idle members first in roster order become gatherers | role panel shows who works where |
+| Assigns a named member to a role / site | that member's job changes | portrait moves to the role/site |
+| Recruits a goblin | cost paid; after the recruit time a new member spawns | `MemberJoined` row in the return report |
+| A member works for an hour | renown +1 (docs/12 OQ-7) | promotion when a threshold is reached: `Promoted` row |
+| A member has no home | it digs its own burrow before working again (docs/09 OQ-10) | "digging a burrow" status |
+| A member dies (later: runs) | record removed; its job and home free up | `MemberDied` row |
+
+## Design
+
+### The member record
+
+| Field | Meaning | Source |
+|---|---|---|
+| `id` | stable serial, `m-000001` | assigned at spawn |
+| `name` | display name, seeded pick from a name table | `PLACEHOLDER` (OQ-8) |
+| `species` | goblin / orc / troll (docs/13) | spawn |
+| `classId`, `secondClassId` | class and rare multiclass (docs/14) | spawn roll |
+| `rank` | 1–15 (docs/12) | spawn roll, promotions |
+| `renown` | whole points toward the next rank (docs/12) | work and runs |
+| `marks` | drawn marks, one per promotion (docs/12) | promotions |
+| `job` | idle / role id / building (site, helper or maintenance) | commands, auto rules |
+| `homeId` | building id of its home, or none | housing rules |
+| `binding` | binding flags (docs/15) | later |
+| `jobSinceTick` | tick its current job began (renown accrual) | engine |
+
+Role **XP and level stay per role** (docs/08, docs/12: members share the
+role level, each has its own rank). Fields whose systems are not built yet
+(marks content, binding, wounds) are added empty and filled by those
+phases.
+
+### Production with individuals
+
+```
+roleRate = Σ over members working the role:
+           baseRatePerTick × rankEffect(rank, role) × classBonus × housingFactor × maintenanceBuff
+```
+
+- `rankEffect` per docs/12 OQ-6: `100 % + (multiplier − 100 %) × weight`,
+  workers' production weight 20 %.
+- Each factor changes only at an **event** (promotion, job/home change,
+  completion, maintenance change). Between events `roleRate` is constant ⇒
+  production stays linear ⇒ the existing closed-form segments still work.
+- Rates are Q32.32, multipliers integer percent applied in a fixed order,
+  truncated once per factor (DR-0003) **(proposal)**.
+
+### Catch-up with individuals (H2)
+
+- Every member's **next promotion tick** is computable: renown grows by a
+  constant amount per tick while it works. Catch-up keeps a queue of the
+  next event per member and splits the window at the earliest one, like
+  building completions and level-ups today.
+- Worst case estimate: 300 members × 15 ranks ≈ 4,500 split points in a
+  week's absence, each O(members) ⇒ ~1.4 M small steps, far below H2's
+  budget (8 h < 1 s). Rule: `CatchUpEquivalenceTest` extends to rosters.
+- Same-tick events order by member id (serial), never by name.
+
+### Population: where members come from
+
+- **Founding:** a new founding starts with the hero and **N goblins**
+  (`PLACEHOLDER` 10, OQ-1), spawned with seeded rolls (class per docs/14
+  spawn table, rank per docs/12/13 goblin odds).
+- **Recruitment** (OQ-2): the player recruits a goblin for a cost and a
+  recruit time; it arrives as a new member (seeded rolls). Orcs and trolls
+  follow docs/13 (×3 / ×8 cost, their own buildings).
+- **Housing as the limit** (OQ-3): proposal — recruiting needs a free home
+  slot or the newcomer is homeless and digs a burrow first (docs/09 OQ-10).
+- **Helpers become real:** helpers are idle members put on a basic site;
+  the unbounded helper pool ends.
+- **Births / natural growth:** OQ-4.
+
+### Assignment
+
+- Commands by **count** stay (`AssignWorkers(role, n)`): the engine picks
+  idle members in roster order (lowest id first) — deterministic.
+- New commands by **member**: `AssignMember(memberId, job)`,
+  `UnassignMember(memberId)`. The UI uses them; the CLI gets both forms.
+- Capacity rules unchanged (slots, builder pool); maintenance auto-assigns
+  idle builders (docs/09 §Maintenance), now per member.
+
+### Wipe
+
+Per docs/02 L4: town members are lost with the town; the hero and earned
+followers persist. Proposal: every member is a town member unless it is a
+follower (followers are designed with the run system) (OQ-5).
+
+### Save
+
+- `GameState` gains `members` (list in id order) and `nextMemberSerial`.
+- Migration v5 → v6 (OQ-6, proposal): each counted worker becomes a member
+  with seeded rolls from the save's own `rngState`; builders on sites
+  become builder-role members; helpers on sites become idle members on
+  those sites; the founding size is not back-filled.
+- Canonical JSON keeps its sorted keys; members serialize in id order.
+
+### Edge cases
+
+- **Offline:** promotions, auto-burrows, recruit arrivals and maintenance
+  changes are events at computable ticks; catch-up splits at them (exact).
+- **Zero idle members:** count commands fail like a full workplace today
+  ("only n idle members").
+- **Member removed while on a site:** the site keeps its progress, loses
+  that worker.
+- **Rank effects with no ranks yet implemented:** with rank 3 (Grunt,
+  100 %) for everyone production equals today's numbers exactly — a
+  regression check for the migration.
+
+## Open questions
+
+- **OQ-1 (founding size):** how many goblins does a founding start with?
+  Proposal: 10.
+- **OQ-2 (goblin recruitment):** cost and time per goblin, and where?
+  Proposal: at the goblin hall / founding fire, 50 food, 2 min, one at a
+  time `PLACEHOLDER` — food then needs a producer (Forager, docs/14 OQ-6
+  said with upkeep).
+- **OQ-3 (housing limit):** must a recruit have a free home, or may it
+  arrive homeless and dig a burrow?
+- **OQ-4 (births):** do goblins also grow on their own (e.g. one per hour
+  while food and homes allow), or only by recruitment?
+- **OQ-5 (wipe):** all non-followers lost — confirm.
+- **OQ-6 (migration):** as proposed above?
+- **OQ-7 (upkeep):** do members eat (food upkeep) in this phase, or later?
+- **OQ-8 (names):** seeded goblin names from a name table — now or later?
+- **OQ-9 (order of work):** implement personnel first, then maintenance
+  (its XP rule simplifies with individuals)?
+
+## Changelog
+
+- 2026-12-12 — Initial draft: member record, production as a sum of
+  individual multipliers, catch-up event queue, population sources,
+  assignment by count and by member, wipe, save v6 migration; OQ-1–OQ-9.
