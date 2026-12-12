@@ -62,8 +62,10 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 - DR-0001 validation 4 frame budget (60 fps during cursor stress) — measured
   with the real plan UI in the run-system phase (user decision 2026-12-12).
-- `town-tiers.json` — tier CONTENT comes with the tiers phase (tier itself
-  is already derived from `grantsTier` of completed buildings).
+- Tier 3–5 pacing (docs/22 note 4, user choice a, 2026-12-12): the whole
+  hall ladder takes ≈ 5 h instead of ≈ 3 days because free burrows and
+  any number of workplaces keep raising income. Fixed in a later balance
+  pass that bounds population and workplaces, not by raising hall prices.
 - Builder population is unbounded — bounded by the recruitment phase
   (one-goblin-one-job cross-check also deferred there, docs/09).
 - Grid placement of buildings — world-gen phase (docs/09 Phase 2a abstract
@@ -109,8 +111,9 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    buttons incl. Hunt/Retrain; 234 tests green); notes 1–9
    approved; not yet tried on a real display. **docs/22 town tiers
    APPROVED and implemented 2026-12-12** (tiers 2–5, tier + building
-   gating; 243 tests green); notes 1–4 await approval; pacing of tiers 3–5
-   misses OQ-4 (whole ladder ≈ 5 h), user to choose the fix. Then per docs/02: recruitment follow-ups, world-gen / runs.
+   gating; 243 tests green); notes 1–4 approved; pacing of tiers 3–5
+   misses OQ-4 (whole ladder ≈ 5 h): deferred to a balance pass that
+   bounds population and workplaces (user choice a). Then per docs/02: recruitment follow-ups, world-gen / runs.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)

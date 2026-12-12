@@ -115,7 +115,7 @@ build order from the CLI) is part of the implementation, as for tier 1.
   the same ladder still counts.
 - **Unique:** the hall ladder stays one per town.
 
-### Implementation notes (awaiting user approval)
+### Implementation notes (approved 2026-12-12)
 
 Landed 2026-12-12 with the numbers above. Choices the doc did not fix:
 
@@ -129,8 +129,9 @@ Landed 2026-12-12 with the numbers above. Choices the doc did not fix:
    tier 4 at 3 h 52, tier 5 at 4 h 53. Tier 2 meets OQ-4; tiers 3–5 are
    far faster than 8 h / 1 day / 3 days. The cause is that population and
    workplaces are unbounded (free burrows, any number of gathering
-   spots), so income grows with the town. Numbers not changed: awaiting
-   the user's choice.
+   spots), so income grows with the town. **User choice (a):** numbers
+   stay; pacing is fixed later in a balance pass that also bounds
+   population and workplaces.
 
 ## Open questions
 
@@ -153,3 +154,4 @@ All resolved 2026-12-12 per the proposals (user):
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–8 resolved per proposals; approved by the user.
 - 2026-12-12 — Implemented; notes 1–4 await approval (pacing choice open).
+- 2026-12-12 — Notes 1–4 approved; pacing fix (a): later balance pass.
