@@ -117,7 +117,8 @@ a blended kit, a multiclass holds two full classes.
 - **Retrain:** the player moves a character to another class of a role its
   species can work. Cost: resources + time (`PLACEHOLDER`: 100 of the role's
   main material, 2 h), the character works and fights for nobody during it;
-  marks stay, class-specific progress resets (OQ-3).
+  there is no class progress to lose — marks already drawn stay, even if
+  they fit the old class (OQ-3).
 - **Multiclass (very rare):** a character holds two classes at once and gets
   both effects (the second at reduced strength, 50 % `PLACEHOLDER`). Sources:
   a spawn roll (0.5 % `PLACEHOLDER`) or a rare mark at high ranks (OQ-4).
@@ -152,9 +153,8 @@ a blended kit, a multiclass holds two full classes.
   Battle-shaman, Captain; and a new town role **healer** (Herbalist,
   Wound-tender). On approval, docs/13's roles-per-species table gains the
   healer role (goblin, orc).
-- **OQ-3 (class progress):** is there progress inside a class (e.g. a class
-  level or class-only marks) that a retrain resets? Proposal: no separate
-  class level; a retrain only changes the class (marks stay, already drawn).
+- **OQ-3 (class progress):** RESOLVED 2026-12-12 — no class level or
+  mastery; a retrain only swaps the class, marks stay.
 - **OQ-4 (multiclass source):** proposal — both a very rare spawn roll and a
   rare mark at Champion or higher.
 - **OQ-5 (hero class):** the hero is unique. Proposal: the hero has no
@@ -166,6 +166,7 @@ a blended kit, a multiclass holds two full classes.
 
 ## Changelog
 
+- 2026-12-12 — OQ-3 resolved: no class progress; retrain swaps the class only.
 - 2026-12-12 — OQ-2 resolved: healer, leader and hybrid warrior classes added;
   new town role healer (Herbalist, Wound-tender).
 - 2026-12-12 — OQ-1 resolved: class = calling; bonus only in its own role.
