@@ -131,6 +131,31 @@ construction, before arrivals; same-tick moves sort by rank then id.
 - **No better home exists:** the member stays where it is, below demand.
 - **Return report:** moves are not reported (OQ-7).
 
+### Implementation notes (awaiting user approval)
+
+Landed 2026-12-12. Choices the doc did not fix:
+
+1. **One truncation:** rank, housing and maintenance percents multiply
+   together and truncate once (that is how rank and maintenance already
+   worked); at 100 % housing every old value stays bit-identical.
+2. **The +0.5 "housed and fed" gain** is not built yet: "fed" needs
+   docs/20, so it lands with eating.
+3. **When moves happen:** at load, after promotions, when a home
+   completes or upgrades, when members desert, and after arrivals — so a
+   Blooded wanderer drawn by a burrow moves on to a free hovel at once.
+4. **Homes without a limit** in the table satisfy every rank; the hero's
+   home always does.
+5. **Digging members** count as homeless (−1/h from Rabble up, no grace
+   period) and never move until their burrow is done.
+6. **A move keeps the job;** the member takes the target's oldest free
+   slot (ties: building order), its old slot falls free that tick.
+7. **Visible change in an existing test:** the CLI's seed-99 report now
+   fills wood at +25:07 instead of +23:48, because its Marked gatherer
+   lives in a burrow (−10 %).
+8. **Data:** `rankDemandUpTo` on burrow (3) and hovel (6) in
+   `buildings.json`; `housing.belowDemandPercent` (−10) and the three
+   allegiance fields in `personnel.json`. No save change.
+
 ## Open questions
 
 - **OQ-1 (hero's demand):** RESOLVED 2026-12-12 — the hero is always at
@@ -157,3 +182,4 @@ construction, before arrivals; same-tick moves sort by rank then id.
   loyalty needs suitable home and food (morale doc); maintained share
   moves to morale.
 - 2026-12-12 — Approved by the user.
+- 2026-12-12 — Implemented; implementation notes 1–8 await approval.

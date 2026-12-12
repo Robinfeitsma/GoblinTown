@@ -227,6 +227,7 @@ public final class SimEngine {
             for (int i = 0; i < buildSites.size(); i++) {
                 refreshVacancies(i, tick);
             }
+            relocate(tick);
         }
         recount();
     }
@@ -598,6 +599,7 @@ public final class SimEngine {
         leaveSite(site.id(), atTick);
         refreshVacancies(index, atTick);
         capCache = null; // capacity bonuses / slots may have changed
+        relocate(atTick); // docs/19: new or bigger homes draw movers
     }
 
     // ------------------------------------------------------------------
@@ -738,6 +740,7 @@ public final class SimEngine {
             changed = true;
         }
         if (changed) {
+            relocate(atTick);
             recount();
         }
     }
@@ -965,8 +968,117 @@ public final class SimEngine {
             int multiplier = people.rank(m.rank()).multiplier();
             effective = 100 + (multiplier - 100) * role.rankWeightPercent() / 100;
         }
-        // one truncation for rank and maintenance together (DR-0003)
-        return role.amountPerTickFixed() * effective * (100 + buffPercent) / 10_000;
+        // one truncation for rank, housing and maintenance together
+        // (DR-0003); housing 100 % reproduces the step-5 value exactly
+        return role.amountPerTickFixed() * effective * housingPercent(m) * (100 + buffPercent) / 1_000_000;
+    }
+
+    // ------------------------------------------------------------------
+    // housing effects (docs/19)
+    // ------------------------------------------------------------------
+
+    /** The definition of a member's home, or null when homeless. */
+    private Buildings.BuildingDef homeDef(Member m) {
+        if (m.homeId() == null) {
+            return null;
+        }
+        for (Building b : buildSites) {
+            if (b.id().equals(m.homeId())) {
+                return buildingsTable.type(b.type());
+            }
+        }
+        return null;
+    }
+
+    /** docs/19 §1: housed in a home that satisfies its rank (the hero's
+     *  hall home always does; homeless is not at demand). */
+    private boolean atDemand(Member m) {
+        Buildings.BuildingDef home = homeDef(m);
+        return home != null && home.satisfies(m.rank());
+    }
+
+    /** docs/19 §2: 100 % + the home's bonus at demand, 100 % +
+     *  belowDemandPercent below it, 100 % when homeless (digging). */
+    private int housingPercent(Member m) {
+        if (!people.enabled()) {
+            return 100;
+        }
+        Buildings.BuildingDef home = homeDef(m);
+        if (home == null) {
+            return 100;
+        }
+        return home.satisfies(m.rank()) ? 100 + home.outputBonus()
+                : 100 + people.housing().belowDemandPercent();
+    }
+
+    /**
+     * docs/19 §4: members below demand move into a free slot of a complete
+     * common home that satisfies them — highest rank first, then id; the
+     * lowest satisfying step (smallest rank limit), then the oldest free
+     * slot, then building order. The old slot falls free at {@code atTick}.
+     * Recounts when anyone moved.
+     */
+    private void relocate(long atTick) {
+        if (!people.enabled()) {
+            return;
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < members.size(); i++) {
+            Member m = members.get(i);
+            if (!m.hero() && m.homeId() != null && !m.digging() && !atDemand(m)) {
+                order.add(i);
+            }
+        }
+        if (order.isEmpty()) {
+            return;
+        }
+        order.sort(Comparator.<Integer>comparingInt(i -> -members.get(i).rank())
+                .thenComparing(i -> members.get(i).id()));
+        Map<String, Integer> occupied = new HashMap<>();
+        for (Member m : members) {
+            if (m.homeId() != null) {
+                occupied.merge(m.homeId(), 1, Integer::sum);
+            }
+        }
+        boolean moved = false;
+        for (int i : order) {
+            Member m = members.get(i);
+            int best = -1;
+            int bestLimit = 0;
+            long bestSince = 0;
+            for (int j = 0; j < buildSites.size(); j++) {
+                Building b = buildSites.get(j);
+                Buildings.BuildingDef def = buildingsTable.type(b.type());
+                if (!b.complete() || !def.isCommonHome() || !def.satisfies(m.rank())
+                        || def.residentCount() <= occupied.getOrDefault(b.id(), 0)) {
+                    continue;
+                }
+                int limit = def.rankDemandUpTo() == null ? Integer.MAX_VALUE : def.rankDemandUpTo();
+                long since = b.vacantSince().isEmpty() ? Long.MAX_VALUE : b.vacantSince().get(0);
+                if (best < 0 || limit < bestLimit || (limit == bestLimit && since < bestSince)) {
+                    best = j;
+                    bestLimit = limit;
+                    bestSince = since;
+                }
+            }
+            if (best < 0) {
+                continue;
+            }
+            Building target = buildSites.get(best);
+            String oldHome = m.homeId();
+            members.set(i, m.withHome(target.id()));
+            occupied.merge(target.id(), 1, Integer::sum);
+            occupied.merge(oldHome, -1, Integer::sum);
+            if (!target.vacantSince().isEmpty()) {
+                buildSites.set(best, target.withVacancies(
+                        target.vacantSince().subList(1, target.vacantSince().size())));
+            }
+            refreshVacancies(indexOf(oldHome), atTick);
+            moved = true;
+        }
+        if (moved) {
+            recount();
+        }
     }
 
     // ------------------------------------------------------------------
@@ -1173,6 +1285,7 @@ public final class SimEngine {
             }
         }
         if (changed) {
+            relocate(atTick); // docs/19: a promotion may outgrow the home
             recount();
         }
     }
@@ -1282,6 +1395,15 @@ public final class SimEngine {
         }
         if (!hasJob(m) && atTick > m.jobSinceTick() + a.idleGraceSeconds() * Balance.TICKS_PER_SECOND) {
             rate -= Fixed.fromUnits(a.idleLossPerHour()) / HOUR_TICKS;
+        }
+        // docs/19 §3: homeless (above the free rank) or housed below demand
+        Buildings.BuildingDef home = homeDef(m);
+        if (home == null) {
+            if (m.rank() > a.homelessFreeUpToRank()) {
+                rate -= Fixed.fromUnits(a.homelessLossPerHour()) / HOUR_TICKS;
+            }
+        } else if (!home.satisfies(m.rank())) {
+            rate -= Fixed.fromUnits(a.belowDemandLossPerHour()) / HOUR_TICKS;
         }
         return rate;
     }
@@ -1415,6 +1537,7 @@ public final class SimEngine {
             }
         }
         events.add(new SimEvent.MemberDeserted(atTick, deserter.id(), deserter.name(), group.size() - 1));
+        relocate(atTick); // docs/19: freed slots draw movers
     }
 
     /** Creates a fresh step-1 site of {@code type} (no checks, no cost: the

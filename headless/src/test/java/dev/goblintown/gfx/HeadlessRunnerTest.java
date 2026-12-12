@@ -282,26 +282,27 @@ class HeadlessRunnerTest {
         // seed 99 rolls a Woodcutter and a Shieldbearer: both gatherers make
         // wood (a class only changes its own calling's output, docs/14)
         // the same span through the sim directly: counts come from the sim,
-        // the wood figures from docs/08 rev. 2 and docs/12 (18 wood/min ×
-        // 110 % + 18 = 37.8 wood/min → the 900-wood cap fills at tick
-        // offset 85 715 = +00:23:48)
+        // the wood figures from docs/08 rev. 2, docs/12 and docs/19 (the
+        // Marked lives in a burrow, below its rank demand: 18 wood/min ×
+        // 110 % × 90 % + 18 = 35.82 wood/min → the 900-wood cap fills at
+        // tick offset 90 453 = +00:25:07)
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
         SimEngine engine = foundedEngine(balance, buildings, 99L);
         GameState before = engine.snapshot();
         assertThat(before.members()).extracting(m -> m.classId())
                 .containsExactly("mason", "woodcutter", "shieldbearer");
-        // a Marked (150 % → 110 % output) and a Grunt (100 %): 37.8 wood/min
+        // a Marked (150 % → 110 %, × 90 % below demand) and a Grunt (100 %)
         assertThat(before.members()).extracting(m -> m.rank()).containsExactly(3, 5, 3);
         engine.catchUp(100_000);
         ReturnReport report = ReturnReport.between(before, engine.snapshot(), balance, buildings);
 
         // 100 000 ticks = 1 666 s → "27m" (minutes floor)
         assertThat(output).contains("report  Away 27m · +900 wood · "
-                + report.levelUps() + " level-ups · wood full since +00:23:48\n");
+                + report.levelUps() + " level-ups · wood full since +00:25:07\n");
         List<String> rows = output.lines().filter(l -> l.startsWith("row     ")).toList();
         assertThat(rows).hasSize(report.events().size());
-        assertThat(rows).contains("row     +00:23:48  wood storage full");
+        assertThat(rows).contains("row     +00:25:07  wood storage full");
         // the report never changes the run itself: hash as without --report
         String plain = run(founded(99, "--catch-up", "100000"));
         assertThat(hashOf(output)).isEqualTo(hashOf(plain));

@@ -65,12 +65,19 @@ public final class People {
     /** docs/17 town rules (user-approved 2026-12-12). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Allegiance(long pullPerHour, int kinPercent, long idleGraceSeconds, long idleLossPerHour,
-                             int desertBelow, int desertChancePerPointPercent, long rollEverySeconds) {
+                             int desertBelow, int desertChancePerPointPercent, long rollEverySeconds,
+                             long homelessLossPerHour, long belowDemandLossPerHour, int homelessFreeUpToRank) {
+    }
+
+    /** docs/19 housing effects (user-approved 2026-12-12). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Housing(int belowDemandPercent) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     static final class PersonnelRaw {
         public Allegiance allegiance;
+        public Housing housing;
         public String homelessDigs;
         public Route wanderer;
         public Route hallRecruit;
@@ -99,6 +106,7 @@ public final class People {
     private final int heroCap;
     private final long workRenownPerHour;
     private Allegiance allegiance;
+    private Housing housing = new Housing(0);
 
     private People(boolean enabled, String homelessDigs, Route wanderer, Route hallRecruit,
                    Map<String, Map<Integer, Integer>> rankOdds,
@@ -168,6 +176,7 @@ public final class People {
             People people = new People(true, p.homelessDigs, p.wanderer, p.hallRecruit, odds,
                     c.callings, c.multiclassPermille, c.classes, names, ladder);
             people.allegiance = p.allegiance;
+            people.housing = p.housing == null ? new Housing(0) : p.housing;
             people.validate(balance, buildings);
             return people;
         } catch (IOException e) {
@@ -214,6 +223,10 @@ public final class People {
                 || allegiance.desertChancePerPointPercent() < 0 || allegiance.rollEverySeconds() <= 0) {
             throw new IllegalArgumentException("personnel: allegiance block missing or invalid");
         }
+        if (allegiance.homelessLossPerHour() < 0 || allegiance.belowDemandLossPerHour() < 0
+                || housing.belowDemandPercent() < -100 || housing.belowDemandPercent() > 0) {
+            throw new IllegalArgumentException("personnel: housing numbers invalid");
+        }
         if (ranks.isEmpty()) {
             throw new IllegalArgumentException("ranks: the ladder is empty");
         }
@@ -240,6 +253,10 @@ public final class People {
 
     public Allegiance allegiance() {
         return allegiance;
+    }
+
+    public Housing housing() {
+        return housing;
     }
 
     public RankDef rank(int rank) {

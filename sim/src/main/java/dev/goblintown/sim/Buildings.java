@@ -84,7 +84,9 @@ public final class Buildings {
             Integer defence,
             Boolean heroHome,
             Boolean unique,
-            Boolean recruits) {
+            Boolean recruits,
+            Integer rankDemandUpTo,
+            Integer outputBonusPercent) {
 
         public BuildingDef {
             capacityBonus = capacityBonus == null ? Map.of() : Map.copyOf(capacityBonus);
@@ -129,6 +131,17 @@ public final class Buildings {
         /** The hall can recruit goblins (docs/16 OQ-2). */
         public boolean canRecruit() {
             return recruits != null && recruits;
+        }
+
+        /** docs/19: the highest rank this home satisfies; every rank when
+         *  absent (and always for the hero's home). */
+        public boolean satisfies(int rank) {
+            return isHeroHome() || rankDemandUpTo == null || rank <= rankDemandUpTo;
+        }
+
+        /** docs/19: production bonus for residents at demand, percent. */
+        public int outputBonus() {
+            return outputBonusPercent == null ? 0 : outputBonusPercent;
         }
 
         /** Housing open to ordinary members: residents, not hero-only. */
@@ -301,6 +314,13 @@ public final class Buildings {
         }
         if (def.residentCount() < 0 || def.defenceValue() < 0) {
             throw new IllegalArgumentException("building " + def.id + ": negative residents/defence");
+        }
+        if ((def.rankDemandUpTo != null || def.outputBonusPercent != null) && def.residentCount() == 0) {
+            throw new IllegalArgumentException("building " + def.id + ": rank demand on a non-home");
+        }
+        if ((def.rankDemandUpTo != null && def.rankDemandUpTo < 1)
+                || (def.outputBonusPercent != null && def.outputBonusPercent < 0)) {
+            throw new IllegalArgumentException("building " + def.id + ": bad rank demand / output bonus");
         }
         for (CostEntry entry : def.cost) {
             if (entry.resource() == null || !balance.hasResource(entry.resource())) {

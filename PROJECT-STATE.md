@@ -99,7 +99,9 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    notes 1–10 approved; user checked it on the desktop and liked it. **docs/19 housing, docs/20 morale & food upkeep and docs/21 personnel
    screen APPROVED 2026-12-12.** Build in that order (docs/21 OQ-4):
    housing effects → saturation/eating/morale/births/hunting (save v9) →
-   personnel screen.
+   personnel screen. **Housing DONE 2026-12-12** (docs/19; rank demand,
+   −10 % below demand, housing drift, automatic moves; no save change);
+   notes 1–8 await approval. Next: docs/20 morale and food.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
@@ -107,7 +109,7 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
   morale, leader-group food order, hunting/retrain) and docs/21 personnel
-  screen drafted and approved; no code.
+  screen drafted and approved; docs/19 housing implemented.
 - 2026-12-12 (session 5): docs/09 maintenance approved; docs/16 personnel and
   docs/17 allegiance drafted and approved (leaders from Veteran); docs/16
   steps 1–5 implemented (members, save v6/v7, joining, digging, ranks, allegiance, maintenance);

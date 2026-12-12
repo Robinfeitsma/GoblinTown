@@ -42,11 +42,12 @@ class RanksTest {
 
     @Test
     void rankScalesOutputThroughTheRoleWeight() {
-        // Wretch 40 % → 100 + (40 − 100) × 20 % = 88 %; Hardened 310 % → 142 %
+        // Wretch 40 % → 100 + (40 − 100) × 20 % = 88 %; Hardened 310 % → 142 %,
+        // and a Hardened in a burrow is below its rank demand: × 90 % (docs/19)
         SimEngine engine = town(1, 9);
         engine.execute(new Command.AssignWorkers("gatherer", 2));
         engine.tick(1_000);
-        long expected = (woodRate() * 88 / 100 + woodRate() * 142 / 100) * 1_000;
+        long expected = (woodRate() * 88 / 100 + woodRate() * 142 * 90 / 10_000) * 1_000;
         assertThat(engine.snapshot().stockpile().get("wood")).isEqualTo(expected);
     }
 

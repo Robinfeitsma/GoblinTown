@@ -1,5 +1,5 @@
 {
-  "$comment": "Personnel table per docs/16 (joining), docs/17 (starting loyalty bands, inclusive), docs/13 (spawn-rank odds per species, weights in percent, rank number -> weight). All numbers PLACEHOLDER. 'allegiance': town rules of docs/17 (user-approved 2026-12-12): pull per hour x leader rank multiplier / 100, x kinPercent for the same species; idle loss after the grace; below desertBelow an hourly roll of desertChancePerPointPercent per point below.",
+  "$comment": "Personnel table per docs/16 (joining), docs/17 (starting loyalty bands, inclusive), docs/13 (spawn-rank odds per species, weights in percent, rank number -> weight). All numbers PLACEHOLDER. 'allegiance': town rules of docs/17 (user-approved 2026-12-12): pull per hour x leader rank multiplier / 100, x kinPercent for the same species; idle loss after the grace; below desertBelow an hourly roll of desertChancePerPointPercent per point below. 'housing' and the allegiance homeless/belowDemand fields: docs/19 (user-approved 2026-12-12): a member above its home's rankDemandUpTo works at 100 + belowDemandPercent percent and loses belowDemandLossPerHour; homeless members above rank homelessFreeUpToRank lose homelessLossPerHour.",
   "homelessDigs": "burrow",
   "wanderer": {
     "attractSeconds": 180,
@@ -72,6 +72,12 @@
     "idleLossPerHour": 1,
     "desertBelow": 20,
     "desertChancePerPointPercent": 5,
-    "rollEverySeconds": 3600
+    "rollEverySeconds": 3600,
+    "homelessLossPerHour": 1,
+    "belowDemandLossPerHour": 1,
+    "homelessFreeUpToRank": 1
+  },
+  "housing": {
+    "belowDemandPercent": -10
   }
 }
