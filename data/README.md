@@ -6,8 +6,8 @@ code change (H5) and must never appear as constants in game logic (rules/02).
 
 Present tables:
 
-- `economy.json` — **landed Phase 1, approved 2026-11-22 (docs/08)**: resources
-  + capacities, roles + per-second rates, XP/level-up tuning, and
+- `economy.json` — **landed Phase 1, approved 2026-11-22, rev. 2 2026-12-12 (docs/08)**: resources
+  + capacities, roles + per-minute rates, XP/level-up tuning, and
   `foundingSupplies` (the Phase-2a stand-in for founding map-node loot,
   docs/09 — exactly one wood camp's cost; retune when world-gen arrives),
   and `offline` (docs/11: `reportThresholdSeconds` 300,

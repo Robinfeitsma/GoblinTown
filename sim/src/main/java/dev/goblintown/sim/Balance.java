@@ -48,15 +48,16 @@ public final class Balance {
     public record RoleDef(
             String id,
             String produces,
-            long unitsPerSecond,
+            long unitsPerMinute,
             long xpPerSecond,
             long levelUpBaseXp,
             long levelUpXpGrowth) {
 
-        /** Per-tick production in Q32.32 fixed: rate·ONE/60, truncated once,
-         *  identically on every load (DR-0003). */
+        /** Per-tick production in Q32.32 fixed: rate·ONE/(60·60), truncated
+         *  once, identically on every load (DR-0003; docs/08 rev. 2: rates
+         *  are whole units per MINUTE per goblin). */
         public long amountPerTickFixed() {
-            return Fixed.fromUnits(unitsPerSecond) / TICKS_PER_SECOND;
+            return Fixed.fromUnits(unitsPerMinute) / (60L * TICKS_PER_SECOND);
         }
 
         /** Per-tick XP in Q32.32 fixed (same conversion rule). */
@@ -64,12 +65,53 @@ public final class Balance {
             return Fixed.fromUnits(xpPerSecond) / TICKS_PER_SECOND;
         }
 
-        /** XP pool at which level {@code n} completes (linear growth).
-         *  Monotonically increasing in n — required for the closed-form
-         *  level-up boundaries in {@link SimEngine#catchUp}. */
+        /**
+         * XP pool (fixed-point) at which level {@code n} completes: the
+         * CUMULATIVE cost {@code S(n) = n·base + growth·n(n−1)/2} (docs/08
+         * rev. 2, C2). Strictly increasing in n — required for the
+         * closed-form level-up boundaries in {@link SimEngine#catchUp}.
+         * Valid for {@code n < maxLevel()}.
+         */
         public long levelThresholdFixed(int level) {
-            return Fixed.fromUnits(levelUpBaseXp)
-                    + Fixed.mul(Fixed.fromUnits(levelUpXpGrowth), Fixed.fromUnits(level - 1));
+            return Fixed.fromUnits(cumulativeXpUnits(level));
+        }
+
+        /**
+         * Overflow guard (docs/08 rev. 2, C4): the first level whose
+         * cumulative cost no longer fits Q32.32 (DR-0003), capped at the
+         * engine's absolute guard. Levels stop here; XP keeps accruing.
+         */
+        public int maxLevel() {
+            long limit = Fixed.unitsFloor(Long.MAX_VALUE);
+            int lo = 1;
+            int hi = SimEngine.MAX_LEVEL;
+            if (cumulativeXpUnitsOrMax(hi - 1) <= limit) {
+                return hi;
+            }
+            // invariant: S(lo − 1) fits (S(0) = 0), S(hi − 1) does not
+            while (hi - lo > 1) {
+                int mid = (lo + hi) >>> 1;
+                if (cumulativeXpUnitsOrMax(mid - 1) <= limit) {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            return lo;
+        }
+
+        private long cumulativeXpUnits(int level) {
+            long n = level;
+            return Math.addExact(Math.multiplyExact(n, levelUpBaseXp),
+                    Math.multiplyExact(levelUpXpGrowth, n * (n - 1) / 2));
+        }
+
+        private long cumulativeXpUnitsOrMax(int level) {
+            try {
+                return cumulativeXpUnits(level);
+            } catch (ArithmeticException overflow) {
+                return Long.MAX_VALUE;
+            }
         }
     }
 
@@ -196,7 +238,7 @@ public final class Balance {
         }
         for (RoleDef role : raw.roles) {
             requireId(role.id(), "role");
-            if (role.unitsPerSecond() < 0 || role.xpPerSecond() < 0
+            if (role.unitsPerMinute() < 0 || role.xpPerSecond() < 0
                     || role.levelUpBaseXp() <= 0 || role.levelUpXpGrowth() < 0) {
                 throw new IllegalArgumentException("role " + role.id() + ": rates/thresholds out of range");
             }

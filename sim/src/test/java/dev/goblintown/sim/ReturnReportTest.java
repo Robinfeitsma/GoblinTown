@@ -59,7 +59,7 @@ class ReturnReportTest {
         // the founding camp consumed exactly the founding supply (docs/09)
         assertThat(before.stockpile().get("wood")).isZero();
 
-        int absence = 20_000;
+        int absence = 60_000; // wood fills at 45 000 ticks (docs/08 rev. 2: 12.5 min)
         engine.tick(absence);
         GameState after = engine.snapshot();
         ReturnReport report = report(before, after);
@@ -87,7 +87,7 @@ class ReturnReportTest {
     @Test
     void resourceFullBeforeTheAbsenceIsFullTheWholeAbsence() {
         SimEngine engine = staffedTown(TestSupport.SEED);
-        engine.tick(20_000); // wood is at cap from here on
+        engine.tick(50_000); // wood is at cap from here on (fills at 45 000)
         GameState before = engine.snapshot();
         engine.tick(5_000);
 
@@ -157,7 +157,7 @@ class ReturnReportTest {
     void unrelatedStatesAreRejected() {
         SimEngine engine = staffedTown(TestSupport.SEED);
         GameState early = engine.snapshot();
-        engine.tick(20_000);
+        engine.tick(60_000); // includes the wood fill at 45 000
         GameState late = engine.snapshot();
 
         assertThatThrownBy(() -> report(late, early))
@@ -166,7 +166,7 @@ class ReturnReportTest {
         // same tick count, different history (other staffing → other events)
         SimEngine other = TestSupport.townGame(TestSupport.SEED);
         other.execute(new Command.AssignWorkers("gatherer", 1));
-        other.tick(20_000);
+        other.tick(60_000); // 1 gatherer: same level-ups, no fill event
         assertThatThrownBy(() -> report(late, other.snapshot()))
                 .isInstanceOf(IllegalArgumentException.class);
     }

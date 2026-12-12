@@ -170,8 +170,9 @@ class CatchUpEquivalenceTest {
                 new Balance.ResourceDef("r1", 10),
                 new Balance.ResourceDef("r2", 100));
         raw.roles = List.of(
-                // 1 unit/tick; xp growth 1/level pins exactly ONE crossing at tick 10
-                new Balance.RoleDef("a", "r1", 60, 0, 10, 1),
+                // 1 unit/tick (3600/min); cumulative S(1)=10 → ONE crossing at
+                // tick 10 (S(2)=21 lies beyond the window)
+                new Balance.RoleDef("a", "r1", 3600, 0, 10, 1),
                 new Balance.RoleDef("b", "r2", 0, 60, 10, 1));
         Balance collision = Balance.of(raw);
 

@@ -235,7 +235,7 @@ All resolved 2026-12-12 (user: "go with the proposals").
 ## Changelog
 
 - 2026-12-12 — Step 3 implemented (`GameSession`, `GoblinTownGame` start
-  flow). Clarifications for approval: (1) `REPORT_THRESHOLD` and
+  flow). Clarifications (user-approved 2026-12-12): (1) `REPORT_THRESHOLD` and
   `ABSENCE_CAP` live in `data/economy.json` (`offline` block, seconds; H5)
   instead of code constants; (2) live ticking follows the wall clock (ticks
   due since an anchor) instead of summed frame deltas — same result at a

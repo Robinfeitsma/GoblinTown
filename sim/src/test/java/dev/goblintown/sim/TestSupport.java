@@ -80,10 +80,13 @@ final class TestSupport {
     static final List<ScenarioStep> SCENARIO = List.of(
             new ScenarioStep(new Command.Build("wood-camp"), 0),
             new ScenarioStep(new Command.AssignBuilders(CAMP_ID, 8), CAMP_COMPLETION_TICK),
-            new ScenarioStep(new Command.AssignWorkers("gatherer", 4), 12_000),
+            // docs/08 rev. 2: 4 gatherers make 72 wood/min — 450 wood for
+            // the quarry needs 22 500 ticks; 24 000 leaves 30 spare
+            new ScenarioStep(new Command.AssignWorkers("gatherer", 4), 24_000),
             new ScenarioStep(new Command.Build("stone-quarry"), 0),
             new ScenarioStep(new Command.AssignBuilders("stone-quarry-000002", 4), 1_125),
-            new ScenarioStep(new Command.AssignWorkers("miner", 4), 12_000),
+            // 30 + (1 125 + 24 000) ticks × 72/3600 = 532 wood ≥ 300 for the larder
+            new ScenarioStep(new Command.AssignWorkers("miner", 4), 24_000),
             new ScenarioStep(new Command.Build("food-larder"), 0),
             new ScenarioStep(new Command.AssignBuilders("food-larder-000003", 5), 200),
             new ScenarioStep(new Command.CancelSite("food-larder-000003"), 6_000),

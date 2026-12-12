@@ -1,80 +1,109 @@
 ---
 title: Economy Balance (Phase 1)
 status: approved
-updated: 2026-11-22
+updated: 2026-12-12
 placeholders: true
+supersedes: ../archive/08-economy-balance-v1.md
 ---
 
-# Economy Balance (Phase 1)
+# Economy Balance (Phase 1) — revision 2
 
 ## Summary
 
-This doc replaces the `PLACEHOLDER` numbers in the idle-loop formulas with a
-concrete, tunable scale chain for the Phase-1 economy (resources + worker
-roles, no buildings yet). It fixes the **unit conventions**, the **target
-pacing** (derived from the approved loop docs, not invented here), and
-**draft numbers** for Phase 1; later phases (buildings, tiers, hero aura)
-inherit the chain and fill in their own rows. Balance lives in
-`data/economy.json` (H5) — this doc is the justification and the target
-table, the JSON is the source of truth the sim loads.
+This revision corrects two errors in the approved Phase-1 economy
+([revision 1](../archive/08-economy-balance-v1.md)) that the return
+report exposed on 2026-12-12. (1) The **fill-time arithmetic** was wrong:
+4 gatherers at 3 wood/s fill 900 wood in 75 s, not ~12.5 min, so pacing
+target P1 was missed by 10×. (2) The **level curve** as implemented compares
+the never-reset XP pool with the *per-level* cost, so every level costs a
+constant +50 XP (574 level-ups per hour with 4 gatherers), and XP is pooled
+over all workers while the curve check counts *per goblin*. Pacing targets
+P1–P4, caps, building costs and the curve parameters stay; what changes is
+the rate unit and how XP turns into levels. This doc replaces revision 1
+(archived as `archive/08-economy-balance-v1.md`).
 
 ## Links
 
+- Supersedes: [Economy Balance rev. 1](../archive/08-economy-balance-v1.md)
 - Depends on: [Idle Loop & Town Economy](03-idle-loop.md) ·
   [Core Game Loop](02-core-loop.md) · [DR-0003 fixed-point](../decisions/0003-fixed-point-convention.md)
+- Related: [Buildings & Construction](09-buildings-construction.md) (costs
+  sized against caps), [Return Report](11-return-report.md) (where the
+  errors surfaced)
 - Rules: [coding rules](../rules/02-coding.md) §2 (no constants in code),
   [technical requirements](01-technical-requirements.md) H5
 
-## Pacing targets (binding, from approved docs)
+## Changes vs revision 1
+
+| # | Rev. 1 | Rev. 2 (proposal) | Why |
+|---|---|---|---|
+| C1 | Rates in whole **units per second**: gatherer 3, miner 2 | Rates in whole **units per minute**: gatherer 18, miner 12 (OQ-5) | Hits P1 with unchanged caps; whole numbers stay whole (DR-0003) |
+| C2 | Level n completes when the XP pool ≥ `base + growth·(n−1)` (implemented reading) | Level n completes when the XP pool ≥ cumulative `S(n) = n·base + growth·n(n−1)/2` | The curve check table in rev. 1 already uses `S(n)`; the implementation deviated |
+| C3 | Role XP gain = `workers × xpPerSecond` | Role XP gain = `xpPerSecond` while the role has ≥ 1 worker, else 0 (OQ-6) | The curve check counts time *per goblin*; the role level is the level of its average goblin |
+| C4 | `MAX_LEVEL` guard 1 000 000 | Guard = highest level whose `S(n)` fits Q32.32 (≈ 9 270 for base 100 / growth 50), computed at load | `S(n)` grows quadratically: 1 000 000 would overflow (DR-0003 range ≈ 2.1·10⁹ units) |
+| C5 | — | Saves: v3 → v4 migration recomputes each role's level from its XP pool (OQ-7) | Pre-revision saves hold inflated levels |
+
+## Pacing targets (binding, unchanged from rev. 1)
 
 | # | Target | Source | Value |
 |---|---|---|---|
 | P1 | 4 founding workers fill their stockpile cap while unattended | idle feel | **10–12 minutes** (return-from-breakfast scale) |
 | P2 | An average role goblin completes 2–3 level-ups during one active burst (10–20 min) | session shape, pillar 2 | 10–20 min |
-| P3 | 8 h offline leaves the player measurably richer than staying (pillar 1) | 00-game-concept | = caps full **+ continued XP** (open question OQ-2) |
+| P3 | 8 h offline leaves the player measurably richer than staying (pillar 1) | 00-game-concept | = caps full **+ continued XP** (rev. 1 OQ-2) |
 | P4 | Early founding cycle ≈ one play burst | 02-core-loop §Wipe pacing | 10–20 min |
 
-## Scale chain (the part later phases inherit)
-
-Resources → caps → rates are derived top-down from cycle targets, so every
-number has a reason:
+## Scale chain (unchanged)
 
 ```
 P4 (cycle ≈ 1 burst)  →  founding build order needs ≤ 2–3 caps of material
                       →  P1 (caps: 4 workers × per-worker rate × ~700 s)
-                      →  role rates (units/s, whole numbers)
+                      →  role rates (units/min, whole numbers)
                       →  building costs scale: first building ≈ ½ wood cap,
-                         tier gate building ≈ ½ wood + ½ stone cap   (PLACEHOLDER — buildings phase)
+                         tier gate building ≈ ½ wood + ½ stone cap
 ```
 
-### Level curve
+## Numbers — Phase 1
 
-Fixed by `Balance.RoleDef` (already implemented, DR-0003):
-`XP to complete level n = levelUpBaseXp + levelUpXpGrowth × (n − 1)`,
-cumulative `S(n) = n·base + growth·n(n−1)/2`. Linear growth keeps the
-closed-form catch-up exact (no chain of thresholds).
+Resources and caps (unchanged; `data/economy.json`, whole units):
 
-## Draft numbers — Phase 1
+| Resource | Capacity |
+|---|---|
+| food | 800 |
+| wood | 900 |
+| stone | 600 |
 
-Resources and caps (`data/economy.json`, per DR-0003 whole units):
+Roles (per assigned goblin):
 
-| Resource | Capacity (draft) | Capacity (was PLACEHOLDER) | Rationale |
-|---|---|---|---|
-| food | 800 | 500 | reserved for upkeep/consumption (later phase); sized between wood and stone |
-| wood | 900 | 500 | universal building material: 4 gatherers @ 3/s fill in ~12.5 min (P1 high end) |
-| stone | 600 | 300 | 4 miners @ 2/s fill in ~12.5 min (P1); rarer, gates tiers |
+| Role | Produces | Rate rev. 1 | Rate rev. 2 | XP | Fill check (4 goblins, from empty) |
+|---|---|---|---|---|---|
+| gatherer | wood | 3 /s (= 180 /min) | **18 /min** (0.3 /s) | 2 XP/s | 900 / (4 × 18) = **12.5 min** ✔ P1 |
+| miner | stone | 2 /s (= 120 /min) | **12 /min** (0.2 /s) | 2 XP/s | 600 / (4 × 12) = **12.5 min** ✔ P1 |
 
-Roles (per assigned goblin, whole units/second; sim converts to per-tick
-Q32.32 at load):
+Per-tick conversion (DR-0003, once at load, truncated):
+`amountPerTickFixed = fromUnits(unitsPerMinute) / (60 × TICKS_PER_SECOND)`.
+XP keeps whole XP per second (`xpPerSecond`), unchanged.
 
-| Role | Produces | Rate (draft) | XP/s | Notes |
-|---|---|---|---|---|
-| gatherer | wood | 3 (was 6) | 2 | first role, lowest tier |
-| miner | stone | 2 (was 4) | 2 | tier-gate material: slower, denser value |
+Founding check (P4) with these rates: the first wood camp is paid by the
+founding supply (450 wood, docs/09); a second 450-wood building needs
+450 / 72 per min = 6.25 min of 4 gatherers; the goblin hall (450 wood +
+300 stone) another ~6.25 min of wood in parallel with 6.25 min of stone.
+Founding through tier 1 therefore lands at roughly 15–20 min ✔ P4.
 
-### XP curve check (base 100, growth 50, XP 2/s — kept from placeholders)
+### Level curve (C2, C3)
 
-| Level completed | Cumulative XP | Time per goblin at 2 XP/s |
+- Level n → n+1 completes when the role's XP pool reaches
+  `S(n) = n·base + growth·n(n−1)/2` (whole XP; Q32.32 in the sim).
+- The pool gains `xpPerSecond` per second while the role has at least one
+  worker (any number), 0 otherwise; it is never reset.
+- XP continues while the stockpile is full (rev. 1 OQ-2, unchanged).
+- Closed-form catch-up stays exact: XP is linear in ticks between level
+  boundaries, each boundary tick is `ceil((S(n) − pool) / gainPerTick)`;
+  levels are walked one boundary at a time (≈ 30 boundaries for 8 h — O(levels),
+  never O(ticks), H2).
+
+### XP curve check (base 100, growth 50, 2 XP/s — unchanged numbers)
+
+| Level reached | Cumulative XP `S(n−1)` | Time at 2 XP/s |
 |---|---|---|
 | 2 | 100 | 50 s |
 | 5 | 700 | ~5.8 min |
@@ -82,58 +111,49 @@ Q32.32 at load):
 | 20 | 10 450 | ~87 min |
 | 30 | 23 200 | ~3.2 h |
 
-Satisfies P2 (2–3 level-ups per burst ≈ levels 5–10 by 20 min) and gives overnight runs (P3) 8+ level-ups per goblin (resolved OQ-2: XP continues at cap).
-
-### Rolled back from the placeholders
-
-Halving the role rates (6→3, 4→2) triples cap fill time into P1 territory;
-caps grew ~2× so building costs have room to live inside a cap or two. All
-draft numbers stay within `Balance` validation guards (positive rates,
-positive capacity, MAX_LEVEL ≤ 1 000 000).
+P2: the first 20-min burst is front-loaded (level 1 → ~9, 8 level-ups —
+above the 2–3 target, as in rev. 1); from the second burst on it settles at
+2–3 (e.g. 22.5 → 42.5 min: level 10 → 13) ✔. P3: overnight (8 h = 57 600 XP)
+reaches level 47 — continued growth while caps sit full ✔.
 
 ## Player-facing behavior
 
 | Trigger (what the player does) | State change | Observable outcome |
 |---|---|---|
-| Assigns goblins to a role | assignment count increases | stockpile gains `count × rate` per second (fixed-point exact) |
+| Assigns goblins to a role | assignment count increases | stockpile gains `count × rate` per minute (fixed-point exact) |
 | Stockpile reaches cap | production for that resource stops | `StockpileFull` event row in the timeline |
-| Role goblin accrues while producing | XP pool crosses threshold | `RoleLevelUp` event; level visible on the role panel |
+| A role has ≥ 1 goblin working | role XP pool grows 2 XP/s; crosses `S(level)` | `RoleLevelUp` event; level visible on the role panel |
+| Adds more goblins to a role that already has one | production rises; XP gain does not | level pace unchanged (it is the average goblin's level) |
 
 ## Edge cases
 
-- Offline: linear rates ⇒ closed-form catch-up exact (DR-0003); caps clamp
-  silently and emit `StockpileFull` once (sim behavior, unchanged here).
-- Zero assignments: Phase 1 has no government/passive production — idle with
-  zero assignments produces nothing; the buildings phase must add the
-  passive-rate table the idle-loop doc reserves.
-- Stockpile overflow: clamp + `StockpileFull` event (resolved OQ-1 above;
-  chosen before buildings make overflow a real choice).
-- Max level: engine guard 1 000 000; no soft cap designed yet (OQ-3).
+- Offline: linear rates ⇒ closed-form catch-up exact; caps clamp and emit
+  `StockpileFull` once; levels advance boundary by boundary (above).
+- Zero assignments: no production, no XP (rev. 1, unchanged).
+- Stockpile overflow: clamp + `StockpileFull` (rev. 1 OQ-1, unchanged).
+- Max level: the computed Q32.32 guard (C4); XP keeps accruing past it, no
+  more level-ups fire. Real gameplay caps remain rev. 1 OQ-3.
+- Unassigning the last goblin: XP gain stops from the next tick; pool and
+  level are kept.
 
 ## Open questions
 
-- OQ-3 — Deep-level soft cap or mastery return at high levels: deferred vs
-  level 50+ (needs role power mechanics that don't exist yet).
-- OQ-4 — Hero aura: range, strength, powerup scaling deferral (balance doc
-  later — the idle-loop doc already scopes it as a bonus).
+Resolved 2026-12-12 (user: "go with the proposals for OQ-5 to OQ-7").
 
-### Resolved by user review (2026-11-22)
-
-- OQ-1 — **Clamp + event.** Stockpile overflow is clamped; the timeline
-  emits `StockpileFull`. Zero pain in Phase 1; revisit when buildings make
-  storage a real choice.
-- OQ-2 — **XP continues while the stockpile is full.** Idling at cap still
-  levels goblins (pillar 1). The Phase-1 sim already behaves this way —
-  binding by user decision, not implementation accident.
-- Draft numbers **approved** (caps 800/900/600, rates gatherer 3 wood/s /
-  miner 2 stone/s, XP curve base 100 / growth 50). `data/economy.json` wired
-  to these values; the JSON remains the runtime source of truth (H5).
+- **OQ-5 (rate fix):** RESOLVED — rates per minute (gatherer 18, miner 12);
+  caps and building costs unchanged; `unitsPerSecond` → `unitsPerMinute`.
+- **OQ-6 (XP per goblin vs pooled):** RESOLVED — per-role XP gain,
+  independent of worker count (C3).
+- **OQ-7 (old saves):** RESOLVED — save v4; pre-v4 role levels are recomputed
+  from their XP pools in the sim's balance-aware load path
+  (`SaveCodec.load`).
+- Rev. 1 OQ-3 (deep-level soft cap) and OQ-4 (hero aura) carry over unchanged.
 
 ## Changelog
 
-- 2026-11-22 — **Approved by user review**: OQ-1 clamp+event, OQ-2 XP
-  continues at cap, draft numbers accepted. Status draft → approved;
-  `data/economy.json` wired.
-- 2026-11-22 — Initial draft: pacing targets P1–P4 derived from approved
-  docs, scale chain, Phase-1 draft numbers (caps 800/900/600, rates 3/2,
-  XP curve retained), open questions OQ-1–OQ-4.
+- 2026-12-12 — **Approved** (OQ-5–OQ-7 per proposals); revision 1 archived;
+  implemented (`data/economy.json`, `Balance.RoleDef`, `SimEngine`, save v4).
+- 2026-12-12 — Initial draft (revision 2): fill-time arithmetic fixed via
+  per-minute rates, cumulative level curve, per-role XP gain, computed
+  overflow guard, save migration; OQ-5–OQ-7 opened. Revision 1 stays
+  approved and in force until this is approved.

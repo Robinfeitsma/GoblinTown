@@ -37,8 +37,13 @@ public final class SaveCodec {
      * v3 (2026-12-12): envelope gains the optional platform field
      * {@code savedAtEpochMillis} (docs/11 OQ-2); the state shape is unchanged,
      * so v2 states load as-is with the timestamp absent.
+     * v4 (2026-12-12): docs/08 rev. 2 changes what an XP pool means for
+     * levels (cumulative curve, per-role gain); the shape is unchanged, but
+     * role levels of pre-v4 saves are recomputed from their pools by
+     * {@link #load(byte[], Balance)} — that step needs the balance table,
+     * so it cannot live in the pure JSON migration.
      */
-    public static final int SAVE_VERSION = 3;
+    public static final int SAVE_VERSION = 4;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -199,6 +204,39 @@ public final class SaveCodec {
         } catch (Exception e) {
             throw new IllegalStateException("save gzip failed", e);
         }
+    }
+
+    /**
+     * The game's load path: gzip bytes → envelope whose state is valid for
+     * {@code balance}. Applies the balance-dependent migration on top of
+     * {@link #fromGzipBytes}: saves older than v4 get every role's level
+     * recomputed from its XP pool under the docs/08 rev. 2 curve (pools are
+     * kept, the timeline history is kept). The envelope keeps its on-disk
+     * version; re-saving writes the current one.
+     */
+    public static SaveEnvelope load(byte[] gzipped, Balance balance) {
+        SaveEnvelope envelope = fromGzipBytes(gzipped);
+        if (envelope.version() >= 4) {
+            return envelope;
+        }
+        GameState s = envelope.state();
+        java.util.LinkedHashMap<String, Integer> levels = new java.util.LinkedHashMap<>(s.roleLevel());
+        for (Balance.RoleDef role : balance.roles()) {
+            Long pool = s.roleXp().get(role.id());
+            if (pool == null) {
+                continue;
+            }
+            int level = 1;
+            int max = role.maxLevel();
+            while (level < max && pool >= role.levelThresholdFixed(level)) {
+                level++;
+            }
+            levels.put(role.id(), level);
+        }
+        GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
+                levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
+                s.nextBuildingSerial());
+        return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 
     /** gzip bytes → parsed, version-checked envelope (inverse of

@@ -204,11 +204,11 @@ class HeadlessRunnerTest {
                 "--ticks", "563",
                 "--assign", "gatherer=4",
                 "--report",
-                "--catch-up", "20000"));
+                "--catch-up", "60000"));
 
         // the same span through the sim directly: counts come from the sim,
-        // the wood figures from docs/08 (4 gatherers x 3 wood/s = 12 wood/s
-        // → the 900-wood cap fills after 75 s = +00:01:15)
+        // the wood figures from docs/08 rev. 2 (4 gatherers x 18 wood/min =
+        // 72 wood/min → the 900-wood cap fills after 12.5 min = +00:12:30)
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
         SimEngine engine = SimEngine.newGame(balance, buildings, 20260211L);
@@ -217,15 +217,15 @@ class HeadlessRunnerTest {
         engine.tick(563);
         engine.execute(new Command.AssignWorkers("gatherer", 4));
         GameState before = engine.snapshot();
-        engine.catchUp(20_000);
+        engine.catchUp(60_000);
         ReturnReport report = ReturnReport.between(before, engine.snapshot(), balance, buildings);
 
-        // 20 000 ticks = 333 s → "5m" (minutes floor)
-        assertThat(output).contains("report  Away 5m · +900 wood · "
-                + report.levelUps() + " level-ups · wood full since +00:01:15\n");
+        // 60 000 ticks = 1 000 s → "16m" (minutes floor)
+        assertThat(output).contains("report  Away 16m · +900 wood · "
+                + report.levelUps() + " level-ups · wood full since +00:12:30\n");
         List<String> rows = output.lines().filter(l -> l.startsWith("row     ")).toList();
         assertThat(rows).hasSize(report.events().size());
-        assertThat(rows).contains("row     +00:01:15  wood storage full");
+        assertThat(rows).contains("row     +00:12:30  wood storage full");
         // the report never changes the run itself: hash as without --report
         String plain = run(withTables(
                 "--seed", "20260211",
@@ -233,7 +233,7 @@ class HeadlessRunnerTest {
                 "--build-assign", "wood-camp-000001=8",
                 "--ticks", "563",
                 "--assign", "gatherer=4",
-                "--catch-up", "20000"));
+                "--catch-up", "60000"));
         assertThat(hashOf(output)).isEqualTo(hashOf(plain));
     }
 

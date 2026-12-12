@@ -69,7 +69,7 @@ class SaveRoundTripTest {
         SaveCodec.SaveEnvelope envelope = SaveCodec.fromCanonicalJson(
                 SaveCodec.toCanonicalJson(engine.snapshot()));
         assertThat(envelope.version()).isEqualTo(SaveCodec.SAVE_VERSION);
-        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(3); // v3 = envelope timestamp (docs/11)
+        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(4); // v4 = docs/08 rev. 2 level recompute
         assertThat(envelope.savedAtEpochMillis()).isNull();
     }
 
@@ -220,7 +220,7 @@ class SaveRoundTripTest {
     void eventsSurviveTheRoundTrip() {
         SimEngine engine = TestSupport.newGame(TestSupport.SEED);
         engine.execute(new Command.AssignWorkers("gatherer", 25));
-        engine.tick(2_000); // guaranteed: wood capped, levels gained
+        engine.tick(10_000); // 25 × 18/min caps wood at 7 200; level 2 at 3 000
         assertThat(engine.snapshot().events()).isNotEmpty();
 
         String json = SaveCodec.toCanonicalJson(engine.snapshot());

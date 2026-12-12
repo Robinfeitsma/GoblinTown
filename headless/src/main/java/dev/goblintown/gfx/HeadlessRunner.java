@@ -111,7 +111,7 @@ final class HeadlessRunner {
             SimEngine engine;
             if (loadPath != null) {
                 engine = new SimEngine(balance, buildings,
-                        SaveCodec.fromGzipBytes(Files.readAllBytes(loadPath)).state());
+                        SaveCodec.load(Files.readAllBytes(loadPath), balance).state());
                 out.println("loaded " + loadPath);
             } else {
                 engine = SimEngine.newGame(balance, buildings, seed);

@@ -297,15 +297,18 @@ public final class SimEngine {
         construct();
     }
 
+    /** docs/08 rev. 2 (C3): a role with ≥ 1 worker gains xpPerSecond — the
+     *  role level is its average goblin's level, independent of headcount. */
     private void accrueXp(Balance.RoleDef role, int workers) {
-        long gain = (long) workers * role.xpPerTickFixed();
+        long gain = workers > 0 ? role.xpPerTickFixed() : 0;
         if (gain == 0) {
             return;
         }
         long xp = roleXp.get(role.id()) + gain;
         roleXp.put(role.id(), xp);
         int level = roleLevel.get(role.id());
-        while (level < MAX_LEVEL && xp >= role.levelThresholdFixed(level)) {
+        int maxLevel = maxLevel(role);
+        while (level < maxLevel && xp >= role.levelThresholdFixed(level)) {
             level++;
             events.add(new SimEvent.RoleLevelUp(tick, role.id(), level));
         }
@@ -370,22 +373,26 @@ public final class SimEngine {
      * (the tick increments before XP accrues).
      */
     private void solveLevelUps(Balance.RoleDef role, int workers, long startTick, int ticks) {
-        long gainPerTick = (long) workers * role.xpPerTickFixed();
+        long gainPerTick = workers > 0 ? role.xpPerTickFixed() : 0; // C3, mirrors accrueXp
         long xp = roleXp.get(role.id());
         int level = roleLevel.get(role.id());
+        int maxLevel = maxLevel(role);
         if (gainPerTick > 0) {
             long consumed = 0;
             long remaining = ticks;
-            long threshold = role.levelThresholdFixed(level);
+            long threshold = level < maxLevel ? role.levelThresholdFixed(level) : Long.MAX_VALUE;
             while (true) {
-                if (level >= MAX_LEVEL || xp >= threshold) {
-                    if (level >= MAX_LEVEL) {
-                        break; // guard, see MAX_LEVEL — mirrors accrueXp
+                if (level >= maxLevel || xp >= threshold) {
+                    if (level >= maxLevel) {
+                        // guard (Balance.RoleDef#maxLevel) — mirrors accrueXp;
+                        // XP still accrues for the rest of the segment
+                        xp += gainPerTick * remaining;
+                        break;
                     }
                     level++;
                     roleLevel.put(role.id(), level);
                     events.add(new SimEvent.RoleLevelUp(startTick + consumed, role.id(), level));
-                    threshold = role.levelThresholdFixed(level);
+                    threshold = level < maxLevel ? role.levelThresholdFixed(level) : Long.MAX_VALUE;
                     continue;
                 }
                 if (remaining == 0) {
@@ -586,6 +593,13 @@ public final class SimEngine {
     }
 
     // ------------------------------------------------------------------
+
+    /** Per-role level guard, computed once per engine (docs/08 rev. 2, C4). */
+    private int maxLevel(Balance.RoleDef role) {
+        return maxLevels.computeIfAbsent(role.id(), id -> role.maxLevel());
+    }
+
+    private final Map<String, Integer> maxLevels = new HashMap<>();
 
     /** Base cap + completed capacity bonuses (fixed-point), cached. */
     private long effectiveCap(String resourceId) {

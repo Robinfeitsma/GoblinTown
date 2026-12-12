@@ -143,12 +143,12 @@ class BuildingSimTest {
     @Test
     void quarryFundsCompletesOnItsDerivedTickAndHostsMiners() {
         // Fund the quarry via the game's own economy: camp complete → 4
-        // gatherers → cap 900 in ~26s → afford the 450-wood quarry (the
+        // gatherers → cap 900 in 12.5 min (docs/08 rev. 2) → afford the 450-wood quarry (the
         // DeterminismSmokeTest scenario runs the same flow; here we pin the
         // derived construction + hosting numbers, not the hashes).
         SimEngine engine = TestSupport.townGame(TestSupport.SEED);
         engine.execute(new Command.AssignWorkers("gatherer", 4));
-        engine.tick(12_000); // wood hits its 900 cap long before this
+        engine.tick(54_000); // wood hits its 900 cap at 45 000 ticks (12.5 min)
         engine.execute(new Command.Build("stone-quarry")); // id: zero-padded serial
         assertThat(engine.snapshot().buildings().get(1).id())
                 .isEqualTo("stone-quarry-000002");
@@ -203,12 +203,12 @@ class BuildingSimTest {
     // ---------------------------------------------------------------
 
     /** Balance: one resource ("food", cap 10), one role producing 1/tick
-     *  exactly (unitsPerSecond 60), no XP growth, founding supply 8. */
+     *  exactly (unitsPerMinute 3600), no XP growth, founding supply 8. */
     private static Balance tinyBalance() {
         Balance.Raw raw = new Balance.Raw();
         raw.resources = List.of(new Balance.ResourceDef("food", 10L));
         raw.roles = List.of(new Balance.RoleDef(
-                "forager", "food", 60L, 0L, 100L, 0L));
+                "forager", "food", 3600L, 0L, 100L, 0L));
         raw.foundingSupplies = Map.of("food", 8L);
         return Balance.of(raw);
     }

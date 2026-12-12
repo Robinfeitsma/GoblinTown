@@ -17,23 +17,18 @@ and pointers, never replaces the docs themselves.
 | Phase | Status |
 |---|---|
 | Design docs 00–07 (concept, requirements, loops, runs, world, architecture, stack) | approved |
-| docs/08 economy balance (caps 800/900/600, gatherer 3 wood/s, miner 2 stone/s, XP 100/50 + 120/60) | approved + wired in `data/economy.json` |
+| docs/08 economy balance rev. 2 (caps 800/900/600, gatherer 18 wood/min, miner 12 stone/min, cumulative XP curve 100/50 + 120/60, per-role XP; rev. 1 archived) | approved + implemented (save v4) |
 | docs/09 buildings & construction (abstract slots Phase 2a, upfront cost, full refund on cancel) | approved + implemented in `:sim` |
 | docs/10 UI shell & plan overlay (screens, input→command boundary, `IsoGrid`, plan-overlay fixture) | approved + implemented in `:core` |
 | docs/11 return report (report model, absence→ticks, save v3 timestamp, desktop persistence) | approved; steps 1–3 DONE (ReturnReport, save v3, `--report`, desktop save/load/live ticking); step 4 ReturnReportView pending |
 | Stack (DR-0001): libGDX + Java 17 release target, Q32.32 sim math (DR-0003) | approved; validations 1–4 PASS (recorded in decisions/0001; v4 frame budget not measured) |
 | GitHub | https://github.com/Robinfeitsma/GoblinTown (public), branch `main`, REMOTE MANDATORY: push after every commit |
 
-Tests: 91 green repo-wide (`./gradlew check`). Golden seeds in
-`sim/src/test/resources/golden-seeds.txt` (5 seeds; every PR extends it).
+Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
+`sim/src/test/resources/golden-seeds.txt` (6 seeds; every PR extends it).
 
 ## Awaiting user action (NOT agent work)
 
-- **docs/08 revision 2 review** (`docs/08-economy-balance-v2.md`, draft):
-  fixes the level-up pacing bug (cumulative S(n), per-role XP) and the P1
-  fill-time arithmetic (per-minute rates 18/12). Decide OQ-5 (rate fix),
-  OQ-6 (XP per role vs pooled), OQ-7 (save v4 migration). Code + data
-  unchanged until approved.
 - **foundingSupplies ratification** (optional): `data/economy.json` has
   `"foundingSupplies": {"food":0,"wood":450,"stone":0}` — agent-introduced
   deadlock-breaker (first building costs 450 wood); a stand-in for founding
@@ -97,7 +92,7 @@ Tests: 91 green repo-wide (`./gradlew check`). Golden seeds in
   docs/11 return report drafted + approved (OQs per proposals);
   `:sim` ReturnReport + save v3 envelope timestamp + `:headless --report`
   + desktop persistence (docs/11 step 3); README cmd 7 fixed; docs/08 rev. 2
-  drafted (91 tests).
+  drafted, approved + implemented (save v4; 99 tests).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).

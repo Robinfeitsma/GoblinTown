@@ -84,6 +84,10 @@ migration (v→v+1), never a logic edit.
   (`unitsPerSecond`); the sim converts to per-tick fixed once at load:
   `per-tick = unitsPerSecond * ONE / 60` (`TICKS_PER_SECOND = 60` is a
   save-version constant per DR-0001; changing it is a migration).
+  *Note 2026-12-12:* docs/08 rev. 2 moved role rates to whole units per
+  **minute** (`unitsPerMinute`, per-tick = `unitsPerMinute * ONE / 3600`) so
+  slower rates stay whole numbers; the convention itself (Q32.32, truncate
+  once at load) is unchanged.
 - Overflow: 32 integer bits hold ±2,147,483,647 units — any balance or
   runtime amount beyond that is a data problem, guarded by validation
   (the `Balance` loader rejects caps/rates implying overflow at load).
@@ -92,6 +96,8 @@ migration (v→v+1), never a logic edit.
 
 ## Changelog
 
+- 2026-12-12 — Note: role rates are per minute since docs/08 rev. 2
+  (convention unchanged).
 - 2026-11-22 — **Approved** by the user (explicit confirmation).
 - 2026-11-22 — Initial draft, submitted for review together with the Phase-1
   tick-economy skeleton it unblocks.

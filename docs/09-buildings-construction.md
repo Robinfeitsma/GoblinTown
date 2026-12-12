@@ -132,6 +132,12 @@ known re-recruit instantly; new tier roles enter the recruit list.
 
 ## Player economy check (recompute after wiring, rules/03 expected values)
 
+> **Note 2026-12-12:** the figures below used the revision-1 rates and repeat
+> its 10× slip (450 ÷ 12 wood/s is 37.5 s, but P1 intends minutes). Current
+> figures: [docs/08 rev. 2 §Numbers](08-economy-balance.md) — with 72 wood/min
+> from 4 gatherers a 450-wood building takes 6.25 min, founding through tier 1
+> roughly 15–20 min (P4 still holds).
+
 With docs/08 rates (4 gatherers @ 3 wood/s): wood camp paid in
 450 ÷ 12 ≈ 37.5 s of fill time; hall ≈ 62.5 s wood + 50 s stone (2 miners).
 Full founding build order (1–4) ≈ 4 caps of material ≈ **one 10–20 min
@@ -158,6 +164,9 @@ values in construction-acceptance tests when wired.
 
 ## Changelog
 
+- 2026-12-12 — Note added to §Player economy check: figures superseded by
+  docs/08 rev. 2 (per-minute rates); `passive.unitsPerSecond` (reserved,
+  unimplemented) will follow the per-minute unit when it lands.
 - 2026-11-22 — **Approved by user review**: OQ-1 abstract slots, OQ-2 full
   refund, OQ-3 numbers confirmed; worker accounting clarified (pool
   cross-check deferred to recruitment phase). Status draft → approved.

@@ -81,7 +81,8 @@ class TickEconomyTest {
         Balance balance = TestSupport.balance();
         Balance.RoleDef miner = balance.role("miner");
         int workers = 3;
-        long gain = (long) workers * miner.xpPerTickFixed();
+        // docs/08 rev. 2 (C3): XP gain is per role, independent of headcount
+        long gain = miner.xpPerTickFixed();
 
         SimEngine engine = TestSupport.newGame(TestSupport.SEED);
         engine.execute(new Command.AssignWorkers("miner", workers));
@@ -120,11 +121,10 @@ class TickEconomyTest {
     @Test
     void rateConversionMatchesDesignDocStructure() {
         Balance balance = TestSupport.balance();
-        // docs/03 §Formulas / docs/08 (approved): per-tick = whole-units-per-
-        // second / 60, truncated once at load (DR-0003) — the sim never
-        // re-derives it per tick.
+        // docs/08 rev. 2: per-tick = whole-units-per-MINUTE / (60 × 60),
+        // truncated once at load (DR-0003) — never re-derived per tick.
         assertThat(balance.role("gatherer").amountPerTickFixed())
-                .isEqualTo(Fixed.fromUnits(3) / Balance.TICKS_PER_SECOND);
+                .isEqualTo(Fixed.fromUnits(18) / (60L * Balance.TICKS_PER_SECOND));
         assertThat(balance.resource("stone").capFixed())
                 .isEqualTo(Fixed.fromUnits(600));
     }

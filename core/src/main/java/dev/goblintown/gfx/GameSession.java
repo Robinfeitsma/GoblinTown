@@ -83,7 +83,7 @@ final class GameSession {
         }
         SaveCodec.SaveEnvelope envelope;
         try {
-            envelope = SaveCodec.fromGzipBytes(Files.readAllBytes(savePath));
+            envelope = SaveCodec.load(Files.readAllBytes(savePath), balance);
         } catch (IOException e) {
             throw new UncheckedIOException("cannot read save " + savePath, e);
         }
