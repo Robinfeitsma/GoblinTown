@@ -122,12 +122,16 @@ and numbers (`PLACEHOLDER`), awaiting approval:
    leader's rank multiplier ÷ 100** (the hero as a Grunt: +1/h; an Elite
    leader: +2.6/h), **×1.5 when leader and follower share a species**.
    It stops at +100.
-3. **Idle too long:** a member with no job for more than **1 hour** loses
-   **2 per hour** while it stays idle, before the pull is added (net
-   −0.5/h under a goblin hero). Homelessness and rank demands add their
-   drift with the housing effects.
-4. **Desertion:** below **+20** a member deserts on that tick, taking its
-   followers (and theirs) with it, whatever their own alignment. They
+3. **Idle too long** (user, 2026-12-12: slower): a member with no job for
+   more than **1 hour** loses **1 per hour** while it stays idle (net
+   +0.5/h under a goblin hero: idling slows the pull, it never causes
+   desertion by itself). Homelessness and rank demands add their drift
+   with the housing effects.
+4. **Desertion is rolled** (user, 2026-12-12): a member below **+20** does
+   not leave at once. Every full hour it stays below +20 it rolls (seeded):
+   chance **5 % per point below +20** (at +19: 5 %, at +10: 50 %, at 0 or
+   less: 100 %). On a hit it deserts, taking its followers (and theirs)
+   with it, whatever their own alignment. They
    leave the town: jobs and homes free up (a freed home slot draws a
    wanderer again). They are kept in a **deserters** list so diplomacy
    can win them back later. The hero never deserts.
@@ -135,7 +139,7 @@ and numbers (`PLACEHOLDER`), awaiting approval:
    (or `<name> deserted`) and headline part "N deserted".
 6. **Determinism:** every rate is constant between events; new catch-up
    boundaries are the tick a member's idle hour runs out, reaches +100,
-   or drops below +20. Alignment drifts in Q32.32 (the stored counter is
+   drops below +20, or reaches a desertion roll. Alignment drifts in Q32.32 (the stored counter is
    its floor, OQ-3 scale).
 
 ### Offline and determinism
@@ -184,6 +188,8 @@ and numbers (`PLACEHOLDER`), awaiting approval:
 
 ## Changelog
 
+- 2026-12-12 — Step-4 proposal: idle drift slowed to −1/h; desertion rolled hourly
+  below +20 (user direction; chance proposed).
 - 2026-12-12 — Town rules for the first implementation (docs/16 step 4) proposed:
   leaders, pull, idle drift, desertion, report; awaiting approval.
 - 2026-12-12 — Leaders from Veteran (7), (rank − 6) × 3 followers (user-approved;
