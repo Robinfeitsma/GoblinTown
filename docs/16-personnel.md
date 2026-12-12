@@ -134,11 +134,21 @@ roleRate = Σ over members working the role:
 - Capacity rules unchanged (slots, builder pool); maintenance auto-assigns
   idle builders (docs/09 §Maintenance), now per member.
 
-### Wipe
+### Wipe (OQ-5)
 
-Per docs/02 L4: town members are lost with the town; the hero and earned
-followers persist. Proposal: every member is a town member unless it is a
-follower (followers are designed with the run system) (OQ-5).
+docs/02 L4 deletes the town; its members are not simply lost:
+
+- **Killed** members are gone: those who die in the run or event that
+  caused the wipe, and those killed **off screen** — a seeded roll per
+  surviving town member at the wipe, death chance 50 % `PLACEHOLDER`.
+- Every other member **scatters**: it joins a persistent **scattered pool**
+  with its rank, class, renown and marks (job and home are cleared).
+- In later foundings scattered members come back **first**: a free home
+  slot draws a scattered member before a new wanderer (oldest first,
+  deterministic), and some appear as rescues on runs (run system).
+- The hero and earned followers persist as before.
+- Consequence: docs/02's persistent layer gains "scattered members" on
+  approval.
 
 ### Save
 
@@ -171,7 +181,9 @@ follower (followers are designed with the run system) (OQ-5).
 - **OQ-3 (housing limit):** RESOLVED 2026-12-12 — recruits may arrive
   homeless and dig a burrow first.
 - **OQ-4 (births):** RESOLVED 2026-12-12 — later, together with morale.
-- **OQ-5 (wipe):** all non-followers lost — confirm.
+- **OQ-5 (wipe):** RESOLVED 2026-12-12 — members not killed (in the run
+  or off screen) scatter and return as wanderers or rescues in later
+  foundings, keeping rank and class.
 - **OQ-6 (migration):** as proposed above?
 - **OQ-7 (upkeep):** do members eat (food upkeep) in this phase, or later?
 - **OQ-8 (names):** seeded goblin names from a name table — now or later?
@@ -180,6 +192,7 @@ follower (followers are designed with the run system) (OQ-5).
 
 ## Changelog
 
+- 2026-12-12 — OQ-5 resolved: wipe scatters members; they return as wanderers/rescues.
 - 2026-12-12 — OQ-4 resolved: births come later with morale.
 - 2026-12-12 — OQ-3 resolved: recruits may arrive homeless.
 - 2026-12-12 — OQ-2 resolved: joining by homes (free), hall (food), rescue (runs).
