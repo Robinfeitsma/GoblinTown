@@ -95,8 +95,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    docs/11 MemberJoined row await approval. **Step 3 DONE 2026-12-12** (ranks, renown,
    promotions; 172 tests green); step-3 notes 1–7 await approval. **Step 4 DONE 2026-12-12**
    (allegiance town rules; save v8); step-4 notes 1–6 await approval. **Step 5 DONE 2026-12-12**
-   (maintenance, docs/09); its notes 1–9 await approval. Next: the
-   construction screen.
+   (maintenance, docs/09; notes approved). Next: the construction
+   screen — docs/18 drafted 2026-12-12, OQ-1–4 open.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
