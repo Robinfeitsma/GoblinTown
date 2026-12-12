@@ -104,10 +104,14 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
 | Binder class | Binds | Species `PLACEHOLDER` | Role |
 |---|---|---|---|
 | **Beastmaster** | wild beasts | goblin, orc | warrior |
-| **Necromancer** | undead (bodies) | goblin | warrior |
-| **Shaman** (existing, docs/14) | spirits (bodiless) | goblin, orc, troll | warrior (healer) |
-| **Demonsinger** | elder entities | goblin, troll | warrior |
+| **Necromancer** | undead (bodies) | goblin | **mystic** |
+| **Shaman** (moves from warrior, docs/14) | spirits (bodiless); keeps healing and wards | goblin, orc, troll | **mystic** |
+| **Demonsinger** | elder entities | goblin, troll | **mystic** |
 
+- **Mystic** is a new role (OQ-3): the casters — Necromancer, Shaman and
+  Demonsinger. Mystics fight in squads; their town work (e.g. rituals,
+  research) is designed later. Species that can be mystics: goblin, orc,
+  troll (per class as in the table).
 - A binding is attempted when the binder's squad defeats a bindable
   creature in a run; success chance falls with the creature's rank above the
   binder's (`PLACEHOLDER`: 50 % at equal rank, −15 % per rank above).
@@ -140,18 +144,22 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
   day/night cycle on the surface (12 h + 12 h `PLACEHOLDER`).
 - **OQ-2 (spirits vs undead):** RESOLVED 2026-12-12 — the existing
   **Shaman** (docs/14) binds spirits; the Necromancer binds undead only.
-- **OQ-3 (binder species and role):** the table above — keep? And are
-  binders warrior classes, or a new mystic role?
+- **OQ-3 (binder species and role):** RESOLVED 2026-12-12 — a new
+  **mystic** role holds Necromancer, Shaman (moved from warrior) and
+  Demonsinger; Beastmaster stays a warrior class. Species as in the table.
 - **OQ-4 (binding limits):** one bound creature per binder, never above the
   binder's rank minus one — keep?
 - **OQ-5 (Demonsinger risk):** can a bound elder entity break free (e.g. if
   its binder is defeated, it turns on the squad)?
-- **OQ-6 (approval consequences):** on approval, docs/14 gains Beastmaster,
-  Necromancer and Demonsinger, and the Shaman's kit gains spirit binding; the glossary gains Natural forces, Kind,
+- **OQ-6 (approval consequences):** on approval, docs/14 gains the mystic role
+  (Necromancer, Demonsinger, Shaman moved from warrior with spirit binding)
+  and the Beastmaster warrior class; docs/13's roles table gains mystic
+  (goblin, orc, troll); the glossary gains Natural forces, Kind,
   Stance, Light level, Binder.
 
 ## Changelog
 
+- 2026-12-12 — OQ-3 resolved: new mystic role (Necromancer, Shaman, Demonsinger).
 - 2026-12-12 — OQ-2 resolved: Shaman binds spirits; Necromancer undead only.
 - 2026-12-12 — OQ-1 resolved: tick-based day/night cycle on the surface.
 - 2026-12-12 — Initial draft: four kinds (beasts, elder entities,
