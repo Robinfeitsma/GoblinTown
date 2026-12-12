@@ -11,7 +11,7 @@ supersedes:
 ## Summary
 
 A **role** says broadly what a character does (gatherer, miner, builder,
-warrior, hauler); a **class** says how it does it. Every role splits into
+warrior, hauler, healer); a **class** says how it does it. Every role splits into
 2–4 classes — a Woodcutter and a Forager are both gatherers, a Shieldbearer
 and a Berserker are both warriors. A character's class is **rolled at
 spawn** (seeded, odds per species, like its rank), and it shapes town
@@ -59,11 +59,30 @@ at once (**multiclass**) exists but is very rare.
 | warrior | **Skirmisher** | — | fast, flanks, hits the weakest | goblin |
 | warrior | **Slinger** | — | ranged attacks | goblin, orc |
 | warrior | **Siegebreaker** | — | smashes structures and large foes | troll |
+| warrior (healer) | **Bonesetter** | — | heals wounds in combat, fewer deaths | goblin, orc |
+| warrior (healer) | **Shaman** | — | heals and wards (damage shields) | goblin, orc, troll |
+| warrior (leader) | **Warchief** | — | buffs nearby allies' attack; fewer panics | orc, troll |
+| warrior (leader) | **Banner-bearer** | — | allies near the banner don't flee, recover faster | goblin, orc |
+| warrior (leader) | **Drummer** | — | squad acts faster, abilities last longer | goblin, orc |
+| warrior (leader) | **Tactician** | — | +1 standing order or contingency slot in the run plan (docs/04) | goblin |
+| warrior (hybrid) | **Warpriest** | — | fighter + healer: fights in the front line, heals neighbours | orc, troll |
+| warrior (hybrid) | **Battle-shaman** | — | healer + leader: heals and rallies (morale) | goblin, orc |
+| warrior (hybrid) | **Captain** | — | fighter + leader: fights and commands | goblin, orc, troll |
+| healer | **Herbalist** | brews remedies: wounded recover faster in town | — | goblin, orc |
+| healer | **Wound-tender** | shortens the gravely-wounded cycle (docs/04) | — | goblin, orc |
 | hauler (future) | **Packbearer** | — | carries more loot out of runs | goblin, troll |
 | hauler (future) | **Runner** | faster deliveries (future logistics) | carries messages/reinforcement calls | goblin |
 
 Classes without a combat kit still fight with their role's baseline
 stance; every species can fight (docs/13).
+
+**Healers** exist twice (user decision): as warrior classes that heal in
+combat, and as a new town role, **healer**, that treats wounded characters
+between runs. **Leaders** are warrior classes that strengthen the squad
+around them. **Hybrid classes** blend two kits into one named class; they
+are rarer spawn rolls than single classes (one third of a single class's
+odds, `PLACEHOLDER`) and are not multiclassing — a hybrid is one class with
+a blended kit, a multiclass holds two full classes.
 
 ### Spawn roll
 
@@ -127,8 +146,12 @@ stance; every species can fight (docs/13).
 - **OQ-1 (class vs. free assignment):** RESOLVED 2026-12-12 — the class is
   the character's **calling**: it can be assigned to any role its species
   can work, but the class bonus applies only in its calling's role.
-- **OQ-2 (class names and list):** the table above — keep, rename, add or
-  remove classes?
+- **OQ-2 (class names and list):** RESOLVED 2026-12-12 — the list plus
+  healer, leadership and hybrid classes (user additions): Bonesetter,
+  Shaman, Warchief, Banner-bearer, Drummer, Tactician, Warpriest,
+  Battle-shaman, Captain; and a new town role **healer** (Herbalist,
+  Wound-tender). On approval, docs/13's roles-per-species table gains the
+  healer role (goblin, orc).
 - **OQ-3 (class progress):** is there progress inside a class (e.g. a class
   level or class-only marks) that a retrain resets? Proposal: no separate
   class level; a retrain only changes the class (marks stay, already drawn).
@@ -143,6 +166,8 @@ stance; every species can fight (docs/13).
 
 ## Changelog
 
+- 2026-12-12 — OQ-2 resolved: healer, leader and hybrid warrior classes added;
+  new town role healer (Herbalist, Wound-tender).
 - 2026-12-12 — OQ-1 resolved: class = calling; bonus only in its own role.
 - 2026-12-12 — Initial draft: classes under every role, rolled at spawn per
   species, effects on town output, combat kits, mark pools and species fit,
