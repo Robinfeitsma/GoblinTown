@@ -1,6 +1,6 @@
 ---
 title: Classes
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -183,6 +183,7 @@ normal rule.
 
 ## Changelog
 
+- 2026-12-12 — **Approved** (OQ-1–OQ-6 resolved); docs/13 roles table and glossary updated.
 - 2026-12-12 — OQ-6 resolved: Forager's food rate lands with the upkeep phase.
 - 2026-12-12 — OQ-5 resolved: hero picks main + second class at start, more at
   rank milestones.

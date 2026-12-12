@@ -95,6 +95,10 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 - **Highfolk** — the other side: dwarves, humans and elves, more common the higher the tribe climbs.
 - **Independent tribe** — an orc or troll tribe outside the player's tribe: a rival to raid or conquer, or an ally.
 - **Alliance** — a pact with an independent tribe that sends members over time; a wipe weakens it by one level but never ends it.
+- **Class** — how a character does its role (e.g. Woodcutter under gatherer, Shieldbearer under warrior); rolled at spawn, retrainable at a cost (docs/14).
+- **Calling** — the role a character's class belongs to; the class bonus applies only there.
+- **Hybrid class** — one class with a blended kit of two kinds (e.g. Warpriest: fighter + healer).
+- **Multiclass** — a very rare character holding two full classes at once (the hero always does).
 - **Role knowledge** — meta-permanent record that a role has been unlocked; survives wipes.
 - **Town layer** — the reset layer: buildings, layout, stockpile, squad goblins.
 - **Wipe** — deletion of the town layer after a failed run or voluntary migration.
@@ -105,6 +109,7 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 
 ## Changelog
 
+- 2026-12-12 — Glossary: Class, Calling, Hybrid class, Multiclass added (docs/14, user-approved).
 - 2026-12-12 — Glossary: Rank lists 15 ranks; Species, Side, Deepkin, Highfolk, Independent tribe, Alliance added (docs/12 rev. 2, docs/13; user-approved).
 - 2026-12-12 — Glossary: "Role" no longer says goblins are interchangeable; "Rank" added (docs/12, user-approved).
 - 2026-12-12 — Glossary: "Earned follower" added (replaces "high-rank follower", docs/12 OQ-2, user-approved).

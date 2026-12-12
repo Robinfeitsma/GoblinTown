@@ -105,11 +105,11 @@ can do the role), fight in squads and earn renown like goblins.
 
 Roles per species (OQ-3, a **starting set** — extended as roles are added):
 
-| Species | gatherer | miner | builder | warrior | hauler (future) |
-|---|---|---|---|---|---|
-| Goblin | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Orc | — | ✔ | ✔ | ✔ | — |
-| Troll | — | — | ✔ | ✔ | ✔ |
+| Species | gatherer | miner | builder | warrior | hauler (future) | healer (docs/14) |
+|---|---|---|---|---|---|---|
+| Goblin | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Orc | — | ✔ | ✔ | ✔ | — | ✔ |
+| Troll | — | — | ✔ | ✔ | ✔ | — |
 
 Every species can fight in a squad regardless of its town role.
 
@@ -184,6 +184,7 @@ earn marks.
 
 ## Changelog
 
+- 2026-12-12 — Roles table gains the healer role (goblin, orc) from docs/14 (user-approved).
 - 2026-12-12 — **Approved** (OQ-1–OQ-6 resolved). User plans further refinements.
 - 2026-12-12 — OQ-5 resolved: Highfolk do not join (revisit with docs/05 V3).
 - 2026-12-12 — OQ-4 resolved: wipes weaken alliances one level, never end them.
