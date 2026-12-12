@@ -29,10 +29,11 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **docs/12 character ranks review** (draft): OQ-1 role goblins individual
-  only in the squad?, OQ-2 rename docs/04 "high-rank follower" → "earned
-  follower"?, OQ-3 enemy promotion, OQ-4 player cap at Warlord?, OQ-5 rank
-  names. Implementation waits for the run-system sim phase.
+- **docs/12 character ranks**: all OQs resolved 2026-12-12 (every goblin
+  ranked; "earned follower" rename done; enemies climb; Warlord cap, hero to
+  Dread; names kept; rank weighted per role for production/combat; renown
+  trickle from work). Awaiting approval of the doc itself. Implementation
+  waits for the run-system sim phase (and per-goblin state).
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -64,6 +65,8 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Deferred (deliberately, per resolved docs — do not "fix" silently)
 
+- DR-0001 validation 4 frame budget (60 fps during cursor stress) — measured
+  with the real plan UI in the run-system phase (user decision 2026-12-12).
 - `town-tiers.json` — tier CONTENT comes with the tiers phase (tier itself
   is already derived from `grantsTier` of completed buildings).
 - Builder population is unbounded — bounded by the recruitment phase
@@ -93,7 +96,8 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
   `:sim` ReturnReport + save v3 envelope timestamp + `:headless --report`
   + desktop persistence (docs/11 step 3); README cmd 7 fixed; docs/08 rev. 2
   drafted, approved + implemented (save v4; 99 tests); docs/12 character
-  ranks drafted (inspired by an online-RPG rank ladder).
+  ranks drafted, OQ-1–OQ-7 resolved with the user; foundingSupplies ratified;
+  validation-4 frame budget deferred.
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).

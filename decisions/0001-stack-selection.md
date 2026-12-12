@@ -62,6 +62,8 @@ the original recommendation converts from *gate* to *first validation tasks*
    (`PlanOverlayFixtureTest`, `IsoGridTest`). Frame budget during the
    cursor-move stress was **not measured**: the fixture prints no frame
    stats (unlike the horde fixture); no slowdown was reported.
+   Frame-budget measurement **deferred** by the user (2026-12-12) to the
+   run-system phase, when the real plan UI replaces the fixture.
 
 ## Rationale
 
@@ -89,6 +91,7 @@ scene2d covers the widget-y parts (reports, menus, loadouts).
 
 ## Changelog
 
+- 2026-12-12 — Validation 4 frame budget deferred to the run-system phase (user decision).
 - 2026-12-12 — Validation 4 result recorded (on-GPU visual/interaction
   PASS; frame budget not measured).
 - 2026-02-11 — Approved: user selected libGDX + Java, overriding the
