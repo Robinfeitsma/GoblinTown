@@ -29,6 +29,12 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/12 character ranks review** (draft): OQ-1 role goblins individual
+  only in the squad?, OQ-2 rename docs/04 "high-rank follower" → "earned
+  follower"?, OQ-3 enemy promotion, OQ-4 player cap at Warlord?, OQ-5 rank
+  names. Implementation waits for the run-system sim phase.
+- **docs/09 + DR-0003 notes** (rev.-2 rate notes added 2026-12-12) await
+  user acknowledgement.
 - **foundingSupplies ratification** (optional): `data/economy.json` has
   `"foundingSupplies": {"food":0,"wood":450,"stone":0}` — agent-introduced
   deadlock-breaker (first building costs 450 wood); a stand-in for founding
@@ -92,7 +98,8 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
   docs/11 return report drafted + approved (OQs per proposals);
   `:sim` ReturnReport + save v3 envelope timestamp + `:headless --report`
   + desktop persistence (docs/11 step 3); README cmd 7 fixed; docs/08 rev. 2
-  drafted, approved + implemented (save v4; 99 tests).
+  drafted, approved + implemented (save v4; 99 tests); docs/12 character
+  ranks drafted (inspired by an online-RPG rank ladder).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).
