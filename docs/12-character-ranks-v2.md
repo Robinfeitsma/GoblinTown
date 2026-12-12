@@ -27,7 +27,7 @@ unchanged from the approved [revision 1](12-character-ranks.md).
 |---|---|---|
 | R1 | 7 ranks, Rabble → Dread | 15 ranks, Wretch → Mythic (user decision 2026-12-12) |
 | R2 | Spawn odds per source (recruit, follower, hero) | Spawn odds per **species** and source, defined in docs/13 |
-| R3 | Caps: Warlord for all, Dread for the hero | Mapped onto the 15-rank ladder (OQ-8) |
+| R3 | Caps: Warlord for all, Dread for the hero | Overlord (12) for all, **Mythic (15) for the hero** (OQ-8) |
 | R4 | Mark +10 % each | +5 % each `PLACEHOLDER` — about twice as many promotions per climb |
 
 ## Links
@@ -133,10 +133,10 @@ catch-up.
 | Hardened | 800 | ~50 runs |
 | Champion | 1 500 | ~90 runs |
 | Warlord | 4 000 | rare: long-lived followers and the hero |
-| Overlord | 6 500 | see caps (OQ-8) |
-| Dread | 10 000 | see caps (OQ-8) |
-| Ancient | 15 000 | see caps (OQ-8) |
-| Mythic | 25 000 | see caps (OQ-8) |
+| Overlord | 6 500 | the cap for every player character except the hero |
+| Dread | 10 000 | hero only |
+| Ancient | 15 000 | hero only |
+| Mythic | 25 000 | hero only — the longest road in the game |
 
 All thresholds `PLACEHOLDER`. Pace per rank stays close to revision 1 for
 Grunt, Marked, Elite and Champion; the new ranks add milestones between them.
@@ -235,8 +235,9 @@ report.
 - **Wipe:** squad goblins are lost with their rank and marks (docs/04 R4);
   the hero keeps rank and marks forever; earned followers are scarred and
   keep theirs; ordinary followers die with theirs (docs/04 R2).
-- **Max rank:** per OQ-8; renown keeps accruing past the cap, nothing
-  further happens.
+- **Max rank:** Overlord for goblins, followers and all other player
+  characters, Mythic for the hero (OQ-8); renown keeps accruing past the
+  cap, nothing further happens.
 - **Enough renown for two ranks in one run:** promoted once; the next
   promotion happens at the next run end.
 - **Mark pool exhausted:** a character never draws the same mark twice; if a
@@ -248,13 +249,9 @@ Revision 1's OQ-1–OQ-7 stay resolved as recorded there (every character
 ranked individually, "earned follower", enemies climb, names, role
 weighting, renown trickle from work). New:
 
-- **OQ-8 (caps on the 15-rank ladder):** revision 1 decided "Warlord for
-  everyone, the hero up to Dread" (the top). Proposal: keep the *spirit* —
-  player characters cap at **Overlord** (rank 12), the **hero** can reach
-  **Mythic** (rank 15, the top); Dread, Ancient and Mythic enemies always
-  outrank your squad. Alternative A: keep the literal names — Warlord
-  (rank 11) for everyone, Dread (rank 13) for the hero, Ancient/Mythic
-  enemy-only. Alternative B: no caps beyond the renown thresholds.
+- **OQ-8 (caps on the 15-rank ladder):** RESOLVED 2026-12-12 — player
+  characters cap at **Overlord** (rank 12); the **hero** can reach **Mythic**
+  (rank 15). Dread, Ancient and Mythic enemies always outrank the squad.
 - **OQ-9 (rank names):** Wretch, Rabble, Grunt, Blooded, Marked, Seasoned,
   Veteran, Elite, Hardened, Champion, Warlord, Overlord, Dread, Ancient,
   Mythic — keep or rename any?
@@ -262,6 +259,7 @@ weighting, renown trickle from work). New:
 
 ## Changelog
 
+- 2026-12-12 — OQ-8 resolved: Overlord cap, hero to Mythic.
 - 2026-12-12 — Revision 2 draft: 15 named ranks (Wretch → Mythic), spawn odds
   move to docs/13 (per species), mark value halved to +5 %, caps remapped
   (OQ-8), names (OQ-9). Revision 1 stays in force until approval.
