@@ -170,6 +170,25 @@ holds retaliates. A seeded loyalty roll decides how:
     (where, per docs/12, it can climb as an enemy); a broken thrall rejoins
     its own side.
 
+### Binding flags on the character
+
+Binding is stored on the characters themselves, so that later skills, buffs
+and debuffs can target it (e.g. "+10 % loyalty to bound beasts", "a curse
+that breaks thralls", "double damage against binders"):
+
+| Flag (on) | Field | Meaning |
+|---|---|---|
+| bound creature | `boundTo` | id of its binder |
+| bound creature | `bindingKind` | beast, thrall, undead, spirit, elder entity |
+| bound creature | `boundAtRank` | rank when bound (for the rank gap penalty) |
+| bound creature | `loyalty` | `loyal` / `broken` while a fight lasts after its binder falls; empty otherwise |
+| binder | `binds` | id of the creature it holds (empty if none) |
+| any character | `bindingHistory` | permanent record of past bindings (e.g. "former thrall", "broke free"), kept after release |
+
+Effects select characters by these flags (e.g. `bindingKind = thrall`);
+the effect system itself is designed with the run system. The flags are
+part of the per-character saved state and follow its determinism rules.
+
 ### Data and determinism
 
 - `data/creatures.json`: creature types, kind, stance, depth presence,
@@ -217,6 +236,8 @@ holds retaliates. A seeded loyalty roll decides how:
 
 ## Changelog
 
+- 2026-12-12 — Binding flags on the character (user request), usable by later
+  skills, buffs and debuffs.
 - 2026-12-12 — User changes at approval: Slaver and thralls; mystic binders
   Deepkin only; loyalty roll for every bound creature when its binder falls.
 - 2026-12-12 — OQ-5 resolved: elder entities break free if their Demonsinger falls.
