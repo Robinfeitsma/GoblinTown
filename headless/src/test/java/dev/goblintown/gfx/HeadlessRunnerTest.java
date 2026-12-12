@@ -157,6 +157,30 @@ class HeadlessRunnerTest {
     }
 
     @Test
+    void cliAssignsNamedMembersIncludingTheHero() throws Exception {
+        // founding: hero + 8 helpers (stood down); the 2 gatherers by count
+        // are m-000002/3. The spot has 2 slots: free one by name, then put
+        // the hero on it (docs/16)
+        String output = run(founded(20260211,
+                "--unassign-member", "m-000003",
+                "--assign-member", "m-000001=gatherer",
+                "--ticks", "60"));
+        assertThat(output).contains("members 9  idle 7");
+
+        Balance balance = Balance.fromJson(table("/economy.json"));
+        Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
+        SimEngine engine = foundedEngine(balance, buildings, 20260211);
+        engine.execute(new Command.UnassignMember("m-000003"));
+        engine.execute(new Command.AssignMember("m-000001", "gatherer"));
+        engine.tick(60);
+        assertThat(hashOf(output)).isEqualTo(SaveCodec.stateHash(engine.snapshot()));
+
+        runFailing(founded(20260211, "--assign-member", "m-000001=gatherer")); // full
+        runFailing(founded(20260211, "--assign-member", "m-000001"));
+        runFailing(founded(20260211, "--unassign-member", "m-424242"));
+    }
+
+    @Test
     void cliSaveThenLoadRoundTrips(@TempDir Path tmp) throws Exception {
         Path savePath = tmp.resolve("save.gz");
         String first = run(founded(99, "--ticks", "5000", "--save", savePath.toString()));

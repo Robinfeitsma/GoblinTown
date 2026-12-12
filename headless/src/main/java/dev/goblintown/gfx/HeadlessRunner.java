@@ -2,6 +2,7 @@ package dev.goblintown.gfx;
 
 import dev.goblintown.sim.Balance;
 import dev.goblintown.sim.GameState;
+import dev.goblintown.sim.Member;
 import dev.goblintown.sim.ReturnReport;
 import dev.goblintown.sim.SaveCodec;
 import dev.goblintown.sim.SimEngine;
@@ -37,6 +38,9 @@ import java.util.List;
  *   --cancel <buildingId>   cancel a site or an upgrade, full refund
  *   --assign <role=count>   assign workers (repeatable; runs in arg order,
  *                           interleaved with --ticks/--catch-up!)
+ *   --assign-member <memberId=role>  put one named member on a role
+ *                           (docs/16; the hero is m-000001)
+ *   --unassign-member <memberId>     take one named member off its job
  *   --ticks <n>             advance n ticks one-by-one
  *   --catch-up <n>          advance n ticks in closed form (H2)
  *   --save <file>           write the resulting state as a gzipped save
@@ -98,6 +102,16 @@ final class HeadlessRunner {
                         Arg2 parts = roleCount(next(args, ++i, arg), "--unassign");
                         steps.add(new Command.UnassignWorkers(parts.id(), parts.count()));
                     }
+                    case "--assign-member" -> {
+                        String value = next(args, ++i, arg);
+                        int eq = value.indexOf('=');
+                        if (eq <= 0 || eq == value.length() - 1) {
+                            throw new IllegalArgumentException(
+                                    "--assign-member expects memberId=role, got: " + value);
+                        }
+                        steps.add(new Command.AssignMember(value.substring(0, eq), value.substring(eq + 1)));
+                    }
+                    case "--unassign-member" -> steps.add(new Command.UnassignMember(next(args, ++i, arg)));
                     case "--ticks" -> steps.add(new TickBatch(Integer.parseInt(next(args, ++i, arg)), false));
                     case "--catch-up" -> steps.add(new TickBatch(Integer.parseInt(next(args, ++i, arg)), true));
                     case "--save" -> savePath = Path.of(next(args, ++i, arg));
@@ -185,6 +199,8 @@ final class HeadlessRunner {
             out.println(stock.append("}"));
             out.println("tier    " + engine.townTier());
             out.println("defence " + engine.defence() + "  residents " + engine.residents());
+            long idle = end.members().stream().filter(Member::idle).count();
+            out.println("members " + end.members().size() + "  idle " + idle);
             out.println("ticks   " + startTick + " -> " + end.tick());
             out.println("hash    " + SaveCodec.stateHash(end));
             return 0;

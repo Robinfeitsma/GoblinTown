@@ -88,10 +88,16 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    renown, promotions; (3b) allegiance behaviour (docs/17, approved:
    drift, leaders, cascades, desertion); (4) maintenance (docs/09). Then
    the construction screen. Step 1 stores alignment + leaderId.
+   **Step 1 DONE 2026-12-12** (members, by-member commands, save v6;
+   128 tests green); docs/16 implementation notes 1–8 await approval.
+   Next: step 2.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
 
+- 2026-12-12 (session 5): docs/09 maintenance approved; docs/16 personnel and
+  docs/17 allegiance drafted and approved (leaders from Veteran); docs/16
+  step 1 implemented (members, save v6, by-member commands), 128 tests green.
 - 2026-12-12 (session 4): CLAUDE.md added; DR-0001 validation 4 recorded
   (user confirmed overlay fixture on GPU; frame budget not measured);
   docs/11 return report drafted + approved (OQs per proposals);

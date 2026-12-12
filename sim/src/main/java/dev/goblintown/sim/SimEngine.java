@@ -40,6 +40,12 @@ import java.util.Map;
  * from the tick AFTER the one the building completed on — the same ordering
  * the catch-up segments implement. Builders produce nothing: builder time
  * is a labor mode of its own (docs/09 §Worker accounting).
+ *
+ * <p>Personnel (docs/16 step 1): the {@code members} list is the source of
+ * who works where; the per-role and per-site COUNTS the tick and catch-up
+ * paths run on are derived from it by {@link #recount()} after every change
+ * (commands, completions). Counts are constant between those events, so the
+ * closed form is untouched (H2).
  */
 public final class SimEngine {
 
@@ -79,6 +85,10 @@ public final class SimEngine {
     private final Map<String, Integer> builders;
     private final Map<String, Integer> helpers;
     private long nextBuildingSerial;
+    /** Every member in id order (docs/16) — the source of the three count
+     *  maps above, which {@link #recount()} derives. */
+    private final List<Member> members;
+    private long nextMemberSerial;
 
     /**
      * Effective caps cache (base caps + completed capacity bonuses), lazily
@@ -133,6 +143,30 @@ public final class SimEngine {
         }
         this.nextBuildingSerial = state.nextBuildingSerial();
         this.capCache = null;
+        if (state.members() == null) {
+            // pre-v6 save or hand-built state: counts become members
+            // (docs/16 OQ-6), reproducing them exactly
+            List<String> roleOrder = new ArrayList<>();
+            for (Balance.RoleDef role : balance.roles()) {
+                roleOrder.add(role.id());
+            }
+            Personnel.Roster roster = Personnel.materialize(
+                    snapshotCounts(state), roleOrder, buildings.builderRole());
+            this.members = new ArrayList<>(roster.members());
+            this.nextMemberSerial = roster.nextMemberSerial();
+        } else {
+            this.members = new ArrayList<>(state.members());
+            this.nextMemberSerial = state.nextMemberSerial();
+        }
+        recount();
+    }
+
+    /** The state with the engine's role-completed assignment map (roles
+     *  added to the table after a save start at 0). */
+    private GameState snapshotCounts(GameState state) {
+        return new GameState(state.tick(), state.stockpile(), assignments, state.roleXp(),
+                state.roleLevel(), state.rngState(), state.events(), state.buildings(),
+                builders, helpers, state.nextBuildingSerial());
     }
 
     /** Current state as an immutable snapshot (saved, hashed, rendered). */
@@ -140,7 +174,8 @@ public final class SimEngine {
         return new GameState(tick, new LinkedHashMap<>(stockpile), new LinkedHashMap<>(assignments),
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState,
                 new ArrayList<>(events), new ArrayList<>(buildSites),
-                new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial);
+                new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial,
+                new ArrayList<>(members), nextMemberSerial);
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -165,6 +200,10 @@ public final class SimEngine {
             assignHelpers(assignHelpers.buildingId(), assignHelpers.count());
         } else if (command instanceof Command.UnassignHelpers unassignHelpers) {
             unassignHelpers(unassignHelpers.buildingId(), unassignHelpers.count());
+        } else if (command instanceof Command.AssignMember assignMember) {
+            assignMember(assignMember.memberId(), balance.role(assignMember.roleId()));
+        } else if (command instanceof Command.UnassignMember unassignMember) {
+            unassignMember(unassignMember.memberId());
         } else {
             throw new IllegalArgumentException("unknown command: " + command);
         }
@@ -415,8 +454,7 @@ public final class SimEngine {
             buildSites.set(index, site.upgraded());
             events.add(new SimEvent.BuildingUpgraded(atTick, site.id(), site.type(), site.upgradeTo()));
         }
-        builders.remove(site.id());
-        helpers.remove(site.id());
+        leaveSite(site.id(), atTick);
         capCache = null; // capacity bonuses / slots may have changed
     }
 
@@ -543,26 +581,144 @@ public final class SimEngine {
                     + ": assignment " + (current + count) + " exceeds capacity "
                     + capacity + " (a worker needs a completed building, docs/09)");
         }
-        assignments.put(role.id(), current + count);
+        for (int index : takeIdle(count)) {
+            members.set(index, members.get(index).withRole(role.id(), tick));
+        }
+        recount();
     }
 
+    /**
+     * Unassigns up to {@code count} holders of {@code role} (clamped). Who
+     * leaves: highest id first; for the builder role, builders not on a site
+     * first, then those on the newest site first (docs/09: builders leaving
+     * the role leave their sites, newest site first).
+     */
     private void unassignWorker(Balance.RoleDef role, int count) {
-        assignments.computeIfPresent(role.id(),
-                (id, current) -> Math.max(0, current - count));
-        if (role.id().equals(buildingsTable.builderRole())) {
-            // builders leaving the role leave their sites, newest site first
-            int excess = total(builders) - assignments.get(role.id());
-            for (int i = buildSites.size() - 1; i >= 0 && excess > 0; i--) {
-                String id = buildSites.get(i).id();
-                Integer onSite = builders.get(id);
-                if (onSite == null || onSite <= 0) {
-                    continue;
-                }
-                int pulled = Math.min(onSite, excess);
-                builders.put(id, onSite - pulled);
-                excess -= pulled;
+        int left = count;
+        String builderRole = buildingsTable.builderRole();
+        if (role.id().equals(builderRole)) {
+            left = idleHighestFirst(left, m -> role.id().equals(m.roleId()) && m.siteId() == null);
+            for (int s = buildSites.size() - 1; s >= 0 && left > 0; s--) {
+                String siteId = buildSites.get(s).id();
+                left = idleHighestFirst(left, m -> role.id().equals(m.roleId()) && siteId.equals(m.siteId()));
+            }
+        } else {
+            idleHighestFirst(left, m -> role.id().equals(m.roleId()));
+        }
+        recount();
+    }
+
+    /** Idles up to {@code count} members matching {@code which}, highest id
+     *  first; returns how many are still to go. */
+    private int idleHighestFirst(int count, java.util.function.Predicate<Member> which) {
+        int left = count;
+        for (int i = members.size() - 1; i >= 0 && left > 0; i--) {
+            if (which.test(members.get(i))) {
+                members.set(i, members.get(i).idled(tick));
+                left--;
             }
         }
+        return left;
+    }
+
+    /**
+     * Indices of {@code count} idle non-hero members, lowest id first
+     * (docs/16 §Assignment: deterministic). Step 1 has no joining yet: when
+     * too few are idle, stand-in goblins are drawn (Personnel) — today's
+     * unbounded pool, now as records. The hero is only ever assigned by
+     * name.
+     */
+    private List<Integer> takeIdle(int count) {
+        List<Integer> picked = new ArrayList<>();
+        for (int i = 0; i < members.size() && picked.size() < count; i++) {
+            Member m = members.get(i);
+            if (m.idle() && !m.hero()) {
+                picked.add(i);
+            }
+        }
+        while (picked.size() < count) {
+            members.add(Personnel.standIn(nextMemberSerial++, tick));
+            picked.add(members.size() - 1);
+        }
+        return picked;
+    }
+
+    /** Everyone on {@code buildingId} stands down (completion, cancel). */
+    private void leaveSite(String buildingId, long atTick) {
+        for (int i = 0; i < members.size(); i++) {
+            if (buildingId.equals(members.get(i).siteId())) {
+                members.set(i, members.get(i).withSite(null, null, atTick));
+            }
+        }
+        recount();
+    }
+
+    /** Rebuilds the derived counts from the members (docs/16): role holders
+     *  per role (every role present), builders and helpers per site in
+     *  building order (sites without any absent). */
+    private void recount() {
+        assignments.clear();
+        for (Balance.RoleDef role : balance.roles()) {
+            assignments.put(role.id(), 0);
+        }
+        Map<String, Integer> onSiteBuild = new HashMap<>();
+        Map<String, Integer> onSiteHelp = new HashMap<>();
+        for (Member m : members) {
+            if (m.roleId() != null) {
+                assignments.merge(m.roleId(), 1, Integer::sum);
+            }
+            if (m.siteId() != null) {
+                (Member.TASK_HELP.equals(m.siteTask()) ? onSiteHelp : onSiteBuild)
+                        .merge(m.siteId(), 1, Integer::sum);
+            }
+        }
+        builders.clear();
+        helpers.clear();
+        for (Building site : buildSites) {
+            Integer b = onSiteBuild.get(site.id());
+            if (b != null) {
+                builders.put(site.id(), b);
+            }
+            Integer h = onSiteHelp.get(site.id());
+            if (h != null) {
+                helpers.put(site.id(), h);
+            }
+        }
+    }
+
+    private int memberIndex(String memberId) {
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).id().equals(memberId)) {
+                return i;
+            }
+        }
+        throw new IllegalArgumentException("no such member: " + memberId);
+    }
+
+    /** Puts one named member on {@code role} (docs/16 §Assignment); it
+     *  leaves its previous role and site. The hero may be assigned too. */
+    private void assignMember(String memberId, Balance.RoleDef role) {
+        int index = memberIndex(memberId);
+        Member m = members.get(index);
+        if (role.id().equals(m.roleId()) && m.siteId() == null) {
+            return;
+        }
+        int current = assignments.get(role.id()) - (role.id().equals(m.roleId()) ? 1 : 0);
+        int capacity = roleCapacity(role.id());
+        if (current + 1 > capacity) {
+            throw new IllegalArgumentException("role " + role.id()
+                    + ": assignment " + (current + 1) + " exceeds capacity "
+                    + capacity + " (a worker needs a completed building, docs/09)");
+        }
+        members.set(index, m.idled(tick).withRole(role.id(), tick));
+        recount();
+    }
+
+    /** Takes one named member off its role and site: idle. */
+    private void unassignMember(String memberId) {
+        int index = memberIndex(memberId);
+        members.set(index, members.get(index).idled(tick));
+        recount();
     }
 
     private void build(String buildingType) {
@@ -661,8 +817,7 @@ public final class SimEngine {
         } else {
             buildSites.remove(index);
         }
-        builders.remove(buildingId);
-        helpers.remove(buildingId);
+        leaveSite(buildingId, tick);
         events.add(new SimEvent.SiteCancelled(tick, buildingId));
     }
 
@@ -673,19 +828,31 @@ public final class SimEngine {
                     "cannot assign builders to a completed building: " + buildingId);
         }
         String builderRole = buildingsTable.builderRole();
+        List<Integer> picked = new ArrayList<>();
         if (builderRole != null) {
-            int idle = assignments.get(builderRole) - total(builders);
-            if (count > idle) {
-                throw new IllegalArgumentException("only " + idle + " idle " + builderRole
+            for (int i = 0; i < members.size(); i++) {
+                Member m = members.get(i);
+                if (builderRole.equals(m.roleId()) && m.siteId() == null) {
+                    picked.add(i);
+                }
+            }
+            if (count > picked.size()) {
+                throw new IllegalArgumentException("only " + picked.size() + " idle " + builderRole
                         + "s (assign the " + builderRole + " role first, docs/09 rev. 2)");
             }
+            picked = picked.subList(0, count);
+        } else {
+            picked = takeIdle(count); // role-less tables: any idle member builds
         }
-        builders.merge(buildingId, count, Integer::sum);
+        for (int index : picked) {
+            members.set(index, members.get(index).withSite(buildingId, Member.TASK_BUILD, tick));
+        }
+        recount();
     }
 
     private void unassignBuilders(String buildingId, int count) {
         findSite(buildingId);
-        builders.computeIfPresent(buildingId, (id, current) -> Math.max(0, current - count));
+        offSite(buildingId, Member.TASK_BUILD, count);
     }
 
     private void assignHelpers(String buildingId, int count) {
@@ -698,20 +865,28 @@ public final class SimEngine {
             throw new IllegalArgumentException(site.targetType()
                     + " is not basic: only builders can build it (docs/09 rev. 2)");
         }
-        helpers.merge(buildingId, count, Integer::sum);
+        for (int index : takeIdle(count)) {
+            members.set(index, members.get(index).withSite(buildingId, Member.TASK_HELP, tick));
+        }
+        recount();
     }
 
     private void unassignHelpers(String buildingId, int count) {
         findSite(buildingId);
-        helpers.computeIfPresent(buildingId, (id, current) -> Math.max(0, current - count));
+        offSite(buildingId, Member.TASK_HELP, count);
     }
 
-    private static int total(Map<String, Integer> allocation) {
-        int sum = 0;
-        for (int n : allocation.values()) {
-            sum += n;
+    /** Pulls up to {@code count} members with {@code task} off a site,
+     *  highest id first (clamped); they keep their role. */
+    private void offSite(String buildingId, String task, int count) {
+        int left = count;
+        for (int i = members.size() - 1; i >= 0 && left > 0; i--) {
+            if (members.get(i).on(buildingId, task)) {
+                members.set(i, members.get(i).withSite(null, null, tick));
+                left--;
+            }
         }
-        return sum;
+        recount();
     }
 
     private int indexOf(String buildingId) {

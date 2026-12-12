@@ -48,8 +48,15 @@ public final class SaveCodec {
      * progress is scaled to fixed-point and helpers start empty. Builders
      * already on pre-v5 sites keep building (the builder-role pool is only
      * checked when builders are assigned).
+     * v6 (2026-12-12): docs/16 personnel — the state gains {@code members}
+     * (every individual, the source of who works where) and
+     * {@code nextMemberSerial}. Pre-v6 states load with {@code members}
+     * absent; the engine materializes them from the counts (docs/16 OQ-6:
+     * counts become members, the hero is added) — that step needs the role
+     * table and the builder role, so it cannot live in the pure JSON
+     * migration.
      */
-    public static final int SAVE_VERSION = 5;
+    public static final int SAVE_VERSION = 6;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -250,7 +257,7 @@ public final class SaveCodec {
         }
         GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
-                s.helperAssignments(), s.nextBuildingSerial());
+                s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

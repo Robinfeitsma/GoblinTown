@@ -22,7 +22,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(Command.UnassignBuilders.class),
         @JsonSubTypes.Type(Command.Upgrade.class),
         @JsonSubTypes.Type(Command.AssignHelpers.class),
-        @JsonSubTypes.Type(Command.UnassignHelpers.class)
+        @JsonSubTypes.Type(Command.UnassignHelpers.class),
+        @JsonSubTypes.Type(Command.AssignMember.class),
+        @JsonSubTypes.Type(Command.UnassignMember.class)
 })
 public sealed interface Command {
 
@@ -131,6 +133,28 @@ public sealed interface Command {
             }
             if (count <= 0) {
                 throw new IllegalArgumentException("count must be positive: " + count);
+            }
+        }
+    }
+
+    /** Puts one named member on {@code roleId} (docs/16 §Assignment); it
+     *  leaves its previous role and site. Capacity rules as for counts. */
+    record AssignMember(String memberId, String roleId) implements Command {
+        public AssignMember {
+            if (memberId == null || memberId.isBlank()) {
+                throw new IllegalArgumentException("memberId required");
+            }
+            if (roleId == null || roleId.isBlank()) {
+                throw new IllegalArgumentException("roleId required");
+            }
+        }
+    }
+
+    /** Takes one named member off its role and site (docs/16): idle. */
+    record UnassignMember(String memberId) implements Command {
+        public UnassignMember {
+            if (memberId == null || memberId.isBlank()) {
+                throw new IllegalArgumentException("memberId required");
             }
         }
     }

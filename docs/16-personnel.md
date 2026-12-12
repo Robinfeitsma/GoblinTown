@@ -176,6 +176,32 @@ docs/02 L4 deletes the town; its members are not simply lost:
   100 %) for everyone production equals today's numbers exactly — a
   regression check for the migration.
 
+### Implementation notes — step 1 (awaiting user approval)
+
+Step 1 landed 2026-12-12 with no behaviour change. Choices the doc did not
+fix:
+
+1. **Stand-in goblins:** joining comes with step 2, so a count command
+   that finds too few idle members draws new goblin Grunts (today's
+   unbounded pool, now as records).
+2. **No rolls yet:** every member is a goblin Grunt without name or
+   class; stand-ins get alignment +50 (middle of docs/17's home-drawn
+   band). Step 2 rolls names, classes and alignment, also for members
+   that lack them.
+3. **The hero is assigned only by name,** never picked by a count
+   command.
+4. **Counts stay in the save** as derived data; on load the engine
+   rebuilds them from the members.
+5. **Migration runs in the engine** at load (it needs the role table);
+   pre-v5 builders that held no role stay role-less, so no builder XP
+   starts.
+6. **Order:** count commands take idle members lowest id first and
+   release highest id first.
+7. **By-member commands:** `AssignMember(member, role)` and
+   `UnassignMember(member)`; putting a named member on a site comes with
+   the construction screen.
+8. **`binding` is not stored yet;** it lands with the docs/15 phase.
+
 ## Open questions
 
 - **OQ-1 (founding size):** RESOLVED 2026-12-12 — **zero**: the hero
@@ -204,6 +230,8 @@ docs/02 L4 deletes the town; its members are not simply lost:
 
 ## Changelog
 
+- 2026-12-12 — Step 1 implemented (members, assignment, save v6); implementation
+  notes 1–8 await approval.
 - 2026-12-12 — Member record gains `alignment` and `leaderId` (docs/17 OQ-6, user-approved).
 - 2026-12-12 — **Approved** (OQ-1–OQ-9 resolved); docs/02, docs/08, docs/14 and the
   glossary updated.

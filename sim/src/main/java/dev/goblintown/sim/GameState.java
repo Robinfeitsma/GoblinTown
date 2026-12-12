@@ -40,6 +40,14 @@ import java.util.Map;
  * @param helperAssignments  buildingId → other characters helping on a basic
  *                           building (docs/09 rev. 2, reduced speed)
  * @param nextBuildingSerial monotonically increasing serial for instance ids
+ * @param members            every individual of the tribe in id order
+ *                           (docs/16). The SOURCE of who works where: the
+ *                           three count maps above are derived from it by
+ *                           the engine (kept in the save for readability).
+ *                           {@code null} in pre-v6 saves and hand-built
+ *                           states: the engine then materializes members
+ *                           from the counts (docs/16 OQ-6)
+ * @param nextMemberSerial   monotonically increasing serial for member ids
  */
 public record GameState(
         long tick,
@@ -52,11 +60,24 @@ public record GameState(
         List<Building> buildings,
         Map<String, Integer> builderAssignments,
         Map<String, Integer> helperAssignments,
-        long nextBuildingSerial) {
+        long nextBuildingSerial,
+        List<Member> members,
+        long nextMemberSerial) {
 
     public GameState {
         // pre-v5 shapes and hand-built test states may omit helpers
         helperAssignments = helperAssignments == null ? new LinkedHashMap<>() : helperAssignments;
+    }
+
+    /** Pre-personnel shape (hand-built test states): members are
+     *  materialized from the counts when an engine loads it. */
+    public GameState(long tick, Map<String, Long> stockpile, Map<String, Integer> assignments,
+                     Map<String, Long> roleXp, Map<String, Integer> roleLevel, long rngState,
+                     List<SimEvent> events, List<Building> buildings,
+                     Map<String, Integer> builderAssignments,
+                     Map<String, Integer> helperAssignments, long nextBuildingSerial) {
+        this(tick, stockpile, assignments, roleXp, roleLevel, rngState, events, buildings,
+                builderAssignments, helperAssignments, nextBuildingSerial, null, 0L);
     }
 
     public static GameState initial(Balance balance, long seed) {
@@ -75,8 +96,12 @@ public record GameState(
             xp.put(role.id(), 0L);
             level.put(role.id(), 1);
         }
+        // docs/16 OQ-1: a founding starts with the hero alone
+        List<Member> members = new ArrayList<>();
+        members.add(Personnel.hero(0L));
         return new GameState(0L, stock, assigned, xp, level, seed, new ArrayList<>(),
-                new ArrayList<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), 1L);
+                new ArrayList<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), 1L,
+                members, 2L);
     }
 
     /** Deep copy — used by tests and by the save/restore path. */
@@ -85,6 +110,7 @@ public record GameState(
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState,
                 new ArrayList<>(events), new ArrayList<>(buildings),
                 new LinkedHashMap<>(builderAssignments), new LinkedHashMap<>(helperAssignments),
-                nextBuildingSerial);
+                nextBuildingSerial, members == null ? null : new ArrayList<>(members),
+                nextMemberSerial);
     }
 }
