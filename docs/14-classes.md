@@ -141,8 +141,9 @@ The hero is the exception to the spawn roll and to multiclass rarity:
 |---|---|---|
 | Start of the game | **main class**, chosen by the player | 100 % |
 | Start of the game | a **second class** (multiclass), chosen by the player | 50 % `PLACEHOLDER` |
-| Reaching Champion (rank 10) `PLACEHOLDER` | a third class | 50 % `PLACEHOLDER` |
-| Reaching Dread (rank 13) `PLACEHOLDER` | a fourth class | 50 % `PLACEHOLDER` |
+| Reaching Champion (rank 10) | a third class | 50 % `PLACEHOLDER` |
+| Reaching Overlord (rank 12, everyone else's cap) | a fourth class | 50 % `PLACEHOLDER` |
+| Reaching Mythic (rank 15, the hero's cap) | a fifth class | 50 % `PLACEHOLDER` |
 
 The player picks every hero class from any class open to goblins; the
 hero's calling (OQ-1) is its main class's role. Retraining follows the
@@ -192,6 +193,9 @@ normal rule.
 
 ## Changelog
 
+- 2026-12-12 — Hero class milestones fixed to the 15-rank ladder (user-approved):
+  Champion, Overlord, Mythic — five classes in total (was Champion, Dread from
+  the old 7-rank thinking).
 - 2026-12-12 — From docs/15 (user-approved): new role mystic (Shaman moved
   from warrior, Necromancer, Demonsinger); warrior binder classes Beastmaster
   and Slaver, open to Highfolk species too.
