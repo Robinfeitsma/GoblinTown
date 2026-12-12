@@ -89,15 +89,14 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    drift, leaders, cascades, desertion); (4) maintenance (docs/09). Then
    the construction screen. Step 1 stores alignment + leaderId.
    **Step 1 DONE 2026-12-12** (members, by-member commands, save v6;
-   128 tests green); docs/16 implementation notes 1–8 await approval.
+   128 tests green; notes approved).
    **Step 2 DONE 2026-12-12** (hero alone, joining, digging, Foragers,
-   names, save v7; 167 tests green); docs/16 step-2 notes 1–11 and the
-   docs/11 MemberJoined row await approval. **Step 3 DONE 2026-12-12** (ranks, renown,
-   promotions; 172 tests green); step-3 notes 1–7 await approval. **Step 4 DONE 2026-12-12**
-   (allegiance town rules; save v8); step-4 notes 1–6 await approval. **Step 5 DONE 2026-12-12**
+   names, save v7; 167 tests green; notes approved). **Step 3 DONE 2026-12-12** (ranks, renown,
+   promotions; 172 tests green; notes approved). **Step 4 DONE 2026-12-12**
+   (allegiance town rules; save v8; notes approved). **Step 5 DONE 2026-12-12**
    (maintenance, docs/09; notes approved). **Construction screen DONE
    2026-12-12** (docs/18 approved; panel, time controls, class dialog);
-   notes 1–10 await approval; not yet tried on a real display.
+   notes 1–10 approved; not yet tried on a real display.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
@@ -105,8 +104,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 - 2026-12-12 (session 5): docs/09 maintenance approved; docs/16 personnel and
   docs/17 allegiance drafted and approved (leaders from Veteran); docs/16
   steps 1–5 implemented (members, save v6/v7, joining, digging, ranks, allegiance, maintenance);
-  docs/18 construction screen drafted, approved and implemented; 209 tests
-  green.
+  docs/18 construction screen drafted, approved and implemented (notes
+  approved); 209 tests green.
 - 2026-12-12 (session 4): CLAUDE.md added; DR-0001 validation 4 recorded
   (user confirmed overlay fixture on GPU; frame budget not measured);
   docs/11 return report drafted + approved (OQs per proposals);

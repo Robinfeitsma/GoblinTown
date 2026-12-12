@@ -93,7 +93,7 @@ idle members, and morale / defence / maintained count.
 - Zero idle members: `+` buttons are disabled with "nobody idle".
 - Runs: none yet.
 
-### Implementation notes (awaiting user approval)
+### Implementation notes (approved 2026-12-12)
 
 Landed 2026-12-12. Choices the design did not fix:
 
@@ -135,3 +135,4 @@ Landed 2026-12-12. Choices the design did not fix:
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–4 resolved with the user; §Time controls added.
 - 2026-12-12 — Approved; implemented; implementation notes 1–10 await approval.
+- 2026-12-12 — Implementation notes 1–10 approved by the user.
