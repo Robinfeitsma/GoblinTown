@@ -194,11 +194,15 @@ docs/02 L4 deletes the town; its members are not simply lost:
 - **OQ-8 (names):** RESOLVED 2026-12-12 — yes, seeded names from a name
   table (`data/names.json`, per species); names may repeat; display only,
   ids stay the key.
-- **OQ-9 (order of work):** implement personnel first, then maintenance
-  (its XP rule simplifies with individuals)?
+- **OQ-9 (order of work):** RESOLVED 2026-12-12 — personnel in steps,
+  each green and pushed: (1) member records, assignment and migration with
+  no behaviour change; (2) hero alone, joining by homes and hall, Foragers,
+  names; (3) ranks, renown and promotions; then (4) maintenance
+  (docs/09).
 
 ## Changelog
 
+- 2026-12-12 — OQ-9 resolved: personnel in four steps, maintenance last.
 - 2026-12-12 — OQ-8 resolved: seeded names from data/names.json.
 - 2026-12-12 — OQ-7 resolved: Forager food now, no upkeep yet.
 - 2026-12-12 — OQ-6 resolved: v5 counts migrate to members (seeded rolls) + hero.
