@@ -116,8 +116,10 @@ roleRate = Σ over members working the role:
   - Hall recruitment needs food, which has no producer yet (Forager waits
     for upkeep, docs/14 OQ-6) — see OQ-7.
   - Orcs and trolls follow docs/13 (×3 / ×8 cost, their own buildings).
-- **Housing as the limit** (OQ-3): proposal — recruiting needs a free home
-  slot or the newcomer is homeless and digs a burrow first (docs/09 OQ-10).
+- **Housing (OQ-3):** hall recruits and rescued members may arrive
+  **homeless**; they dig their own burrow first (docs/09 OQ-10). Housing
+  is not a hard cap; it matters through home-drawn arrivals, rest and rank
+  demands.
 - **Helpers become real:** helpers are idle members put on a basic site;
   the unbounded helper pool ends.
 - **Births / natural growth:** OQ-4.
@@ -165,8 +167,8 @@ follower (followers are designed with the run system) (OQ-5).
 - **OQ-2 (goblin recruitment):** RESOLVED 2026-12-12 — a **mix**: free
   homes draw goblins slowly, the hall recruits faster for food, runs rescue
   special ones.
-- **OQ-3 (housing limit):** must a recruit have a free home, or may it
-  arrive homeless and dig a burrow?
+- **OQ-3 (housing limit):** RESOLVED 2026-12-12 — recruits may arrive
+  homeless and dig a burrow first.
 - **OQ-4 (births):** do goblins also grow on their own (e.g. one per hour
   while food and homes allow), or only by recruitment?
 - **OQ-5 (wipe):** all non-followers lost — confirm.
@@ -178,6 +180,7 @@ follower (followers are designed with the run system) (OQ-5).
 
 ## Changelog
 
+- 2026-12-12 — OQ-3 resolved: recruits may arrive homeless.
 - 2026-12-12 — OQ-2 resolved: joining by homes (free), hall (food), rescue (runs).
 - 2026-12-12 — OQ-1 resolved: the hero starts alone (zero goblins).
 - 2026-12-12 — Initial draft: member record, production as a sum of
