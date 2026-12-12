@@ -121,7 +121,8 @@ a blended kit, a multiclass holds two full classes.
   they fit the old class (OQ-3).
 - **Multiclass (very rare):** a character holds two classes at once and gets
   both effects (the second at reduced strength, 50 % `PLACEHOLDER`). Sources:
-  a spawn roll (0.5 % `PLACEHOLDER`) or a rare mark at high ranks (OQ-4).
+  a spawn roll (0.5 % `PLACEHOLDER`) or a rare mark that can be drawn at
+  Champion (rank 10) or higher (OQ-4).
 
 ### Data and determinism
 
@@ -155,8 +156,8 @@ a blended kit, a multiclass holds two full classes.
   healer role (goblin, orc).
 - **OQ-3 (class progress):** RESOLVED 2026-12-12 — no class level or
   mastery; a retrain only swaps the class, marks stay.
-- **OQ-4 (multiclass source):** proposal — both a very rare spawn roll and a
-  rare mark at Champion or higher.
+- **OQ-4 (multiclass source):** RESOLVED 2026-12-12 — a very rare spawn
+  roll or a rare mark drawn at Champion or higher.
 - **OQ-5 (hero class):** the hero is unique. Proposal: the hero has no
   rolled class; the player chooses one at the first founding and can retrain
   without cost.
@@ -166,6 +167,7 @@ a blended kit, a multiclass holds two full classes.
 
 ## Changelog
 
+- 2026-12-12 — OQ-4 resolved: multiclass from a rare spawn roll or a Champion+ mark.
 - 2026-12-12 — OQ-3 resolved: no class progress; retrain swaps the class only.
 - 2026-12-12 — OQ-2 resolved: healer, leader and hybrid warrior classes added;
   new town role healer (Herbalist, Wound-tender).
