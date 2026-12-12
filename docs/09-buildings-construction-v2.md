@@ -261,15 +261,17 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
   there (basic speed) instead of working until the burrow completes, then
   returns to its assignment. Deterministic (a sim rule, no player command;
   site order by character id). Details with the personnel doc.
-- **OQ-11 (upgrade progress costs):** `progressCost` = cost in units × 10
-  as in rev. 1; free basic steps use a fixed small `progressCost`
-  (e.g. 600 = 10 s with one builder) — keep?
+- **OQ-11 (upgrade progress costs):** RESOLVED 2026-12-12 — paid steps:
+  `progressCost` = cost in units × 10 (rev. 1); basic steps: a fixed
+  **3,600** `PLACEHOLDER` (1 min with one builder, 2 min for a non-builder
+  at 50 %), so free never means instant.
 - **OQ-12 (bound creatures without a place):** stays with its binder in
   runs, cannot work in town — keep?
 - **OQ-4 (repair, rev. 1):** still deferred with combat.
 
 ## Changelog
 
+- 2026-12-12 — OQ-11 resolved: paid steps cost × 10; basic steps 3,600 progress.
 - 2026-12-12 — OQ-10 resolved: homeless characters dig their own burrow.
 - 2026-12-12 — OQ-9 resolved: builder XP at the gatherer's rate.
 - 2026-12-12 — OQ-8 resolved: rank demands kept as proposed.
