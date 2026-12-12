@@ -28,6 +28,10 @@ Tests: 57 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/11 return report review**: decide OQ-1 (include desktop
+  save/load + live ticking?), OQ-2 (timestamp in envelope → save v3?),
+  OQ-3 (absence cap, 7 days placeholder), OQ-4 (tier from before/after vs
+  new `TierReached` event), OQ-5 (event retention, proposed deferral).
 - **foundingSupplies ratification** (optional): `data/economy.json` has
   `"foundingSupplies": {"food":0,"wood":450,"stone":0}` — agent-introduced
   deadlock-breaker (first building costs 450 wood); a stand-in for founding
@@ -74,15 +78,17 @@ Tests: 57 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Next steps (agreed order; each starts with a design doc per rules/01)
 
-1. **Return-report UI** (docs/03 §Return report: headline + full paginated
-   timeline + call to action) — design doc, then `:core` + `:headless` work.
+1. **Return-report UI** — `docs/11-return-report.md` DRAFTED 2026-12-12;
+   awaiting user decisions OQ-1–OQ-5 → approval, then `:sim` + `:core` +
+   `:headless` work.
 2. Construction/building screen (docs/09: build menu, sites, builder pills).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
 
 - 2026-12-12 (session 4): CLAUDE.md added; DR-0001 validation 4 recorded
-  (user confirmed overlay fixture on GPU; frame budget not measured).
+  (user confirmed overlay fixture on GPU; frame budget not measured);
+  docs/11 return report drafted (OQ-1–OQ-5 open).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).
