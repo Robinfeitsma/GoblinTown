@@ -104,7 +104,7 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    notes 1–8 approved. **Morale & food DONE 2026-12-12** (docs/20;
    eating from the chief's burrow, meal line by leader group, saturation,
    per-member morale, births, hunting/retrain; save v9; 230 tests green);
-   notes 1–11 await approval. Next: docs/21 personnel screen (adds the
+   notes 1–11 approved. Next: docs/21 personnel screen (adds the
    Hunt / Retrain buttons).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 

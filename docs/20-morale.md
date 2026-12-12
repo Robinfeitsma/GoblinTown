@@ -175,7 +175,7 @@ unfed set) → saturation crossings → morale → births → arrivals.
 - **A leader deserts:** its followers form a group with whoever leads
   them next (docs/17 recompute), and the share order follows.
 
-### Implementation notes (awaiting user approval)
+### Implementation notes (approved 2026-12-12)
 
 Landed 2026-12-12. Choices the doc did not fix:
 
@@ -245,3 +245,4 @@ Landed 2026-12-12. Choices the doc did not fix:
 - 2026-12-12 — OQ-3 (below demand −3), OQ-6–9 resolved; all OQs closed.
 - 2026-12-12 — Approved by the user.
 - 2026-12-12 — Implemented (save v9); implementation notes 1–11 await approval.
+- 2026-12-12 — Implementation notes 1–11 approved by the user.
