@@ -34,7 +34,7 @@ at once (**multiclass**) exists but is very rare.
 | Trigger (what the player does) | State change | Observable outcome |
 |---|---|---|
 | A character spawns (recruit, conquest, rescue, alliance, enemy) | class rolled from its species' class table (seeded RNG) | portrait shows a class icon next to the rank badge |
-| Assigns a character to a role | assignment as today; the class bonus applies only if the class belongs to that role (OQ-1) | role panel shows "3 Woodcutters, 1 Forager" |
+| Assigns a character to a role | assignment as today; the class bonus applies only in the class's own role (calling, OQ-1) | role panel shows "3 Woodcutters, 1 Forager" |
 | Starts a retrain to another class | cost paid; the character is unavailable for the retrain time | timer on the character; `ClassChanged` row when done |
 | A character is promoted (docs/12) | its mark is drawn from the pool for its class at the new rank | mark fits the class (a Shieldbearer never draws a pure-damage mark) |
 | Sends a squad on a run | each class acts with its own ability kit | run view shows class abilities firing |
@@ -120,16 +120,13 @@ stance; every species can fight (docs/13).
   goblins, kept by the hero and surviving followers).
 - **Retrain cancelled:** cost is not refunded (`PLACEHOLDER`); old class kept.
 - **Role without a matching class:** a character assigned outside its
-  class's role works as a plain member of that role (OQ-1).
+  class's role works as a plain member of that role (calling rule, OQ-1).
 
 ## Open questions
 
-- **OQ-1 (class vs. free assignment):** the class is rolled at spawn and
-  belongs to one role, but the player assigns roles freely (docs/03).
-  Proposal: the class marks the character's **calling**; it can still be
-  assigned to any role its species can work, but the class bonus applies
-  only in its calling's role. Alternative: the class locks the character to
-  that role.
+- **OQ-1 (class vs. free assignment):** RESOLVED 2026-12-12 — the class is
+  the character's **calling**: it can be assigned to any role its species
+  can work, but the class bonus applies only in its calling's role.
 - **OQ-2 (class names and list):** the table above — keep, rename, add or
   remove classes?
 - **OQ-3 (class progress):** is there progress inside a class (e.g. a class
@@ -146,6 +143,7 @@ stance; every species can fight (docs/13).
 
 ## Changelog
 
+- 2026-12-12 — OQ-1 resolved: class = calling; bonus only in its own role.
 - 2026-12-12 — Initial draft: classes under every role, rolled at spawn per
   species, effects on town output, combat kits, mark pools and species fit,
   retraining, rare multiclass; OQ-1–OQ-6 opened.
