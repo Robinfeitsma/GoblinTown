@@ -29,9 +29,6 @@ Tests: 110 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **docs/11 step 4 clarifications** (5 items in the docs/11 changelog):
-  approve or change.
-- **Try the report screen**: quit the desktop game, wait ≥ 5 min, restart.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -79,8 +76,7 @@ Tests: 110 green repo-wide (`./gradlew check`). Golden seeds in
 ## Next steps (agreed order; each starts with a design doc per rules/01)
 
 1. **Return-report implementation** — `docs/11-return-report.md` DONE
-   2026-12-12 (steps 1–4; step-4 clarifications awaiting approval, see
-   docs/11 changelog).
+   2026-12-12 (steps 1–4, clarifications approved, verified on desktop).
 2. Construction/building screen (docs/09: build menu, sites, builder pills).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 

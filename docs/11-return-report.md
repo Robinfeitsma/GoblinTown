@@ -235,7 +235,8 @@ All resolved 2026-12-12 (user: "go with the proposals").
 ## Changelog
 
 - 2026-12-12 — Step 4 implemented (`ReturnReportView`, `ReturnReportText`);
-  the step-3 log line is gone. Clarifications (awaiting user approval):
+  the step-3 log line is gone; desktop run verified by the user.
+  Clarifications (user-approved 2026-12-12):
   (1) pager captions `|<` `<` `>` `>|` plus "page p of P"; (2)
   `TIMELINE_PAGE_SIZE` stays a `:core` constant (presentation, not game
   balance — H5 covers game numbers only); (3) the capped headline derives
