@@ -1,0 +1,113 @@
+---
+title: Personnel Screen
+status: draft
+updated: 2026-12-12
+placeholders: false
+supersedes:
+---
+
+# Personnel Screen
+
+## Summary
+
+The personnel screen lists every member of the tribe by name: rank,
+class, job, home, loyalty and leader, with warnings when something hurts
+them (homeless, housed below rank, idle, hungry, close to deserting). From
+it the player puts a named member on a role or a site, or takes it off.
+It is a second panel next to the construction screen (docs/18), built the
+same way: every number comes from the sim snapshot and the tables, every
+button is one existing sim command, and it adds no game rules or numbers.
+
+## Links
+
+- Depends on: [Personnel](16-personnel.md) (member record, by-member
+  commands), [Construction Screen](18-construction-screen.md) (panel,
+  model, refusals), [Housing](19-housing.md), [Morale](20-morale.md),
+  [Allegiance](17-allegiance.md), [Character Ranks](12-character-ranks.md)
+- Related: [Classes](14-classes.md), [Return Report](11-return-report.md)
+
+## Player-facing behavior
+
+| Trigger (what the player does) | State change | Observable outcome |
+|---|---|---|
+| Opens the personnel panel (HUD button or `P`) | none | the panel replaces the construction panel on the right half; time keeps running |
+| Clicks a member row | none | the row expands to the member's details |
+| Picks a role for a member | `AssignMember(member, role)` | its job shows the role; role counts in the workers strip update |
+| Sends a member to a site | `AssignMemberToSite(member, site)` | its job shows the site |
+| Takes a member off its job | `UnassignMember(member)` | its job reads "idle" |
+| A command is refused | none | the sim's reason on the message line, as in docs/18 |
+| Sorts or filters the list | none | list order changes; the choice is not saved |
+
+## Design
+
+### Layout (proposal)
+
+Same frame as docs/18: right half of the town view, a scroll list, the
+workers strip and the message line underneath. Two tabs:
+
+| Tab | Rows |
+|---|---|
+| **Members** | every member, the hero first, then by the chosen sort |
+| **Deserters** | members that left (docs/17), with rank and followers; read only until diplomacy exists |
+
+**Member row (collapsed):** name · species · rank name · main class (and
+second) · job · home · loyalty bar · warning icons.
+
+**Expanded row:**
+
+| Line | Content |
+|---|---|
+| Rank | rank name, renown toward the next rank (bar + "next in h:mm" at the current job) |
+| Loyalty | value −100…+100, the drift per hour now and its parts (leader pull, idle, housing, morale) |
+| Leader | leader's name and rank, or "the hero"; followers count if it leads |
+| Home | home name and whether it suits the rank ("suits up to Seasoned") |
+| Job buttons | one button per role (`Gatherer`, `Miner`, `Builder`), `Site…` (list of open sites), `Unassign` |
+
+**Warnings** (icon + tooltip text), each derived from existing rules:
+
+| Warning | When | Source |
+|---|---|---|
+| Homeless | no home, Rabble and up | docs/19 |
+| Below rank | home does not suit the rank | docs/19 |
+| Idle | no job for more than the idle grace | docs/17 rule 3 |
+| Hungry | the town is hungry | docs/20 |
+| Wavering | loyalty below the desertion line (+20) | docs/17 rule 4 |
+
+### Rules
+
+- **Refusals and disabled buttons** use the dry run from docs/18
+  (`SimEngine.refusals()`): a button is greyed with the sim's reason
+  (digging members, the hero while it digs, full roles).
+- **Sorting:** by rank (default, highest first), name, job, loyalty;
+  ties by member id. Filter: all / idle / with warnings.
+- **The drift breakdown** shows only parts the sim already computes; the
+  sim exposes them as a read-only query (like `productionPerTickFixed`).
+- **Panels:** `B` opens construction, `P` personnel; one panel at a time;
+  the same key again hides it.
+- No new commands, numbers or save fields.
+
+### Edge cases
+
+- **Hundreds of members:** the list is a scroll pane; rows rebuild only
+  when the member set changes (docs/18 note 9), so it stays cheap.
+- **A member deserts while expanded:** its row moves to Deserters on the
+  next refresh; the expansion closes.
+- **Offline:** nothing; the panel reopens with no expansion.
+- **Hero:** always the first row; its loyalty shows "fixed"; no
+  `Unassign` while it digs.
+
+## Open questions
+
+- **OQ-1 (where):** proposal: shares the right half with the construction
+  panel (one at a time). Alternative: a full-screen roster.
+- **OQ-2 (deserters tab):** proposal: include it read-only now.
+  Alternative: leave it out until diplomacy.
+- **OQ-3 (drift breakdown):** proposal: show the parts. Alternative: only
+  the total per hour.
+- **OQ-4 (order with docs/19–20):** proposal: build the screen **after**
+  housing and morale, so its warnings and loyalty parts are real from
+  the start. Alternative: build it first, warnings added later.
+
+## Changelog
+
+- 2026-12-12 — Initial draft.

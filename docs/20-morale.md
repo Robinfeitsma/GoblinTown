@@ -1,6 +1,6 @@
 ---
 title: Morale and Food Upkeep
-status: draft
+status: review
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -15,7 +15,8 @@ maintained hall and comfort buildings (docs/09); this doc adds the other
 sources — a well-kept town, food, homes — and gives morale its effects.
 Members now **eat**: food that Foragers gather is consumed per minute, and
 a member is **fed** while the town has food. A town in high morale grows
-by itself through **births**; a town in low morale loses loyalty. All
+by itself through **births** and fights better; a town in low morale loses
+loyalty and fights worse. All
 numbers are `PLACEHOLDER`.
 
 ## Links
@@ -38,6 +39,7 @@ numbers are `PLACEHOLDER`.
 | Keeps buildings maintained | morale rises | morale number on the strip |
 | Holds high morale long enough | a goblin is born | `MemberBorn` row "<name> was born" |
 | Lets morale fall low | every member's loyalty drifts down | alignment bars fall (personnel screen) |
+| Sends a squad on a run (run system, later) | the squad carries the town's morale band | combat stats ±10 % shown on the run plan |
 
 ## Design
 
@@ -78,9 +80,9 @@ numbers are `PLACEHOLDER`.
 
 | Band `PLACEHOLDER` | Effect |
 |---|---|
-| low: below 0 | every member's loyalty −0.5 per hour (adds to docs/17 drift) |
+| low: below 0 | every member's loyalty −0.5 per hour (adds to docs/17 drift); **combat −10 %** |
 | normal: 0 … 9 | none |
-| high: 10 and up | **births**: one goblin per hour of unbroken high morale while the town is fed |
+| high: 10 and up | **births**: one goblin per hour of unbroken high morale while the town is fed; **combat +10 %** |
 
 - **Births** (docs/16 OQ-4): the newborn is a goblin of rank **Wretch**
   (1) with loyalty +60 … +80 (seeded roll); name and class rolled like a
@@ -89,7 +91,14 @@ numbers are `PLACEHOLDER`.
   restarts at each birth and resets when morale leaves the band.
 - **Fed → loyalty:** a fed member in a home that suits its rank gains
   +0.5 per hour (docs/19 §3).
-- Morale does not change production in this doc (OQ-4).
+- **Combat** (user, 2026-12-12): morale buffs and debuffs the combat
+  stats of members on a run — +10 % at high, −10 % at low `PLACEHOLDER`,
+  applied like a mark bonus in docs/12's stat formula. The squad takes
+  the town's band **at departure** and keeps it for the whole run
+  (deterministic; the town may change meanwhile). The effect lands with
+  the run system; until then it is stored nowhere and shown nowhere.
+  In-run morale (Battle-shaman rallies, docs/14) is a run-system topic.
+- Morale does not change production (OQ-4).
 
 ### Data and save
 
@@ -123,27 +132,20 @@ both are catch-up split points like completions. Same-tick order:
 
 ## Open questions
 
-- **OQ-1 (when eating starts):** proposal: with the goblin hall.
-  Alternative: from the first goblin.
-- **OQ-2 (partial food):** proposal: all-or-nothing (the whole town is
-  fed or hungry). Alternative: the hungry share is counted per member
-  (lowest rank first goes hungry).
-- **OQ-3 (housing in morale):** proposal: homeless and below-demand
-  members each cost 1 morale. Alternative: housing only works through
-  loyalty (docs/19), not morale.
-- **OQ-4 (morale and production):** proposal: none for now; births and
-  loyalty are the effects. Alternative: high morale +5 % production, low
-  −5 %.
-- **OQ-5 (no Forager):** Foragers come only from class rolls. Proposal:
-  accept the risk for now (the hall recruit and wanderers roll new
-  classes). Alternative: any gatherer may be put on food at half the
-  Forager rate.
-- **OQ-6 (births need a free home?):** proposal: no — newborns arrive
-  homeless as Wretches. Alternative: births only while a home slot is
-  free.
-- **OQ-7 (numbers):** eating 2 food/min, +5/+5/−10 points, bands 0 and 10,
-  one birth per hour, low −0.5/h — all `PLACEHOLDER`.
+- **OQ-1 (when eating starts):** RESOLVED 2026-12-12 — with the goblin hall.
+- **OQ-2 (partial food):** RESOLVED 2026-12-12 — all-or-nothing.
+- **OQ-3 (housing in morale):** RESOLVED 2026-12-12 — homeless (Rabble
+  and up) and below-demand members cost 1 morale each.
+- **OQ-4 (morale effects):** RESOLVED 2026-12-12 — no production effect;
+  the user adds a **combat** buff/debuff (±10 % `PLACEHOLDER`), landing
+  with the run system.
+- **OQ-5 (no Forager):** RESOLVED 2026-12-12 — accepted for now.
+- **OQ-6 (births without a free home):** RESOLVED 2026-12-12 — allowed;
+  newborns arrive homeless as Wretches.
+- **OQ-7 (numbers):** RESOLVED 2026-12-12 — all `PLACEHOLDER` as drafted.
 
 ## Changelog
 
 - 2026-12-12 — Initial draft.
+- 2026-12-12 — OQ-1–7 resolved per proposals; morale also buffs/debuffs
+  combat (user).
