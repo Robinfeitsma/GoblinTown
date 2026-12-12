@@ -113,8 +113,17 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    APPROVED and implemented 2026-12-12** (tiers 2–5, tier + building
    gating; 243 tests green); notes 1–4 approved; pacing of tiers 3–5
    misses OQ-4 (whole ladder ≈ 5 h): deferred to a balance pass that
-   bounds population and workplaces (user choice a). Then per docs/02: recruitment follow-ups, world-gen / runs.
-3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
+   bounds population and workplaces (user choice a).
+3. **RESUME HERE (next session):** draft the **recruitment follow-ups**
+   doc (docs/23, from `docs/templates/`): orcs and trolls and their
+   buildings, population limits (bounded burrows/workplaces — prerequisite
+   for the tier-pacing balance pass), the follower limit for runs. The
+   user agreed it comes next but has not yet said "draft it": offer it
+   first. Walk through open questions, get approval, then implement.
+4. Then the balance pass (tier pacing, docs/22 OQ-4), then world-gen /
+   run system (combat morale ±10 %, marks, wounds/rest).
+5. Untested on a real display: the personnel screen (P key) and the new
+   tier buildings in the Build tab — ask the user to try them.
 
 ## Session log (one line per session, newest first)
 
@@ -123,7 +132,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
   morale, leader-group food order, hunting/retrain) and docs/21 personnel
   screen drafted and approved; docs/19 housing, docs/20 morale & food and docs/21 personnel screen
   implemented; 234 tests green; docs/22 town tiers drafted, approved and
-  implemented (243 tests).
+  implemented (243 tests; tier 3–5 pacing
+  deferred, choice a). Stopped at the user's request before docs/23.
 - 2026-12-12 (session 5): docs/09 maintenance approved; docs/16 personnel and
   docs/17 allegiance drafted and approved (leaders from Veteran); docs/16
   steps 1–5 implemented (members, save v6/v7, joining, digging, ranks, allegiance, maintenance);
