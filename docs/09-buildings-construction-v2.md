@@ -154,8 +154,21 @@ ladder.
 | spirit totem | spirits | single (4) |
 | singing well | elder entities | single (1) |
 
-A bound creature without a free place stays with its binder in runs but
-cannot work in town (OQ-12).
+A bound creature without a free place stays bound and goes on runs with
+its binder, but in town it **roams** and causes a debuff until a place is
+free (OQ-12, `PLACEHOLDER`, per roaming creature, stacking):
+
+| Kind roaming | Town debuff |
+|---|---|
+| beast | −5 % output (workers spooked) |
+| thrall | −5 % output (unrest), may slip away (with personnel) |
+| undead | −10 % rest (housing) |
+| spirit | −10 % rest |
+| elder entity | −10 % output and −10 % rest |
+
+Debuffs are constant while the count of roaming creatures is unchanged,
+so catch-up stays exact (H2); roaming creatures are selected by their
+binding flags (docs/15).
 
 **Unique**
 
@@ -265,12 +278,13 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
   `progressCost` = cost in units × 10 (rev. 1); basic steps: a fixed
   **3,600** `PLACEHOLDER` (1 min with one builder, 2 min for a non-builder
   at 50 %), so free never means instant.
-- **OQ-12 (bound creatures without a place):** stays with its binder in
-  runs, cannot work in town — keep?
+- **OQ-12 (bound creatures without a place):** RESOLVED 2026-12-12 — it
+  **roams the town causing debuffs** (table in §Binder buildings).
 - **OQ-4 (repair, rev. 1):** still deferred with combat.
 
 ## Changelog
 
+- 2026-12-12 — OQ-12 resolved: unplaced bound creatures roam and debuff the town.
 - 2026-12-12 — OQ-11 resolved: paid steps cost × 10; basic steps 3,600 progress.
 - 2026-12-12 — OQ-10 resolved: homeless characters dig their own burrow.
 - 2026-12-12 — OQ-9 resolved: builder XP at the gatherer's rate.
