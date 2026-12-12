@@ -164,6 +164,8 @@ values in construction-acceptance tests when wired.
 
 ## Changelog
 
+- 2026-12-12 — `foundingSupplies` (450 wood = one wood camp, `data/economy.json`)
+  ratified by the user as the founding stand-in until world-gen.
 - 2026-12-12 — Note (user-approved) added to §Player economy check: figures superseded by
   docs/08 rev. 2 (per-minute rates); `passive.unitsPerSecond` (reserved,
   unimplemented) will follow the per-minute unit when it lands.

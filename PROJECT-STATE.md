@@ -33,10 +33,6 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
   only in the squad?, OQ-2 rename docs/04 "high-rank follower" → "earned
   follower"?, OQ-3 enemy promotion, OQ-4 player cap at Warlord?, OQ-5 rank
   names. Implementation waits for the run-system sim phase.
-- **foundingSupplies ratification** (optional): `data/economy.json` has
-  `"foundingSupplies": {"food":0,"wood":450,"stone":0}` — agent-introduced
-  deadlock-breaker (first building costs 450 wood); a stand-in for founding
-  map loot until world-gen. Tunable any time, one line.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
