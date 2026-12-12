@@ -11,8 +11,8 @@ supersedes:
 ## Summary
 
 GoblinTown has six species on two sides. The player's side is the
-**underworld tribe**: goblins (the hero's species and the tribe's core),
-orcs and trolls. The other side is the **surface folk**: dwarves, humans and
+**Deepkin**: goblins (the hero's species and the tribe's core),
+orcs and trolls. The other side is the **Highfolk**: dwarves, humans and
 elves, who appear more often the higher the tribe climbs. Orcs and trolls
 exist in two ways at once: as members of the player's tribe (won by conquest,
 recruitment, rescue or alliance) and as independent tribes in the
@@ -46,17 +46,17 @@ join; combat details come with the run system.
 
 | Side | Species | Base stat profile `PLACEHOLDER` | Typical place | Numbers |
 |---|---|---|---|---|
-| Underworld tribe | **Goblin** | weak, fast, cheap; best workers per cost | the hero's species; the tribe's core | many |
-| Underworld tribe | **Orc** | strong all-round fighters | warriors, squad backbone | moderate |
-| Underworld tribe | **Troll** | very strong and tough, slow, costly upkeep | heavy hitters, haulers | few |
-| Surface folk | **Dwarf** | very tough, strong defence | holds and mines | by depth (below) |
-| Surface folk | **Human** | balanced, numerous | outposts, settlements | by depth (below) |
-| Surface folk | **Elf** | fragile but skilled and precise | hidden enclaves | rare (below) |
+| Deepkin | **Goblin** | weak, fast, cheap; best workers per cost | the hero's species; the tribe's core | many |
+| Deepkin | **Orc** | strong all-round fighters | warriors, squad backbone | moderate |
+| Deepkin | **Troll** | very strong and tough, slow, costly upkeep | heavy hitters, haulers | few |
+| Highfolk | **Dwarf** | very tough, strong defence | holds and mines | by depth (below) |
+| Highfolk | **Human** | balanced, numerous | outposts, settlements | by depth (below) |
+| Highfolk | **Elf** | fragile but skilled and precise | hidden enclaves | rare (below) |
 
 The hero is always a goblin. Base stats multiply with rank (docs/12):
 `stat = species base(level) × rank multiplier × (100 % + marks)`.
 
-### Where the surface folk appear (by depth)
+### Where the Highfolk appear (by depth)
 
 Depth bands follow docs/05 from the bottom up: **deep** (Underdeep),
 **middle** (Deep dark), **upper** (Underworld crust), **surface**. Presence
@@ -139,8 +139,8 @@ earn marks.
 
 ## Open questions
 
-- **OQ-1 (side names):** "underworld tribe" and "surface folk" are working
-  names. Keep, or name them (e.g. the Horde / the Sunborn)?
+- **OQ-1 (side names):** RESOLVED 2026-12-12 — **Deepkin** (goblins, orcs,
+  trolls: the player's side) and **Highfolk** (dwarves, humans, elves).
 - **OQ-2 (independent orcs/trolls by depth):** where do independent orc and
   troll tribes live? Proposal: orcs regular in middle and upper, limited in
   deep; trolls limited everywhere underground, none on the surface.
@@ -153,11 +153,12 @@ earn marks.
 - **OQ-5 (surface folk joining):** can dwarves, humans or elves ever join
   the player? Proposal: not in this phase (they stay the other side);
   revisit with the surface endgame (docs/05 V3).
-- **OQ-6 (glossary):** add Species, Side, Underworld tribe, Surface folk,
+- **OQ-6 (glossary):** add Species, Side, Deepkin, Highfolk,
   Independent tribe to docs/00 on approval.
 
 ## Changelog
 
+- 2026-12-12 — OQ-1 resolved: sides named Deepkin and Highfolk.
 - 2026-12-12 — Initial draft: six species on two sides, surface-folk
   presence by depth (user-specified), orc/troll join routes (conquest,
   recruitment, rescue, alliance), spawn-rank odds per species; OQ-1–OQ-6
