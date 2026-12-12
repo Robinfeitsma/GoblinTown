@@ -111,7 +111,14 @@ Roles per species (OQ-3, a **starting set** — extended as roles are added):
 | Orc | — | ✔ | ✔ | ✔ | — |
 | Troll | — | — | ✔ | ✔ | ✔ |
 
-Every species can fight in a squad regardless of its town role. Recruitment
+Every species can fight in a squad regardless of its town role.
+
+**Alliances (OQ-4)** have a level, 1–3 `PLACEHOLDER`; a higher level sends
+members more often (one member per 12 h / 6 h / 3 h `PLACEHOLDER`). A wipe
+**weakens** every alliance by one level but never ends it (minimum 1), so
+alliances belong to the persistent layer alongside the hero, followers and
+role knowledge (docs/02). A weakened alliance is raised again the same way
+it was first earned (details with the recruitment/personnel phase). Recruitment
 and alliance need the recruitment/personnel phase; conquest and rescue need
 the run system.
 
@@ -148,7 +155,8 @@ earn marks.
   linear arrival rate, so catch-up segments at arrival ticks, H2).
 - **Wipe:** the existing rules apply to every species — squad members and
   town workers are lost with the town layer, followers per docs/04 R2.
-  Whether a wipe ends alliances: OQ-4.
+  Every alliance drops one level (minimum 1) and keeps sending members to
+  the new founding (OQ-4).
 - **Species that cannot work a role:** assigning one is rejected at the
   command boundary (OQ-3 lists which).
 - **Zero presence:** a species with weight 0 in a band never spawns there,
@@ -164,17 +172,19 @@ earn marks.
 - **OQ-3 (roles per species):** RESOLVED 2026-12-12 — the proposal as a
   starting set (table in §Orcs and trolls); each new role states which
   species can work it.
-- **OQ-4 (alliances and wipes):** does a wipe end alliances with
-  independent tribes? Proposal: yes — the tribe that made the alliance is
-  gone; alliances are re-earned after a founding.
+- **OQ-4 (alliances and wipes):** RESOLVED 2026-12-12 — a wipe **weakens**
+  an alliance by one level but never ends it. Consequence: alliances join
+  the persistent layer; docs/02's list of what survives a wipe gains
+  "alliances (weakened)" on approval (OQ-6).
 - **OQ-5 (Highfolk joining):** can dwarves, humans or elves ever join
   the player? Proposal: not in this phase (they stay the other side);
   revisit with the surface endgame (docs/05 V3).
-- **OQ-6 (glossary):** add Species, Side, Deepkin, Highfolk,
+- **OQ-6 (glossary):** add Species, Side, Deepkin, Highfolk, Alliance,
   Independent tribe to docs/00 on approval.
 
 ## Changelog
 
+- 2026-12-12 — OQ-4 resolved: wipes weaken alliances one level, never end them.
 - 2026-12-12 — OQ-3 resolved: starting role set per species.
 - 2026-12-12 — OQ-2 resolved: independent orc/troll presence by depth.
 - 2026-12-12 — OQ-1 resolved: sides named Deepkin and Highfolk.
