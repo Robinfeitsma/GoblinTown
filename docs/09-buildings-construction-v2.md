@@ -159,9 +159,20 @@ cannot work in town (OQ-12).
 
 **Unique**
 
-- **goblin hall** (tier gate, rev. 1) — proposal: its ladder **is** the town
-  tier ladder: goblin hall (tier 1) → chieftain's hall (tier 2) → warlord's
-  keep (tier 3) (OQ-7).
+- **goblin hall** (tier gate, rev. 1) — its ladder **is** the town tier
+  ladder, five tiers (OQ-7; names `PLACEHOLDER`):
+
+  | Step | Building | Town tier |
+  |---|---|---|
+  | 1 | goblin hall | 1 |
+  | 2 | chieftain's hall | 2 |
+  | 3 | warlord's keep | 3 |
+  | 4 | overlord's citadel | 4 |
+  | 5 | dread throne | 5 |
+
+  Each step may also require other buildings (`requires`, e.g. tier 2
+  needs a house and a training pit); requirements and costs are set with
+  the town-tiers content.
 
 ### buildings.json schema (extends rev. 1)
 
@@ -211,8 +222,7 @@ These get their own design doc with world-gen.
 
 ### Town tiers
 
-Unchanged mechanic (rev. 1); with OQ-7 the tier gate becomes the hall
-ladder.
+Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Edge cases
 
@@ -237,8 +247,8 @@ ladder.
   starts from **zero**; the free basic buildings carry the first minutes.
   On implementation `foundingSupplies` in `data/economy.json` becomes empty
   (wood 0), superseding the rev. 1 changelog's 450-wood ratification.
-- **OQ-7 (hall = tier ladder):** the goblin hall's ladder is the town tier
-  ladder — keep?
+- **OQ-7 (hall = tier ladder):** RESOLVED 2026-12-12 — yes, with **five**
+  tiers (goblin hall → … → dread throne).
 - **OQ-8 (rank demands):** burrow up to Grunt, hovel up to Seasoned,
   house up to Hardened, mansion all; below demand −10 % output — keep?
 - **OQ-9 (builder XP):** builders earn builder XP while building at a rate
@@ -255,6 +265,7 @@ ladder.
 
 ## Changelog
 
+- 2026-12-12 — OQ-7 resolved: hall ladder = town tiers, five tiers.
 - 2026-12-12 — OQ-6 resolved: foundings start from zero (foundingSupplies → 0).
 - 2026-12-12 — OQ-5 resolved: 7 basic buildings, no limit; space is the future brake.
 - 2026-12-12 — Draft revision 2 (user requests): builder role vs basic
