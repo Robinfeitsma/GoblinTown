@@ -99,6 +99,14 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 - **Calling** — the role a character's class belongs to; the class bonus applies only there.
 - **Hybrid class** — one class with a blended kit of two kinds (e.g. Warpriest: fighter + healer).
 - **Multiclass** — a very rare character holding two full classes at once (the hero always does).
+- **Natural forces** — the third party belonging to neither side: wild beasts, elder entities, spirits & undead, natural hazards (docs/15).
+- **Kind** — one of those four groups of natural forces.
+- **Stance** — how a creature treats intruders: passive, territorial or hunter; the same toward both sides.
+- **Light level** — dark, dim, daylight or sunlight; Deepkin are weakened in daylight/sunlight, Highfolk in dim/dark. The surface has a day/night cycle.
+- **Binder** — a character that holds one bound creature: Beastmaster (beasts), Slaver (thralls), Shaman (spirits), Necromancer (undead), Demonsinger (elder entities).
+- **Mystic** — the caster role (Shaman, Necromancer, Demonsinger); Deepkin only.
+- **Thrall** — a defeated character of the opposing side bound by a Slaver; fights and works, never a free member.
+- **Loyalty roll** — the seeded roll a bound creature makes when its binder falls: loyal (fights the enemy) or broken (fights both sides).
 - **Role knowledge** — meta-permanent record that a role has been unlocked; survives wipes.
 - **Town layer** — the reset layer: buildings, layout, stockpile, squad goblins.
 - **Wipe** — deletion of the town layer after a failed run or voluntary migration.
@@ -109,6 +117,7 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 
 ## Changelog
 
+- 2026-12-12 — Glossary: Natural forces, Kind, Stance, Light level, Binder, Mystic, Thrall, Loyalty roll (docs/15, user-approved).
 - 2026-12-12 — Glossary: Class, Calling, Hybrid class, Multiclass added (docs/14, user-approved).
 - 2026-12-12 — Glossary: Rank lists 15 ranks; Species, Side, Deepkin, Highfolk, Independent tribe, Alliance added (docs/12 rev. 2, docs/13; user-approved).
 - 2026-12-12 — Glossary: "Role" no longer says goblins are interchangeable; "Rank" added (docs/12, user-approved).

@@ -105,11 +105,14 @@ can do the role), fight in squads and earn renown like goblins.
 
 Roles per species (OQ-3, a **starting set** — extended as roles are added):
 
-| Species | gatherer | miner | builder | warrior | hauler (future) | healer (docs/14) |
-|---|---|---|---|---|---|---|
-| Goblin | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Orc | — | ✔ | ✔ | ✔ | — | ✔ |
-| Troll | — | — | ✔ | ✔ | ✔ | — |
+| Species | gatherer | miner | builder | warrior | hauler (future) | healer (docs/14) | mystic (docs/15) |
+|---|---|---|---|---|---|---|---|
+| Goblin | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Orc | — | ✔ | ✔ | ✔ | — | ✔ | ✔ |
+| Troll | — | — | ✔ | ✔ | ✔ | — | ✔ |
+
+Highfolk town roles (for thralls, docs/15) are not defined yet; they land
+with the thrall implementation.
 
 Every species can fight in a squad regardless of its town role.
 
@@ -178,12 +181,16 @@ earn marks.
   "alliances (weakened)" on approval (OQ-6).
 - **OQ-5 (Highfolk joining):** RESOLVED 2026-12-12 — not in this phase;
   Highfolk stay the other side. Revisit with the surface endgame (docs/05 V3).
+  **Exception (docs/15, 2026-12-12):** Highfolk can serve the tribe as
+  bound **thralls** of a Slaver — working and fighting, never free members.
 - **OQ-6 (glossary):** RESOLVED 2026-12-12 — Species, Side, Deepkin,
   Highfolk, Alliance and Independent tribe added to docs/00; docs/02 lists
   alliances (weakened) among what survives a wipe.
 
 ## Changelog
 
+- 2026-12-12 — From docs/15 (user-approved): mystic role column; Highfolk may
+  serve as thralls (exception to OQ-5).
 - 2026-12-12 — Roles table gains the healer role (goblin, orc) from docs/14 (user-approved).
 - 2026-12-12 — **Approved** (OQ-1–OQ-6 resolved). User plans further refinements.
 - 2026-12-12 — OQ-5 resolved: Highfolk do not join (revisit with docs/05 V3).

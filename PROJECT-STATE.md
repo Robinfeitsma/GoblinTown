@@ -29,9 +29,6 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **docs/15 natural forces (draft)**: OQ-1–OQ-6 one by one with the user
-  (day/night, spirits binder, binder species/role, binding limits,
-  Demonsinger risk, approval consequences).
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -97,7 +94,8 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
   ranks drafted, OQ-1–OQ-7 resolved with the user; foundingSupplies ratified;
   validation-4 frame budget deferred; docs/12 approved, rev. 2 (15 ranks)
   and docs/13 species & factions drafted and approved (Deepkin/Highfolk);
-  docs/14 classes drafted + approved (27 classes, healer role).
+  docs/14 classes drafted + approved (now 31 classes, healer + mystic roles);
+  docs/15 natural forces approved (light, binders, thralls, loyalty roll).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).

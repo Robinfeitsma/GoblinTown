@@ -11,7 +11,7 @@ supersedes:
 ## Summary
 
 A **role** says broadly what a character does (gatherer, miner, builder,
-warrior, hauler, healer); a **class** says how it does it. Every role splits into
+warrior, hauler, healer, mystic); a **class** says how it does it. Every role splits into
 2–4 classes — a Woodcutter and a Forager are both gatherers, a Shieldbearer
 and a Berserker are both warriors. A character's class is **rolled at
 spawn** (seeded, odds per species, like its rank), and it shapes town
@@ -60,7 +60,6 @@ at once (**multiclass**) exists but is very rare.
 | warrior | **Slinger** | — | ranged attacks | goblin, orc |
 | warrior | **Siegebreaker** | — | smashes structures and large foes | troll |
 | warrior (healer) | **Bonesetter** | — | heals wounds in combat, fewer deaths | goblin, orc |
-| warrior (healer) | **Shaman** | — | heals and wards (damage shields) | goblin, orc, troll |
 | warrior (leader) | **Warchief** | — | buffs nearby allies' attack; fewer panics | orc, troll |
 | warrior (leader) | **Banner-bearer** | — | allies near the banner don't flee, recover faster | goblin, orc |
 | warrior (leader) | **Drummer** | — | squad acts faster, abilities last longer | goblin, orc |
@@ -68,6 +67,11 @@ at once (**multiclass**) exists but is very rare.
 | warrior (hybrid) | **Warpriest** | — | fighter + healer: fights in the front line, heals neighbours | orc, troll |
 | warrior (hybrid) | **Battle-shaman** | — | healer + leader: heals and rallies (morale) | goblin, orc |
 | warrior (hybrid) | **Captain** | — | fighter + leader: fights and commands | goblin, orc, troll |
+| warrior (binder) | **Beastmaster** | — | binds wild beasts, fights beside one (docs/15) | goblin, orc, human, elf |
+| warrior (binder) | **Slaver** | — | binds defeated opposing characters as thralls (docs/15) | goblin, orc, human, dwarf |
+| mystic | **Shaman** (moved from warrior) | — | heals, wards; binds spirits (docs/15) | goblin, orc, troll |
+| mystic | **Necromancer** | — | binds undead (docs/15) | goblin |
+| mystic | **Demonsinger** | — | binds elder entities (docs/15) | goblin, troll |
 | healer | **Herbalist** | brews remedies: wounded recover faster in town | — | goblin, orc |
 | healer | **Wound-tender** | shortens the gravely-wounded cycle (docs/04) | — | goblin, orc |
 | hauler (future) | **Packbearer** | — | carries more loot out of runs | goblin, troll |
@@ -83,6 +87,11 @@ around them. **Hybrid classes** blend two kits into one named class; they
 are rarer spawn rolls than single classes (one third of a single class's
 odds, `PLACEHOLDER`) and are not multiclassing — a hybrid is one class with
 a blended kit, a multiclass holds two full classes.
+
+**Binders** (docs/15) hold one bound creature each. Beastmaster and Slaver
+are warrior classes on both sides; the **mystic** role (casters: Shaman,
+Necromancer, Demonsinger) exists only among Deepkin. Mystic town work
+(rituals, research) is designed later.
 
 ### Spawn roll
 
@@ -183,6 +192,9 @@ normal rule.
 
 ## Changelog
 
+- 2026-12-12 — From docs/15 (user-approved): new role mystic (Shaman moved
+  from warrior, Necromancer, Demonsinger); warrior binder classes Beastmaster
+  and Slaver, open to Highfolk species too.
 - 2026-12-12 — **Approved** (OQ-1–OQ-6 resolved); docs/13 roles table and glossary updated.
 - 2026-12-12 — OQ-6 resolved: Forager's food rate lands with the upkeep phase.
 - 2026-12-12 — OQ-5 resolved: hero picks main + second class at start, more at

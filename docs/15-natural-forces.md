@@ -1,6 +1,6 @@
 ---
 title: Natural Forces
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -222,7 +222,7 @@ part of the per-character saved state and follow its determinism rules.
   in OQ-6 — every bound creature retaliates when its binder falls; a loyalty
   roll (base per kind, rank gap, buffs/debuffs/skills) decides loyal or
   broken; loyal creatures stay if the binder survives.
-- **OQ-6 (approval consequences):** user changes 2026-12-12 — mystic
+- **OQ-6 (approval consequences):** RESOLVED 2026-12-12 (applied) — user changes — mystic
   binders are Deepkin only; Beastmaster and the new **Slaver** exist on both
   sides; thralls also work in town. On approval:
   - docs/14 gains the mystic role (Necromancer, Demonsinger, Shaman moved
@@ -236,6 +236,7 @@ part of the per-character saved state and follow its determinism rules.
 
 ## Changelog
 
+- 2026-12-12 — **Approved**; docs/14, docs/13 and the glossary updated per OQ-6.
 - 2026-12-12 — Binding flags on the character (user request), usable by later
   skills, buffs and debuffs.
 - 2026-12-12 — User changes at approval: Slaver and thralls; mystic binders
