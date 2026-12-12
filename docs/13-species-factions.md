@@ -101,7 +101,17 @@ They join the player's tribe in four ways (all user-chosen):
 | Alliance | an alliance with an independent tribe | one member per N hours, also offline |
 
 Joined orcs and trolls are full tribe members: they work (if their species
-can do the role), fight in squads and earn renown like goblins. Recruitment
+can do the role), fight in squads and earn renown like goblins.
+
+Roles per species (OQ-3, a **starting set** — extended as roles are added):
+
+| Species | gatherer | miner | builder | warrior | hauler (future) |
+|---|---|---|---|---|---|
+| Goblin | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Orc | — | ✔ | ✔ | ✔ | — |
+| Troll | — | — | ✔ | ✔ | ✔ |
+
+Every species can fight in a squad regardless of its town role. Recruitment
 and alliance need the recruitment/personnel phase; conquest and rescue need
 the run system.
 
@@ -151,9 +161,9 @@ earn marks.
 - **OQ-2 (independent orcs/trolls by depth):** RESOLVED 2026-12-12 — as
   proposed: orcs limited deep, regular middle and upper; trolls limited in
   every underground band; neither on the surface.
-- **OQ-3 (roles per species):** which roles can each species work?
-  Proposal: goblins every role; orcs warrior and miner; trolls warrior and
-  hauler (a future role); no species is barred from fighting.
+- **OQ-3 (roles per species):** RESOLVED 2026-12-12 — the proposal as a
+  starting set (table in §Orcs and trolls); each new role states which
+  species can work it.
 - **OQ-4 (alliances and wipes):** does a wipe end alliances with
   independent tribes? Proposal: yes — the tribe that made the alliance is
   gone; alliances are re-earned after a founding.
@@ -165,6 +175,7 @@ earn marks.
 
 ## Changelog
 
+- 2026-12-12 — OQ-3 resolved: starting role set per species.
 - 2026-12-12 — OQ-2 resolved: independent orc/troll presence by depth.
 - 2026-12-12 — OQ-1 resolved: sides named Deepkin and Highfolk.
 - 2026-12-12 — Initial draft: six species on two sides, surface-folk
