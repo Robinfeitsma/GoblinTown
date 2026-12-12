@@ -228,6 +228,39 @@ ladder a higher step **replaces** the lower one's effect (a wood shed gives
 - **Residents** are stored and shown; occupancy, rank demands and homeless
   burrows need per-character state (personnel doc).
 
+### Maintenance (builders' endgame job)
+
+Concept user-approved 2026-12-12; numbers `PLACEHOLDER`, details marked
+**(proposal)** await approval.
+
+- **Effect — a pure buff, no decay:** a maintained building works better;
+  an unmaintained one is simply normal.
+
+  | Building kind | Maintained buff |
+  |---|---|
+  | workplace (`hosts`) | output of its workers |
+  | storage (`capacityBonus`) | its capacity bonus |
+  | wall, gate, obstacle (`defence`) | its defence |
+  | housing (`residents`) | rest (effect lands with personnel) |
+  | hall and others | none **(proposal)** |
+
+- **Who:** builders not on a site **maintain automatically**, one builder
+  per complete building, in building creation order (deterministic). The
+  player may later pin a builder to a building (with the construction
+  screen). A building under upgrade is a site, not maintained.
+- **Strength — one builder per building, scaled:** +10 % at builder role
+  level 1, +1 % per further 10 levels, capped at +25 % **(proposal)**. The
+  class bonus (Mason for stone buildings, Carpenter for wood, docs/14)
+  adds on top once classes exist in the sim.
+- **XP:** builders earn full builder XP while **building or maintaining**;
+  idle builders (no site, nothing left to maintain) earn a small fraction
+  so they never go fully stale: 10 % **(proposal)**. This replaces
+  implementation choice 3 (XP whenever the role has workers).
+- **Offline/determinism:** the buff is constant between events; catch-up
+  re-segments where it changes — at completions (already), at assignment
+  changes (commands) and at builder level-ups that cross a +1 % step. Exact
+  (H2).
+
 ### buildings.json schema (extends rev. 1)
 
 ```json
@@ -325,6 +358,8 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — Maintenance section (builders' endgame job): concept user-approved;
+  numbers and marked details proposed.
 - 2026-12-12 — First building set implemented in the sim (save v5, 117 tests).
   Implementation choices (user-approved 2026-12-12): (1) only step 1 of a
   ladder can be built fresh; higher steps only by upgrading; (2) the builder
