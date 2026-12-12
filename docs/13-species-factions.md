@@ -176,14 +176,14 @@ earn marks.
   an alliance by one level but never ends it. Consequence: alliances join
   the persistent layer; docs/02's list of what survives a wipe gains
   "alliances (weakened)" on approval (OQ-6).
-- **OQ-5 (Highfolk joining):** can dwarves, humans or elves ever join
-  the player? Proposal: not in this phase (they stay the other side);
-  revisit with the surface endgame (docs/05 V3).
+- **OQ-5 (Highfolk joining):** RESOLVED 2026-12-12 — not in this phase;
+  Highfolk stay the other side. Revisit with the surface endgame (docs/05 V3).
 - **OQ-6 (glossary):** add Species, Side, Deepkin, Highfolk, Alliance,
   Independent tribe to docs/00 on approval.
 
 ## Changelog
 
+- 2026-12-12 — OQ-5 resolved: Highfolk do not join (revisit with docs/05 V3).
 - 2026-12-12 — OQ-4 resolved: wipes weaken alliances one level, never end them.
 - 2026-12-12 — OQ-3 resolved: starting role set per species.
 - 2026-12-12 — OQ-2 resolved: independent orc/troll presence by depth.
