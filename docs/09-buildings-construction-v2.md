@@ -233,10 +233,10 @@ ladder.
   spot, digging spot, builder's lean-to, woodpile, stone pile, food cache;
   no count limit. Intent for the grid phase (user): spamming basic
   buildings costs **space**, which becomes limited and harder to defend.
-- **OQ-6 (founding supplies):** with free basic buildings, the founding
-  stock of 450 wood (= one wood camp, docs/09 rev. 1 changelog) is no longer
-  needed to start. Proposal: keep 450 wood as a head start (pays for the
-  first non-basic step), or drop it to 0?
+- **OQ-6 (founding supplies):** RESOLVED 2026-12-12 — every founding
+  starts from **zero**; the free basic buildings carry the first minutes.
+  On implementation `foundingSupplies` in `data/economy.json` becomes empty
+  (wood 0), superseding the rev. 1 changelog's 450-wood ratification.
 - **OQ-7 (hall = tier ladder):** the goblin hall's ladder is the town tier
   ladder — keep?
 - **OQ-8 (rank demands):** burrow up to Grunt, hovel up to Seasoned,
@@ -255,6 +255,7 @@ ladder.
 
 ## Changelog
 
+- 2026-12-12 — OQ-6 resolved: foundings start from zero (foundingSupplies → 0).
 - 2026-12-12 — OQ-5 resolved: 7 basic buildings, no limit; space is the future brake.
 - 2026-12-12 — Draft revision 2 (user requests): builder role vs basic
   buildings, free basic buildings (no softlock), in-place ladders,
