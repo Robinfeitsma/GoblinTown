@@ -1,6 +1,6 @@
 ---
 title: Morale and Food Upkeep
-status: review
+status: draft
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -132,20 +132,23 @@ both are catch-up split points like completions. Same-tick order:
 
 ## Open questions
 
-- **OQ-1 (when eating starts):** RESOLVED 2026-12-12 — with the goblin hall.
-- **OQ-2 (partial food):** RESOLVED 2026-12-12 — all-or-nothing.
-- **OQ-3 (housing in morale):** RESOLVED 2026-12-12 — homeless (Rabble
-  and up) and below-demand members cost 1 morale each.
-- **OQ-4 (morale effects):** RESOLVED 2026-12-12 — no production effect;
-  the user adds a **combat** buff/debuff (±10 % `PLACEHOLDER`), landing
-  with the run system.
-- **OQ-5 (no Forager):** RESOLVED 2026-12-12 — accepted for now.
-- **OQ-6 (births without a free home):** RESOLVED 2026-12-12 — allowed;
-  newborns arrive homeless as Wretches.
-- **OQ-7 (numbers):** RESOLVED 2026-12-12 — all `PLACEHOLDER` as drafted.
+- **OQ-1 (when eating starts):** proposal: with the goblin hall.
+  Alternative: from the first goblin.
+- **OQ-2 (partial food):** proposal: all-or-nothing (the whole town is
+  fed or hungry). Alternative: the lowest ranks go hungry first.
+- **OQ-3 (housing in morale):** proposal: homeless (Rabble and up) and
+  below-demand members cost 1 morale each. Alternative: housing only
+  works through loyalty (docs/19).
+- **OQ-4 (morale effects):** user, 2026-12-12: morale also buffs and
+  debuffs **combat** (±10 % `PLACEHOLDER`, with the run system).
+  Production: proposal none. Alternative: ±5 %.
+- **OQ-5 (no Forager):** proposal: accept the risk for now. Alternative:
+  any gatherer may gather food at half the Forager rate.
+- **OQ-6 (births without a free home):** proposal: allowed; newborns
+  arrive homeless as Wretches. Alternative: only while a slot is free.
+- **OQ-7 (numbers):** all `PLACEHOLDER` as drafted.
 
 ## Changelog
 
 - 2026-12-12 — Initial draft.
-- 2026-12-12 — OQ-1–7 resolved per proposals; morale also buffs/debuffs
-  combat (user).
+- 2026-12-12 — Morale also buffs/debuffs combat (user); OQs still open.
