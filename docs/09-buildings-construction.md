@@ -326,7 +326,7 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 ## Changelog
 
 - 2026-12-12 — First building set implemented in the sim (save v5, 117 tests).
-  Implementation choices (awaiting user approval): (1) only step 1 of a
+  Implementation choices (user-approved 2026-12-12): (1) only step 1 of a
   ladder can be built fresh; higher steps only by upgrading; (2) the builder
   role is assigned like other roles (limited by builder slots) and its
   idle workers are put on sites with `AssignBuilders`; helpers

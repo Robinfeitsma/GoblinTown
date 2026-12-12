@@ -238,7 +238,7 @@ All resolved 2026-12-12 (user: "go with the proposals").
 
 - 2026-12-12 — docs/09 rev. 2 adds the `BuildingUpgraded` event: timeline row
   and headline part "N upgrades" (report field `buildingsUpgraded`, counted
-  apart from `buildingsFinished`); awaiting user approval.
+  apart from `buildingsFinished`); user-approved 2026-12-12.
 - 2026-12-12 — Step 4 implemented (`ReturnReportView`, `ReturnReportText`);
   the step-3 log line is gone; desktop run verified by the user.
   Clarifications (user-approved 2026-12-12):

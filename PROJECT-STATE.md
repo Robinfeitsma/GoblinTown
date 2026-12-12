@@ -29,8 +29,6 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **docs/09 implementation choices** (8 items in its changelog) and the
-  docs/11 `BuildingUpgraded` row/headline: approve or change.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -80,8 +78,7 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 1. **Return-report implementation** — `docs/11-return-report.md` DONE
    2026-12-12 (steps 1–4, clarifications approved, verified on desktop).
 2. **docs/09 rev. 2 in the sim** — first building set (22 buildings) DONE
-   2026-12-12 (save v5; 8 implementation choices awaiting approval, see the
-   docs/09 changelog). Next: the construction/building screen (build menu,
+   2026-12-12 (save v5; 8 implementation choices approved). Next: the construction/building screen (build menu,
    sites, upgrades, builders/helpers). Housing occupancy, rank demands,
    homeless burrows and roaming creatures wait for per-character state
    (personnel doc).
