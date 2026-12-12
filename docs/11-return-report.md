@@ -1,6 +1,6 @@
 ---
 title: Return Report
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -19,7 +19,7 @@ deterministic and testable without a window), its screen in `:core`, its
 text form in `:headless`, and the minimum desktop plumbing it needs: a save
 on exit that records the wall-clock time, and a load-plus-catch-up on start.
 That plumbing does not exist yet — today the desktop build starts a fresh
-state every launch — so it is part of this doc's scope (see OQ-1).
+state every launch — so it is part of this doc's scope (OQ-1, resolved).
 
 ## Links
 
@@ -197,7 +197,7 @@ GoblinTownGame.create()
 - `:sim` `ReturnReportTest`: report derived after `catchUp(n)` equals the
   report derived after `tick(n)` from the same start (structural equality),
   across all golden seeds; storage `FullSince` both variants; empty span;
-  tier change (once OQ-4 is decided).
+  tier change (derived, OQ-4).
 - `:sim` save round-trip: v3 envelope with timestamp; v2 → v3 migration;
   `stateHash` unchanged by the timestamp.
 - `:core` headless (GL shim): report view boots, pages through ≥ 2 pages,
@@ -208,29 +208,29 @@ GoblinTownGame.create()
 
 ## Open questions
 
-- **OQ-1 (scope):** desktop save/load, live ticking and autosave do not exist
-  yet. Proposal: include the minimum here (one slot, save on exit + interval,
-  load + catch-up on start) because a return report without a real absence
-  can only be tested headless. Alternative: ship `:sim` report + `:headless`
-  `--report` + a dev fixture screen (`--fixture report`) now, and land the
-  desktop persistence in its own save-format doc first.
-- **OQ-2 (timestamp location):** proposal: `savedAtEpochMillis` in the save
-  envelope beside `state` (hash unchanged, save v3). Alternative: a separate
-  sidecar file (no format bump, but two files can disagree).
-- **OQ-3 (absence cap):** 7 days `PLACEHOLDER`. Event count per absence is
-  small (events mark transitions, not production), so save size does not
-  force a cap; the cap is a design choice about how much idle credit a long
-  break earns. docs/00 sets the expectation at "up to overnight".
-- **OQ-4 (tier reached):** docs/03 lists "tier reached" as a notable event,
-  but no tier event exists. Proposal: derive it in the report from
-  before/after tier (no sim change). Alternative: add a `TierReached` event to
-  the sim so it also appears as a timeline row (sim + save change).
-- **OQ-5 (event history retention):** `GameState.events` grows forever; the
-  report only reads the tail. Trimming old events is a save-format concern,
-  deferred to the save-format doc.
+All resolved 2026-12-12 (user: "go with the proposals").
+
+- **OQ-1 (scope):** RESOLVED — the minimum desktop persistence is in scope:
+  one save slot, save on exit + every `AUTOSAVE_INTERVAL`, load + catch-up on
+  start, live ticking. The full save-format doc (slots, cloud, retention)
+  remains a later phase.
+- **OQ-2 (timestamp location):** RESOLVED — `savedAtEpochMillis` in the save
+  envelope beside `state`; `stateHash` unchanged; `SAVE_VERSION` 2 → 3 with a
+  v2 → v3 migration (timestamp absent = no absence known).
+- **OQ-3 (absence cap):** RESOLVED — 7 days, still `PLACEHOLDER` (tunable
+  constant). Rationale: event count per absence is small (events mark
+  transitions), so save size does not force a cap.
+- **OQ-4 (tier reached):** RESOLVED — derived in the report from
+  `tierBefore`/`tierAfter`; no sim event, no save change. Shown in the
+  headline only (no timeline row).
+- **OQ-5 (event history retention):** RESOLVED — deferred to the save-format
+  doc; this phase does not trim `GameState.events`.
 
 ## Changelog
 
+- 2026-12-12 — **Approved**: OQ-1–OQ-5 resolved per the proposals (desktop
+  persistence in scope, timestamp in envelope → save v3, 7-day cap
+  PLACEHOLDER, derived tier, retention deferred).
 - 2026-12-12 — Initial draft: report model in `:sim`, headline/timeline/CTA
   rules, desktop absence math and save timestamp, `:headless --report`;
   OQ-1–OQ-5 opened.

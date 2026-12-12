@@ -24,7 +24,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/08-economy-balance.md`](docs/08-economy-balance.md) | approved | Phase-1 pacing targets, scale chain, approved caps/rates/XP curve; OQ-1/OQ-2 resolved |
 | [`docs/09-buildings-construction.md`](docs/09-buildings-construction.md) | approved | Buildings model (abstract slots 2a), construction mechanic, founding build order, `buildings.json` schema |
 | [`docs/10-ui-shell-plan-overlay.md`](docs/10-ui-shell-plan-overlay.md) | approved | UI screen graph, input→command boundary, shared iso transform, plan-overlay fixture (DR-0001 validation 4); OQ-1–OQ-3 resolved |
-| [`docs/11-return-report.md`](docs/11-return-report.md) | draft | Return report: `:sim` report model, headline/timeline/CTA, absence→ticks, save timestamp, `--report`; OQ-1–OQ-5 open |
+| [`docs/11-return-report.md`](docs/11-return-report.md) | approved | Return report: `:sim` report model, headline/timeline/CTA, absence→ticks, save timestamp (v3), desktop save/load, `--report`; OQ-1–OQ-5 resolved |
 
 ### Rules (binding for any LLM working here)
 
