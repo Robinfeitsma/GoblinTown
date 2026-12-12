@@ -153,10 +153,10 @@ docs/02 L4 deletes the town; its members are not simply lost:
 ### Save
 
 - `GameState` gains `members` (list in id order) and `nextMemberSerial`.
-- Migration v5 → v6 (OQ-6, proposal): each counted worker becomes a member
-  with seeded rolls from the save's own `rngState`; builders on sites
-  become builder-role members; helpers on sites become idle members on
-  those sites; the founding size is not back-filled.
+- Migration v5 → v6 (OQ-6): each counted worker becomes a member with
+  seeded rolls from the save's own `rngState`; builders on sites become
+  builder-role members; helpers on sites become idle members on those
+  sites; the hero is added. The founding size is not back-filled.
 - Canonical JSON keeps its sorted keys; members serialize in id order.
 
 ### Edge cases
@@ -184,7 +184,8 @@ docs/02 L4 deletes the town; its members are not simply lost:
 - **OQ-5 (wipe):** RESOLVED 2026-12-12 — members not killed (in the run
   or off screen) scatter and return as wanderers or rescues in later
   foundings, keeping rank and class.
-- **OQ-6 (migration):** as proposed above?
+- **OQ-6 (migration):** RESOLVED 2026-12-12 — counts become members with
+  seeded rolls; the hero is added.
 - **OQ-7 (upkeep):** do members eat (food upkeep) in this phase, or later?
 - **OQ-8 (names):** seeded goblin names from a name table — now or later?
 - **OQ-9 (order of work):** implement personnel first, then maintenance
@@ -192,6 +193,7 @@ docs/02 L4 deletes the town; its members are not simply lost:
 
 ## Changelog
 
+- 2026-12-12 — OQ-6 resolved: v5 counts migrate to members (seeded rolls) + hero.
 - 2026-12-12 — OQ-5 resolved: wipe scatters members; they return as wanderers/rescues.
 - 2026-12-12 — OQ-4 resolved: births come later with morale.
 - 2026-12-12 — OQ-3 resolved: recruits may arrive homeless.
