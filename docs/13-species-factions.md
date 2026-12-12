@@ -183,12 +183,17 @@ earn marks.
   Highfolk stay the other side. Revisit with the surface endgame (docs/05 V3).
   **Exception (docs/15, 2026-12-12):** Highfolk can serve the tribe as
   bound **thralls** of a Slaver — working and fighting, never free members.
+  **Widened (docs/17, 2026-12-12):** Highfolk can also **turn** into free
+  members — humans most easily, dwarves very rarely (as **dark dwarves**),
+  elves even more rarely (as **dark elves**) — via alignment, a turning
+  event and a dice roll.
 - **OQ-6 (glossary):** RESOLVED 2026-12-12 — Species, Side, Deepkin,
   Highfolk, Alliance and Independent tribe added to docs/00; docs/02 lists
   alliances (weakened) among what survives a wipe.
 
 ## Changelog
 
+- 2026-12-12 — Highfolk can turn (dark dwarves, dark elves) per docs/17 (user-approved).
 - 2026-12-12 — From docs/15 (user-approved): mystic role column; Highfolk may
   serve as thralls (exception to OQ-5).
 - 2026-12-12 — Roles table gains the healer role (goblin, orc) from docs/14 (user-approved).

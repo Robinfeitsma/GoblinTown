@@ -62,6 +62,8 @@ build on.
 | `job` | idle / role id / building (site, helper or maintenance) | commands, auto rules |
 | `homeId` | building id of its home, or none | housing rules |
 | `binding` | binding flags (docs/15) | later |
+| `alignment` | loyalty toward your faction, −100…+100 (docs/17) | spawn roll per route; behaviour after ranks |
+| `leaderId` | the higher-ranked character it follows (docs/17) | stored in step 1; rules after ranks |
 | `jobSinceTick` | tick its current job began (renown accrual) | engine |
 
 Role **XP and level stay per role** (docs/08, docs/12: members share the
@@ -202,6 +204,7 @@ docs/02 L4 deletes the town; its members are not simply lost:
 
 ## Changelog
 
+- 2026-12-12 — Member record gains `alignment` and `leaderId` (docs/17 OQ-6, user-approved).
 - 2026-12-12 — **Approved** (OQ-1–OQ-9 resolved); docs/02, docs/08, docs/14 and the
   glossary updated.
 - 2026-12-12 — OQ-9 resolved: personnel in four steps, maintenance last.

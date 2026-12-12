@@ -126,6 +126,10 @@ torches, fungus), **daylight**, **sunlight** (open surface by day).
   against their Slaver's one binding, and do not raise the tribe's
   headcount for joining or alliances. A goblin taken by a Highfolk Slaver is
   lost to the tribe like a death in that run (rescue: run system).
+- **Direct binding (docs/17):** a creature whose alignment reaches the
+  join threshold is bound directly — without a binder in a run — only if
+  the **hero** holds the matching binder class; it is bound to the hero
+  (one per binder class the hero holds, `PLACEHOLDER`).
 - A binding is attempted when the binder's squad defeats a bindable
   creature in a run; success chance falls with the creature's rank above the
   binder's (`PLACEHOLDER`: 50 % at equal rank, −15 % per rank above).
@@ -236,6 +240,7 @@ part of the per-character saved state and follow its determinism rules.
 
 ## Changelog
 
+- 2026-12-12 — Direct binding by the hero's matching class (docs/17, user-approved).
 - 2026-12-12 — **Approved**; docs/14, docs/13 and the glossary updated per OQ-6.
 - 2026-12-12 — Binding flags on the character (user request), usable by later
   skills, buffs and debuffs.

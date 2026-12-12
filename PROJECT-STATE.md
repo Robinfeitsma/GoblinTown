@@ -29,8 +29,6 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **docs/17 allegiance (draft)**: OQ-1–OQ-6 one by one; OQ-6 decides
-  whether docs/16 step 1 already stores alignment + leader.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -87,8 +85,9 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 2b. **docs/16 personnel** APPROVED 2026-12-12 — implement in steps:
    (1) member records + assignment + v6 migration, no behaviour change;
    (2) hero alone, joining (homes/hall), Foragers, names; (3) ranks,
-   renown, promotions; (4) maintenance (docs/09). Then the construction
-   screen.
+   renown, promotions; (3b) allegiance behaviour (docs/17, approved:
+   drift, leaders, cascades, desertion); (4) maintenance (docs/09). Then
+   the construction screen. Step 1 stores alignment + leaderId.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
