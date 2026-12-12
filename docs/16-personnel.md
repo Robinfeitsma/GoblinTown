@@ -113,8 +113,11 @@ roleRate = Σ over members working the role:
 
   - Arrival ticks are computable (a slot freed at tick t fills at
     t + attract time), so arrivals are catch-up events like promotions.
-  - Hall recruitment needs food, which has no producer yet (Forager waits
-    for upkeep, docs/14 OQ-6) — see OQ-7.
+  - Hall recruitment needs food: **Forager** gatherers (docs/14 class)
+    produce food from this phase on, 18 food/min `PLACEHOLDER` (same as a
+    gatherer's wood; docs/08 gains the row). Members do **not eat** yet —
+    upkeep comes with morale (OQ-7). This brings docs/14 OQ-6 forward on
+    approval.
   - Orcs and trolls follow docs/13 (×3 / ×8 cost, their own buildings).
 - **Housing (OQ-3):** hall recruits and rescued members may arrive
   **homeless**; they dig their own burrow first (docs/09 OQ-10). Housing
@@ -186,13 +189,15 @@ docs/02 L4 deletes the town; its members are not simply lost:
   foundings, keeping rank and class.
 - **OQ-6 (migration):** RESOLVED 2026-12-12 — counts become members with
   seeded rolls; the hero is added.
-- **OQ-7 (upkeep):** do members eat (food upkeep) in this phase, or later?
+- **OQ-7 (upkeep):** RESOLVED 2026-12-12 — Foragers produce food now;
+  members don't eat yet (upkeep with morale).
 - **OQ-8 (names):** seeded goblin names from a name table — now or later?
 - **OQ-9 (order of work):** implement personnel first, then maintenance
   (its XP rule simplifies with individuals)?
 
 ## Changelog
 
+- 2026-12-12 — OQ-7 resolved: Forager food now, no upkeep yet.
 - 2026-12-12 — OQ-6 resolved: v5 counts migrate to members (seeded rolls) + hero.
 - 2026-12-12 — OQ-5 resolved: wipe scatters members; they return as wanderers/rescues.
 - 2026-12-12 — OQ-4 resolved: births come later with morale.
