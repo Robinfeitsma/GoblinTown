@@ -10,6 +10,7 @@ import dev.goblintown.sim.ReturnReport;
 
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.time.ZoneId;
 
 /**
  * Glue only. Game truth lives in the sim ring (architecture rule M6:
@@ -18,8 +19,8 @@ import java.nio.file.Path;
  *
  * <p>Start flow (docs/11 §Screens and plumbing): open the save slot through
  * {@link GameSession} — no save → founding view (as before); a save → its
- * absence is caught up and the town screen opens (the return-report screen
- * slots in before it with docs/11 step 4). The session keeps the town
+ * absence is caught up; if a return report is due, {@link ReturnReportView}
+ * shows first and its call to action opens the town screen. The session keeps the town
  * ticking from the wall clock every frame and saves on pause, on exit and
  * every autosave interval. A dev-launch flag can still start directly on
  * the town-HUD skeleton (docs/10).
@@ -31,8 +32,10 @@ public class GoblinTownGame extends Game {
 
     private final String startScreen;
     private final Path savePathOverride;
+    private final ZoneId zone;
     private GameSession session;
     private TownHudView hud;
+    private ReturnReportView reportView;
 
     public GoblinTownGame() {
         this("founding");
@@ -45,8 +48,14 @@ public class GoblinTownGame extends Game {
 
     /** Test seam: an explicit save path instead of the user-home slot. */
     GoblinTownGame(String startScreen, Path savePath) {
+        this(startScreen, savePath, ZoneId.systemDefault());
+    }
+
+    /** Test seam: explicit save path and time zone for report times. */
+    GoblinTownGame(String startScreen, Path savePath, ZoneId zone) {
         this.startScreen = startScreen;
         this.savePathOverride = savePath;
+        this.zone = zone;
     }
 
     @Override
@@ -59,9 +68,10 @@ public class GoblinTownGame extends Game {
 
         ReturnReport report = session.report();
         if (report != null) {
-            // docs/11 step 4 replaces this log line with ReturnReportView
-            Gdx.app.log("GoblinTown", "return report: " + report.elapsedTicks() + " ticks away, "
-                    + report.events().size() + " events" + (session.absenceCapped() ? " (capped)" : ""));
+            ReturnReportText text = new ReturnReportText(report, session.absenceStartMillis(),
+                    session.reportStartTick(), session.absenceCapped(), zone);
+            setScreen(reportView = new ReturnReportView(report, text));
+            return;
         }
         boolean toTown = "hud".equals(startScreen) || !session.isNewGame();
         setScreen(toTown ? (hud = new TownHudView()) : new FoundingView());
@@ -70,6 +80,13 @@ public class GoblinTownGame extends Game {
     @Override
     public void render() {
         session.advance();
+        if (reportView != null && reportView.continueRequested()) {
+            // docs/11 §Call to action: "Back to town" (only reachable case)
+            ReturnReportView done = reportView;
+            reportView = null;
+            setScreen(hud = new TownHudView());
+            done.dispose();
+        }
         if (hud != null && getScreen() == hud) {
             hud.update(session.engine().snapshot(), session.engine().townTier());
         }

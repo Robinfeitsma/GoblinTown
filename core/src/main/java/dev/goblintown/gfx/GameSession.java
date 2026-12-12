@@ -42,6 +42,7 @@ final class GameSession {
     private final SimEngine engine;
     private final ReturnReport report;
     private final long absenceStartMillis;
+    private final long reportStartTick;
     private final boolean absenceCapped;
     private final boolean newGame;
 
@@ -52,7 +53,7 @@ final class GameSession {
 
     private GameSession(Balance balance, Buildings buildings, Path savePath, LongSupplier clock,
                         SimEngine engine, ReturnReport report, long absenceStartMillis,
-                        boolean absenceCapped, boolean newGame) {
+                        long reportStartTick, boolean absenceCapped, boolean newGame) {
         this.balance = balance;
         this.buildings = buildings;
         this.savePath = savePath;
@@ -60,6 +61,7 @@ final class GameSession {
         this.engine = engine;
         this.report = report;
         this.absenceStartMillis = absenceStartMillis;
+        this.reportStartTick = reportStartTick;
         this.absenceCapped = absenceCapped;
         this.newGame = newGame;
         long now = clock.getAsLong();
@@ -79,7 +81,7 @@ final class GameSession {
         if (!Files.exists(savePath)) {
             SimEngine engine = SimEngine.newGame(balance, buildings, now);
             return new GameSession(balance, buildings, savePath, clock, engine, null,
-                    now, false, true);
+                    now, engine.tick(), false, true);
         }
         SaveCodec.SaveEnvelope envelope;
         try {
@@ -91,7 +93,7 @@ final class GameSession {
         if (envelope.savedAtEpochMillis() == null) {
             // v1/v2 or headless save: no absence known → no catch-up, no report
             return new GameSession(balance, buildings, savePath, clock, engine, null,
-                    now, false, false);
+                    now, engine.tick(), false, false);
         }
         long savedAt = envelope.savedAtEpochMillis();
         long dueTicks = absenceTicks(now - savedAt);
@@ -105,7 +107,7 @@ final class GameSession {
                 ? ReturnReport.between(before, engine.snapshot(), balance, buildings)
                 : null;
         return new GameSession(balance, buildings, savePath, clock, engine, report,
-                savedAt, capped, false);
+                savedAt, before.tick(), capped, false);
     }
 
     /** Wall-clock milliseconds → whole ticks, floor; negative → 0 (clock
@@ -194,6 +196,11 @@ final class GameSession {
     /** Wall-clock time the reported absence began (the save's timestamp). */
     long absenceStartMillis() {
         return absenceStartMillis;
+    }
+
+    /** Tick of the loaded state: the start of the reported span. */
+    long reportStartTick() {
+        return reportStartTick;
     }
 
     /** True iff the absence exceeded the cap and was cut ("7d+ (capped)"). */

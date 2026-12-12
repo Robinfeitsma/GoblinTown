@@ -1,0 +1,128 @@
+package dev.goblintown.gfx;
+
+import dev.goblintown.sim.Balance;
+import dev.goblintown.sim.ReturnReport;
+import dev.goblintown.sim.event.SimEvent;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Desktop text of a {@link ReturnReport} (docs/11 §Headline, §Timeline).
+ * Times are local wall-clock {@code HH:MM}: the save timestamp plus the
+ * event's tick offset from the start of the span. Pure (no GL) so the
+ * texts are testable without a window.
+ *
+ * <p>Same row texts and "away" rule as the headless form (approved
+ * 2026-12-12); headless prints relative times instead and cannot share this
+ * class (it does not depend on {@code :core}).
+ */
+final class ReturnReportText {
+
+    static final String EMPTY_TIMELINE = "Nothing happened while you were away.";
+
+    private final ReturnReport report;
+    private final long savedAtEpochMillis;
+    private final long startTick;
+    private final boolean capped;
+    private final DateTimeFormatter clock;
+
+    /**
+     * @param savedAtEpochMillis the save's timestamp (start of the absence)
+     * @param startTick          tick of the loaded state ({@code before.tick})
+     * @param capped             the absence exceeded the cap (docs/11 §Edge cases)
+     * @param zone               local time zone for {@code HH:MM}
+     */
+    ReturnReportText(ReturnReport report, long savedAtEpochMillis, long startTick,
+                     boolean capped, ZoneId zone) {
+        this.report = report;
+        this.savedAtEpochMillis = savedAtEpochMillis;
+        this.startTick = startTick;
+        this.capped = capped;
+        this.clock = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT).withZone(zone);
+    }
+
+    /** docs/11 §Headline: parts joined with " · ", empty parts omitted. */
+    String headline() {
+        List<String> parts = new ArrayList<>();
+        // capped: the span IS the cap, so its length comes from the data table
+        parts.add("Away " + (capped
+                ? report.elapsedTicks() / (Balance.TICKS_PER_SECOND * 86_400L) + "d+ (capped)"
+                : away(report.elapsedTicks())));
+
+        List<String> deltas = new ArrayList<>();
+        for (Map.Entry<String, Long> delta : report.stockpileDelta().entrySet()) {
+            if (delta.getValue() != 0) {
+                deltas.add(String.format(Locale.ROOT, "%+,d %s", delta.getValue(), delta.getKey()));
+            }
+        }
+        if (!deltas.isEmpty()) {
+            parts.add(String.join(", ", deltas));
+        }
+        if (report.buildingsFinished() > 0) {
+            parts.add(count(report.buildingsFinished(), "building finished", "buildings finished"));
+        }
+        if (report.levelUps() > 0) {
+            parts.add(count(report.levelUps(), "level-up", "level-ups"));
+        }
+        if (report.tierReached()) {
+            parts.add("Town tier " + report.tierAfter() + " reached");
+        }
+        for (Map.Entry<String, ReturnReport.FullSince> full : report.storageFull().entrySet()) {
+            if (full.getValue() instanceof ReturnReport.FullSince.AtTick at) {
+                parts.add(full.getKey() + " full since " + time(at.tick()));
+            } else {
+                parts.add(full.getKey() + " full all along");
+            }
+        }
+        return String.join(" · ", parts);
+    }
+
+    /** One timeline row: time column + event text. */
+    String row(SimEvent event) {
+        return time(event.tick()) + "  " + rowText(event);
+    }
+
+    /** Local {@code HH:MM} of a tick in the span (docs/11 §Headline). */
+    String time(long tick) {
+        long millis = savedAtEpochMillis
+                + Math.multiplyExact(tick - startTick, 1000L) / Balance.TICKS_PER_SECOND;
+        return clock.format(Instant.ofEpochMilli(millis));
+    }
+
+    /** docs/11 §Timeline row texts; an unknown event type fails loudly. */
+    static String rowText(SimEvent event) {
+        if (event instanceof SimEvent.BuildingFinished finished) {
+            return finished.buildingType() + " finished (" + finished.buildingId() + ")";
+        }
+        if (event instanceof SimEvent.RoleLevelUp levelUp) {
+            return levelUp.roleId() + " reached level " + levelUp.newLevel();
+        }
+        if (event instanceof SimEvent.StockpileFull full) {
+            return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.SiteCancelled cancelled) {
+            return "construction cancelled (" + cancelled.buildingId() + ")";
+        }
+        throw new IllegalStateException("no row text for event type "
+                + event.getClass().getSimpleName() + " (docs/11 §Timeline)");
+    }
+
+    /** "8h 12m" / "5m" — minutes floor. */
+    static String away(long ticks) {
+        long minutes = ticks / Balance.TICKS_PER_SECOND / 60;
+        long hours = minutes / 60;
+        return hours > 0
+                ? String.format(Locale.ROOT, "%dh %02dm", hours, minutes % 60)
+                : minutes + "m";
+    }
+
+    private static String count(int n, String one, String many) {
+        return n + " " + (n == 1 ? one : many);
+    }
+}

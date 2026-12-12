@@ -24,11 +24,14 @@ and pointers, never replaces the docs themselves.
 | Stack (DR-0001): libGDX + Java 17 release target, Q32.32 sim math (DR-0003) | approved; validations 1–4 PASS (recorded in decisions/0001; v4 frame budget not measured) |
 | GitHub | https://github.com/Robinfeitsma/GoblinTown (public), branch `main`, REMOTE MANDATORY: push after every commit |
 
-Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
-`sim/src/test/resources/golden-seeds.txt` (6 seeds; every PR extends it).
+Tests: 110 green repo-wide (`./gradlew check`). Golden seeds in
+`sim/src/test/resources/golden-seeds.txt` (7 seeds; every PR extends it).
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/11 step 4 clarifications** (5 items in the docs/11 changelog):
+  approve or change.
+- **Try the report screen**: quit the desktop game, wait ≥ 5 min, restart.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -75,11 +78,9 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Next steps (agreed order; each starts with a design doc per rules/01)
 
-1. **Return-report implementation** — `docs/11-return-report.md` APPROVED
-   2026-12-12 (all OQs per proposals): steps 1–3 DONE (sim report +
-   save v3, `--report`, desktop `GameSession` save/load/catch-up/live
-   ticking/autosave); next step 4: `ReturnReportView` (scene2d, paged
-   timeline, CTA) replacing the log line in `GoblinTownGame.create()`.
+1. **Return-report implementation** — `docs/11-return-report.md` DONE
+   2026-12-12 (steps 1–4; step-4 clarifications awaiting approval, see
+   docs/11 changelog).
 2. Construction/building screen (docs/09: build menu, sites, builder pills).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
@@ -95,7 +96,8 @@ Tests: 99 green repo-wide (`./gradlew check`). Golden seeds in
   validation-4 frame budget deferred; docs/12 approved, rev. 2 (15 ranks)
   and docs/13 species & factions drafted and approved (Deepkin/Highfolk);
   docs/14 classes drafted + approved (now 31 classes, healer + mystic roles);
-  docs/15 natural forces approved (light, binders, thralls, loyalty roll).
+  docs/15 natural forces approved (light, binders, thralls, loyalty roll);
+  docs/11 step 4 ReturnReportView landed (110 tests).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).

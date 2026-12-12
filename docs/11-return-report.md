@@ -234,6 +234,16 @@ All resolved 2026-12-12 (user: "go with the proposals").
 
 ## Changelog
 
+- 2026-12-12 — Step 4 implemented (`ReturnReportView`, `ReturnReportText`);
+  the step-3 log line is gone. Clarifications (awaiting user approval):
+  (1) pager captions `|<` `<` `>` `>|` plus "page p of P"; (2)
+  `TIMELINE_PAGE_SIZE` stays a `:core` constant (presentation, not game
+  balance — H5 covers game numbers only); (3) the capped headline derives
+  its day count from the simulated span (`Away 7d+ (capped)` with today's
+  data) instead of a fixed "7d"; (4) the desktop text duplicates the four
+  row texts and the "away" rule of `:headless` (headless cannot depend on
+  `:core`); (5) the CTA sets a flag that the game polls in `render()`, so
+  the report's stage is never disposed inside its own click handling.
 - 2026-12-12 — Step 3 implemented (`GameSession`, `GoblinTownGame` start
   flow). Clarifications (user-approved 2026-12-12): (1) `REPORT_THRESHOLD` and
   `ABSENCE_CAP` live in `data/economy.json` (`offline` block, seconds; H5)
