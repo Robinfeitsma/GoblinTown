@@ -234,6 +234,18 @@ All resolved 2026-12-12 (user: "go with the proposals").
 
 ## Changelog
 
+- 2026-12-12 — Step 3 implemented (`GameSession`, `GoblinTownGame` start
+  flow). Clarifications for approval: (1) `REPORT_THRESHOLD` and
+  `ABSENCE_CAP` live in `data/economy.json` (`offline` block, seconds; H5)
+  instead of code constants; (2) live ticking follows the wall clock (ticks
+  due since an anchor) instead of summed frame deltas — same result at a
+  steady frame rate, robust to minimizing and stalls; a live jump beyond the
+  cap is cut like an absence; (3) the save slot is in the user's home
+  (`~/.goblintown/save.json.gz`, `Gdx.files.external`) instead of
+  `Gdx.files.local`, which is the working directory (inside the repo under
+  `gradlew run`, the install dir for players); (4) a new game's seed is the
+  wall-clock millis at founding; (5) until step 4 the report is a log line,
+  and the town screen opens directly.
 - 2026-12-12 — `:headless --report` implemented. Clarifications (user-approved 2026-12-12):
   under one hour the time away prints as `Away 5m` (no `0h`); negative deltas
   print with a minus (`-450 wood`, e.g. a build inside the span); headless

@@ -9,7 +9,9 @@ Present tables:
 - `economy.json` — **landed Phase 1, approved 2026-11-22 (docs/08)**: resources
   + capacities, roles + per-second rates, XP/level-up tuning, and
   `foundingSupplies` (the Phase-2a stand-in for founding map-node loot,
-  docs/09 — exactly one wood camp's cost; retune when world-gen arrives).
+  docs/09 — exactly one wood camp's cost; retune when world-gen arrives),
+  and `offline` (docs/11: `reportThresholdSeconds` 300,
+  `absenceCapSeconds` 604800 — PLACEHOLDER).
 - `buildings.json` — **landed Phase 2a, approved 2026-11-22 (docs/09)**:
   building costs (deducted upfront), `progressCost` in progress-points
   (builders add 1/tick), `hosts`+`slots` (completed-site worker capacity),

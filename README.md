@@ -78,7 +78,10 @@ graph, so the simulation physically cannot reach the engine (H11, M1–M6).
    JDKs are present, point Gradle at one with `org.gradle.java.home=…` in
    `~/.gradle/gradle.properties` (machine-local, never committed).
 3. `./gradlew test` — runs the whole test suite (sim determinism included).
-4. `./gradlew :lwjgl3:run` — launches the (skeleton) game window.
+4. `./gradlew :lwjgl3:run` — launches the (skeleton) game window. The game
+   keeps one save slot at `~/.goblintown/save.json.gz` (saved on exit, on
+   pause and every 60 s); on start it catches up the time you were away
+   (docs/11). Delete that file to found a new town.
 5. `./gradlew :lwjgl3:run --args="--fixture horde"` — horde render fixture:
    300+ animated sprites, prints frame-budget stats (DR-0001 validation 3).
    A headless boot smoke of the same fixture runs in `./gradlew :core:test`

@@ -78,9 +78,20 @@ public final class Balance {
     private final Map<String, ResourceDef> resourcesById;
     private final Map<String, RoleDef> rolesById;
     private final Map<String, Long> foundingSupplies;
+    private final Offline offline;
+
+    /**
+     * Offline / return-report tuning (docs/11 §Absence → ticks), whole
+     * seconds in the table. The sim never reads a clock: these are plain
+     * durations the HOST compares its wall-clock absence against, exposed
+     * in ticks.
+     */
+    public record Offline(long reportThresholdSeconds, long absenceCapSeconds) {
+    }
 
     private Balance(List<ResourceDef> resources, List<RoleDef> roles,
-                    Map<String, Long> foundingSupplies) {
+                    Map<String, Long> foundingSupplies, Offline offline) {
+        this.offline = offline;
         this.resources = List.copyOf(resources);
         this.roles = List.copyOf(roles);
         this.resourcesById = index(this.resources, ResourceDef::id, "resource");
@@ -107,6 +118,23 @@ public final class Balance {
 
     public List<ResourceDef> resources() {
         return resources;
+    }
+
+    /** Minimum absence, in ticks, that shows a return report (docs/11). */
+    public long reportThresholdTicks() {
+        return requireOffline().reportThresholdSeconds() * TICKS_PER_SECOND;
+    }
+
+    /** Longest absence, in ticks, that offline catch-up simulates (docs/11). */
+    public long absenceCapTicks() {
+        return requireOffline().absenceCapSeconds() * TICKS_PER_SECOND;
+    }
+
+    private Offline requireOffline() {
+        if (offline == null) {
+            throw new IllegalStateException("balance table has no 'offline' block (docs/11)");
+        }
+        return offline;
     }
 
     public List<RoleDef> roles() {
@@ -173,8 +201,19 @@ public final class Balance {
                 throw new IllegalArgumentException("role " + role.id() + ": rates/thresholds out of range");
             }
         }
+        if (raw.offline != null) {
+            Offline o = raw.offline;
+            // cap in ticks must fit an int catch-up chunk loop comfortably and
+            // never undercut the threshold (a reported absence is simulated)
+            if (o.reportThresholdSeconds() < 0 || o.absenceCapSeconds() <= 0
+                    || o.absenceCapSeconds() < o.reportThresholdSeconds()
+                    || o.absenceCapSeconds() > 365L * 24 * 3600) {
+                throw new IllegalArgumentException("offline: need 0 <= reportThresholdSeconds"
+                        + " <= absenceCapSeconds <= 1 year");
+            }
+        }
         return new Balance(raw.resources, raw.roles, raw.foundingSupplies == null
-                ? Map.of() : raw.foundingSupplies);
+                ? Map.of() : raw.foundingSupplies, raw.offline);
     }
 
     private static Map<String, Long> validateSupplies(Map<String, Long> supplies,
@@ -215,5 +254,6 @@ public final class Balance {
         public List<ResourceDef> resources;
         public List<RoleDef> roles;
         public Map<String, Long> foundingSupplies;
+        public Offline offline;
     }
 }

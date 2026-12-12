@@ -59,6 +59,13 @@ project(':sim') {
 }
 
 project(':core') {
+    // H5: the game ships the very same data/*.json tables the sim tests
+    // load — on the classpath, so no working-directory assumptions
+    sourceSets.main.resources {
+        srcDir '../data'
+        include '*.json'
+    }
+
     dependencies {
         api project(':sim')
         api "com.badlogicgames.gdx:gdx:$gdxVersion"

@@ -1,20 +1,38 @@
 package dev.goblintown.gfx;
 
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+
+import dev.goblintown.sim.Balance;
+import dev.goblintown.sim.Buildings;
+import dev.goblintown.sim.ReturnReport;
+
+import java.io.InputStream;
+import java.nio.file.Path;
 
 /**
  * Glue only. Game truth lives in the sim ring (architecture rule M6:
  * the engine is a slave, not a landlord). Balance numbers, rules and
  * simulation state must NOT appear in this module.
  *
- * <p>Screen graph (docs/10): the founding view is the entry screen; a
- * dev-launch flag can start directly on the town-HUD skeleton (menus and
- * in-game routing come later — dev-routed switches this phase).
+ * <p>Start flow (docs/11 §Screens and plumbing): open the save slot through
+ * {@link GameSession} — no save → founding view (as before); a save → its
+ * absence is caught up and the town screen opens (the return-report screen
+ * slots in before it with docs/11 step 4). The session keeps the town
+ * ticking from the wall clock every frame and saves on pause, on exit and
+ * every autosave interval. A dev-launch flag can still start directly on
+ * the town-HUD skeleton (docs/10).
  */
 public class GoblinTownGame extends Game {
 
+    /** Single save slot (docs/11, PLACEHOLDER location): user home. */
+    static final String SAVE_FILE = ".goblintown/save.json.gz";
+
     private final String startScreen;
+    private final Path savePathOverride;
+    private GameSession session;
+    private TownHudView hud;
 
     public GoblinTownGame() {
         this("founding");
@@ -22,18 +40,70 @@ public class GoblinTownGame extends Game {
 
     /** @param startScreen "founding" | "hud" (dev routing, docs/10). */
     public GoblinTownGame(String startScreen) {
+        this(startScreen, null);
+    }
+
+    /** Test seam: an explicit save path instead of the user-home slot. */
+    GoblinTownGame(String startScreen, Path savePath) {
         this.startScreen = startScreen;
+        this.savePathOverride = savePath;
     }
 
     @Override
     public void create() {
-        setScreen(screenNamed(startScreen));
+        Balance balance = Balance.fromJson(table("/economy.json"));
+        Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
+        Path savePath = savePathOverride != null ? savePathOverride
+                : Gdx.files.external(SAVE_FILE).file().toPath();
+        session = GameSession.open(balance, buildings, savePath, System::currentTimeMillis);
+
+        ReturnReport report = session.report();
+        if (report != null) {
+            // docs/11 step 4 replaces this log line with ReturnReportView
+            Gdx.app.log("GoblinTown", "return report: " + report.elapsedTicks() + " ticks away, "
+                    + report.events().size() + " events" + (session.absenceCapped() ? " (capped)" : ""));
+        }
+        boolean toTown = "hud".equals(startScreen) || !session.isNewGame();
+        setScreen(toTown ? (hud = new TownHudView()) : new FoundingView());
     }
 
-    private Screen screenNamed(String name) {
-        return switch (name) {
-            case "hud" -> new TownHudView();
-            default -> new FoundingView();
-        };
+    @Override
+    public void render() {
+        session.advance();
+        if (hud != null && getScreen() == hud) {
+            hud.update(session.engine().snapshot(), session.engine().townTier());
+        }
+        super.render();
+    }
+
+    @Override
+    public void pause() {
+        session.save();
+        super.pause();
+    }
+
+    @Override
+    public void dispose() {
+        if (session != null) {
+            session.save();
+        }
+        super.dispose();
+        Screen screen = getScreen();
+        if (screen != null) {
+            screen.dispose();
+        }
+    }
+
+    GameSession sessionForTest() {
+        return session;
+    }
+
+    private static InputStream table(String name) {
+        InputStream in = GoblinTownGame.class.getResourceAsStream(name);
+        if (in == null) {
+            throw new IllegalStateException(name + " not on the classpath (build.gradle: "
+                    + "core resources include ../data)");
+        }
+        return in;
     }
 }

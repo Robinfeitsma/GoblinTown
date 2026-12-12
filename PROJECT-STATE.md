@@ -20,11 +20,11 @@ and pointers, never replaces the docs themselves.
 | docs/08 economy balance (caps 800/900/600, gatherer 3 wood/s, miner 2 stone/s, XP 100/50 + 120/60) | approved + wired in `data/economy.json` |
 | docs/09 buildings & construction (abstract slots Phase 2a, upfront cost, full refund on cancel) | approved + implemented in `:sim` |
 | docs/10 UI shell & plan overlay (screens, input→command boundary, `IsoGrid`, plan-overlay fixture) | approved + implemented in `:core` |
-| docs/11 return report (report model, absence→ticks, save v3 timestamp, desktop persistence) | approved; `:sim` ReturnReport + save v3 + `:headless --report` DONE, `:core` pending |
+| docs/11 return report (report model, absence→ticks, save v3 timestamp, desktop persistence) | approved; steps 1–3 DONE (ReturnReport, save v3, `--report`, desktop save/load/live ticking); step 4 ReturnReportView pending |
 | Stack (DR-0001): libGDX + Java 17 release target, Q32.32 sim math (DR-0003) | approved; validations 1–4 PASS (recorded in decisions/0001; v4 frame budget not measured) |
 | GitHub | https://github.com/Robinfeitsma/GoblinTown (public), branch `main`, REMOTE MANDATORY: push after every commit |
 
-Tests: 76 green repo-wide (`./gradlew check`). Golden seeds in
+Tests: 91 green repo-wide (`./gradlew check`). Golden seeds in
 `sim/src/test/resources/golden-seeds.txt` (5 seeds; every PR extends it).
 
 ## Awaiting user action (NOT agent work)
@@ -40,6 +40,8 @@ Tests: 76 green repo-wide (`./gradlew check`). Golden seeds in
   map loot until world-gen. Tunable any time, one line.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
+
+- Desktop save slot: `~/.goblintown/save.json.gz` (delete it to found anew).
 
 - Project now lives at **`/home/robin/IdeaProjects/GoblinTown`** (moved from
   Documents 2026-11-22; IntelliJ: File → Open → that dir, Gradle import).
@@ -81,9 +83,10 @@ Tests: 76 green repo-wide (`./gradlew check`). Golden seeds in
 ## Next steps (agreed order; each starts with a design doc per rules/01)
 
 1. **Return-report implementation** — `docs/11-return-report.md` APPROVED
-   2026-12-12 (all OQs per proposals): `:sim` ReturnReport + save v3
-   (step 1) and `:headless --report` (step 2) DONE; next `:core` desktop save/load/live ticking
-   + ReturnReportView.
+   2026-12-12 (all OQs per proposals): steps 1–3 DONE (sim report +
+   save v3, `--report`, desktop `GameSession` save/load/catch-up/live
+   ticking/autosave); next step 4: `ReturnReportView` (scene2d, paged
+   timeline, CTA) replacing the log line in `GoblinTownGame.create()`.
 2. Construction/building screen (docs/09: build menu, sites, builder pills).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
@@ -93,7 +96,8 @@ Tests: 76 green repo-wide (`./gradlew check`). Golden seeds in
   (user confirmed overlay fixture on GPU; frame budget not measured);
   docs/11 return report drafted + approved (OQs per proposals);
   `:sim` ReturnReport + save v3 envelope timestamp + `:headless --report`
-  implemented (76 tests).
+  + desktop persistence (docs/11 step 3); README cmd 7 fixed; docs/08 rev. 2
+  drafted (91 tests).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).
