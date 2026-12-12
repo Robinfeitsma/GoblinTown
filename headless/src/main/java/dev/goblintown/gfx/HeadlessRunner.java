@@ -26,9 +26,15 @@ import java.util.List;
  *   --seed <long>           rng seed for a fresh game (default 0)
  *   --load <file>           start from a gzipped save instead of a fresh game
  *   --build <type>          start a construction site (repeatable, ordered)
- *   --build-assign <id=count>   put goblins on a site (repeatable, ordered)
- *   --build-unassign <id=count> pull goblins off a site (repeatable, ordered)
- *   --cancel <buildingId>   cancel an in-progress site, full refund
+ *   --build-assign <id=count>   put idle builder-role workers on a site or
+ *                               upgrade (repeatable, ordered)
+ *   --build-unassign <id=count> pull builders off a site (repeatable, ordered)
+ *   --build-help <id=count>     put helpers (non-builders, reduced speed) on
+ *                               a BASIC site (repeatable, ordered)
+ *   --build-unhelp <id=count>   pull helpers off a site
+ *   --upgrade <buildingId>  start upgrading a complete building to the next
+ *                           step of its ladder (cost deducted upfront)
+ *   --cancel <buildingId>   cancel a site or an upgrade, full refund
  *   --assign <role=count>   assign workers (repeatable; runs in arg order,
  *                           interleaved with --ticks/--catch-up!)
  *   --ticks <n>             advance n ticks one-by-one
@@ -75,6 +81,15 @@ final class HeadlessRunner {
                         Arg2 parts = idParts(next(args, ++i, arg));
                         steps.add(new Command.UnassignBuilders(parts.id(), parts.count()));
                     }
+                    case "--build-help" -> {
+                        Arg2 parts = idParts(next(args, ++i, arg));
+                        steps.add(new Command.AssignHelpers(parts.id(), parts.count()));
+                    }
+                    case "--build-unhelp" -> {
+                        Arg2 parts = idParts(next(args, ++i, arg));
+                        steps.add(new Command.UnassignHelpers(parts.id(), parts.count()));
+                    }
+                    case "--upgrade" -> steps.add(new Command.Upgrade(next(args, ++i, arg)));
                     case "--assign" -> {
                         Arg2 parts = roleCount(next(args, ++i, arg), "--assign");
                         steps.add(new Command.AssignWorkers(parts.id(), parts.count()));
@@ -169,6 +184,7 @@ final class HeadlessRunner {
             }
             out.println(stock.append("}"));
             out.println("tier    " + engine.townTier());
+            out.println("defence " + engine.defence() + "  residents " + engine.residents());
             out.println("ticks   " + startTick + " -> " + end.tick());
             out.println("hash    " + SaveCodec.stateHash(end));
             return 0;

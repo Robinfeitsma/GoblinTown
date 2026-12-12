@@ -24,6 +24,7 @@ import java.util.Map;
  * @param events            events appended after {@code before}, in stored
  *                          (canonical, chronological) order
  * @param buildingsFinished count of {@link SimEvent.BuildingFinished} in {@code events}
+ * @param buildingsUpgraded count of {@link SimEvent.BuildingUpgraded} in {@code events}
  * @param levelUps          count of {@link SimEvent.RoleLevelUp} in {@code events}
  * @param storageFull       resourceId → since when it has been full, for every
  *                          resource at its effective cap in {@code after}
@@ -36,6 +37,7 @@ public record ReturnReport(
         Map<String, Long> stockpileDelta,
         List<SimEvent> events,
         int buildingsFinished,
+        int buildingsUpgraded,
         int levelUps,
         Map<String, FullSince> storageFull,
         int tierBefore,
@@ -95,11 +97,14 @@ public record ReturnReport(
         }
 
         int finished = 0;
+        int upgraded = 0;
         int levelUps = 0;
         Map<String, Long> lastFill = new LinkedHashMap<>();
         for (SimEvent event : span) {
             if (event instanceof SimEvent.BuildingFinished) {
                 finished++;
+            } else if (event instanceof SimEvent.BuildingUpgraded) {
+                upgraded++;
             } else if (event instanceof SimEvent.RoleLevelUp) {
                 levelUps++;
             } else if (event instanceof SimEvent.StockpileFull full) {
@@ -120,7 +125,7 @@ public record ReturnReport(
             }
         }
 
-        return new ReturnReport(after.tick() - before.tick(), delta, span, finished, levelUps,
+        return new ReturnReport(after.tick() - before.tick(), delta, span, finished, upgraded, levelUps,
                 storageFull, beforeView.townTier(), afterView.townTier());
     }
 }

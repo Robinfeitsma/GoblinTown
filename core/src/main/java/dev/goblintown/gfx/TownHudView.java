@@ -36,13 +36,18 @@ final class TownHudView implements com.badlogic.gdx.Screen {
 
     /** Renders from a snapshot + the engine-derived tier (M6 boundary). */
     void update(GameState snapshot, int townTier) {
+        update(snapshot, townTier, 0);
+    }
+
+    /** As above, plus the town's defence (docs/09 rev. 2: shown only). */
+    void update(GameState snapshot, int townTier, int defence) {
         StringBuilder sb = new StringBuilder("stock ");
         for (var entry : snapshot.stockpile().entrySet()) {
             sb.append(' ').append(entry.getKey()).append('=')
                     .append(Fixed.unitsFloor(entry.getValue()));
         }
         stockLine.setText(sb);
-        tierLine.setText("tier  " + townTier);
+        tierLine.setText("tier  " + townTier + "   defence " + defence);
     }
 
     @Override

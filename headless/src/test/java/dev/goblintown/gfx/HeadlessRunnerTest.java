@@ -75,25 +75,44 @@ class HeadlessRunnerTest {
         return Balance.class.getResourceAsStream(name);
     }
 
+    /** The founding (docs/09 rev. 2): a gathering spot built by 8 helpers
+     *  (3 600 points ÷ 4 per tick = 900 ticks), then 2 gatherers. */
+    private static final String[] FOUNDING = {
+            "--build", "gathering-spot",
+            "--build-help", "gathering-spot-000001=8",
+            "--ticks", "900",
+            "--assign", "gatherer=2"};
+
+    private static String[] args(String[] head, String... tail) {
+        String[] all = new String[head.length + tail.length];
+        System.arraycopy(head, 0, all, 0, head.length);
+        System.arraycopy(tail, 0, all, head.length, tail.length);
+        return all;
+    }
+
+    private String[] founded(long seed, String... after) throws Exception {
+        return withTables(args(args(new String[]{"--seed", Long.toString(seed)}, FOUNDING), after));
+    }
+
+    private static SimEngine foundedEngine(Balance balance, Buildings buildings, long seed) {
+        SimEngine engine = SimEngine.newGame(balance, buildings, seed);
+        engine.execute(new Command.Build("gathering-spot"));
+        engine.execute(new Command.AssignHelpers("gathering-spot-000001", 8));
+        engine.tick(900);
+        engine.execute(new Command.AssignWorkers("gatherer", 2));
+        return engine;
+    }
+
     @Test
     void cliMatchesTheEngineBitForBit() throws Exception {
-        String cliOutput = run(withTables(
-                "--seed", "20260211",
-                "--build", "wood-camp",
-                "--build-assign", "wood-camp-000001=8",
-                "--ticks", "563",
-                "--assign", "gatherer=4",
-                "--ticks", "6000"));
+        String cliOutput = run(founded(20260211, "--ticks", "6000"));
         assertThat(cliOutput).contains("tier    0");
+        assertThat(cliOutput).contains("defence 0  residents 0");
 
         // the same world built directly through the engine API
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
-        SimEngine engine = SimEngine.newGame(balance, buildings, 20260211);
-        engine.execute(new Command.Build("wood-camp"));
-        engine.execute(new Command.AssignBuilders("wood-camp-000001", 8));
-        engine.tick(563);
-        engine.execute(new Command.AssignWorkers("gatherer", 4));
+        SimEngine engine = foundedEngine(balance, buildings, 20260211);
         engine.tick(6000);
 
         assertThat(hashOf(cliOutput)).isEqualTo(SaveCodec.stateHash(engine.snapshot()));
@@ -101,23 +120,14 @@ class HeadlessRunnerTest {
 
     @Test
     void cliCatchUpEqualsCliTickCountingIncludingConstruction() throws Exception {
-        // The founding segment: one side ticks it live, the other resolves it
-        // in closed form — with a construction site completing mid-window and
-        // role assignments after the completion (cap re-segmentation
-        // exercised through the CLI, not just the engine).
-        String live = run(withTables(
-                "--seed", "20260211",
-                "--build", "wood-camp",
-                "--build-assign", "wood-camp-000001=8",
-                "--ticks", "563",
-                "--assign", "gatherer=4",
-                "--ticks", "6000"));
+        // the founding site completes inside a closed-form window on one side
+        String live = run(founded(20260211, "--ticks", "6000"));
         String blended = run(withTables(
                 "--seed", "20260211",
-                "--build", "wood-camp",
-                "--build-assign", "wood-camp-000001=8",
-                "--catch-up", "563",
-                "--assign", "gatherer=4",
+                "--build", "gathering-spot",
+                "--build-help", "gathering-spot-000001=8",
+                "--catch-up", "900",
+                "--assign", "gatherer=2",
                 "--catch-up", "6000"));
 
         assertThat(hashOf(blended)).as("CLI catch-up vs CLI tick-counting")
@@ -125,16 +135,31 @@ class HeadlessRunnerTest {
     }
 
     @Test
+    void cliUpgradesInPlaceWithBuilders() throws Exception {
+        // lean-to for builder slots, 46 000 ticks of 2 gatherers (36/min →
+        // 450 wood at 45 000), then the spot becomes a wood camp: 4 500
+        // points ÷ 2 builders = 2 250 ticks
+        String output = run(founded(7,
+                "--build", "builders-lean-to",
+                "--build-help", "builders-lean-to-000002=8",
+                "--ticks", "900",
+                "--assign", "builder=2",
+                "--ticks", "45100",
+                "--upgrade", "gathering-spot-000001",
+                "--build-assign", "gathering-spot-000001=2",
+                "--ticks", "2250",
+                "--timeline"));
+        assertThat(output).contains("BuildingUpgraded[tick=49150, buildingId=gathering-spot-000001,"
+                + " fromType=gathering-spot, toType=wood-camp]");
+        // helpers can't build a non-basic step; builders need the role
+        runFailing(founded(7, "--build", "trench", "--build-help", "trench-000002=1"));
+        runFailing(founded(7, "--build", "trench", "--build-assign", "trench-000002=1"));
+    }
+
+    @Test
     void cliSaveThenLoadRoundTrips(@TempDir Path tmp) throws Exception {
         Path savePath = tmp.resolve("save.gz");
-        String first = run(withTables(
-                "--seed", "99",
-                "--build", "wood-camp",
-                "--build-assign", "wood-camp-000001=8",
-                "--ticks", "563",
-                "--assign", "gatherer=4",
-                "--ticks", "5000",
-                "--save", savePath.toString()));
+        String first = run(founded(99, "--ticks", "5000", "--save", savePath.toString()));
         assertThat(Files.exists(savePath)).isTrue();
 
         // load the save and extend — must match an engine that never stopped
@@ -142,24 +167,20 @@ class HeadlessRunnerTest {
 
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
-        SimEngine engine = SimEngine.newGame(balance, buildings, 99);
-        engine.execute(new Command.Build("wood-camp"));
-        engine.execute(new Command.AssignBuilders("wood-camp-000001", 8));
-        engine.tick(563);
-        engine.execute(new Command.AssignWorkers("gatherer", 4));
+        SimEngine engine = foundedEngine(balance, buildings, 99);
         engine.tick(10_000);
         assertThat(hashOf(second)).isEqualTo(SaveCodec.stateHash(engine.snapshot()));
         assertThat(first).contains("saved   ");
     }
 
     @Test
-    void cliEnforcesUnlockAndSlotsAndKnownTypes() throws Exception {
-        // requires gate: the quarry needs a completed wood camp
+    void cliEnforcesLaddersAndSlotsAndKnownTypes() throws Exception {
+        // ladders: step 2 is reached by upgrading, never built fresh
         runFailing(withTables("--seed", "5", "--build", "stone-quarry"));
         // unknown building type
         runFailing(withTables("--seed", "5", "--build", "opc"));
-        // slots gate: camp exists but is not complete → capacity 0
-        runFailing(withTables("--seed", "5", "--build", "wood-camp",
+        // slots gate: the spot exists but is not complete → capacity 0
+        runFailing(withTables("--seed", "5", "--build", "gathering-spot",
                 "--assign", "gatherer=1"));
         // unknown role
         runFailing(withTables("--seed", "5", "--assign", "wizard=1"));
@@ -169,16 +190,12 @@ class HeadlessRunnerTest {
     void cliCancelRefundsAndRejectsCompletedCancellations() throws Exception {
         String output = run(withTables(
                 "--seed", "5",
-                "--build", "food-larder",
+                "--build", "burrow",
                 "--ticks", "100",
-                "--cancel", "food-larder-000001",
+                "--cancel", "burrow-000001",
                 "--timeline"));
         assertThat(output).contains("SiteCancelled");
-        runFailing(withTables("--seed", "5",
-                "--build", "wood-camp",
-                "--build-assign", "wood-camp-000001=8",
-                "--ticks", "563",
-                "--cancel", "wood-camp-000001"));
+        runFailing(founded(5, "--cancel", "gathering-spot-000001"));
     }
 
     @Test
@@ -197,43 +214,26 @@ class HeadlessRunnerTest {
 
     @Test
     void reportPrintsHeadlineAndEveryTimelineRow() throws Exception {
-        String output = run(withTables(
-                "--seed", "20260211",
-                "--build", "wood-camp",
-                "--build-assign", "wood-camp-000001=8",
-                "--ticks", "563",
-                "--assign", "gatherer=4",
-                "--report",
-                "--catch-up", "60000"));
+        String output = run(founded(20260211, "--report", "--catch-up", "100000"));
 
         // the same span through the sim directly: counts come from the sim,
-        // the wood figures from docs/08 rev. 2 (4 gatherers x 18 wood/min =
-        // 72 wood/min → the 900-wood cap fills after 12.5 min = +00:12:30)
+        // the wood figures from docs/08 rev. 2 (2 gatherers x 18 wood/min =
+        // 36 wood/min → the 900-wood cap fills after 25 min = +00:25:00)
         Balance balance = Balance.fromJson(table("/economy.json"));
         Buildings buildings = Buildings.fromJson(table("/buildings.json"), balance);
-        SimEngine engine = SimEngine.newGame(balance, buildings, 20260211L);
-        engine.execute(new Command.Build("wood-camp"));
-        engine.execute(new Command.AssignBuilders("wood-camp-000001", 8));
-        engine.tick(563);
-        engine.execute(new Command.AssignWorkers("gatherer", 4));
+        SimEngine engine = foundedEngine(balance, buildings, 20260211L);
         GameState before = engine.snapshot();
-        engine.catchUp(60_000);
+        engine.catchUp(100_000);
         ReturnReport report = ReturnReport.between(before, engine.snapshot(), balance, buildings);
 
-        // 60 000 ticks = 1 000 s → "16m" (minutes floor)
-        assertThat(output).contains("report  Away 16m · +900 wood · "
-                + report.levelUps() + " level-ups · wood full since +00:12:30\n");
+        // 100 000 ticks = 1 666 s → "27m" (minutes floor)
+        assertThat(output).contains("report  Away 27m · +900 wood · "
+                + report.levelUps() + " level-ups · wood full since +00:25:00\n");
         List<String> rows = output.lines().filter(l -> l.startsWith("row     ")).toList();
         assertThat(rows).hasSize(report.events().size());
-        assertThat(rows).contains("row     +00:12:30  wood storage full");
+        assertThat(rows).contains("row     +00:25:00  wood storage full");
         // the report never changes the run itself: hash as without --report
-        String plain = run(withTables(
-                "--seed", "20260211",
-                "--build", "wood-camp",
-                "--build-assign", "wood-camp-000001=8",
-                "--ticks", "563",
-                "--assign", "gatherer=4",
-                "--catch-up", "60000"));
+        String plain = run(founded(20260211, "--catch-up", "100000"));
         assertThat(hashOf(output)).isEqualTo(hashOf(plain));
     }
 
@@ -257,6 +257,8 @@ class HeadlessRunnerTest {
         assertThat(ReportText.relative((3L * 3600 + 5 * 60 + 9) * 60 + 59)).isEqualTo("+03:05:09");
         assertThat(ReportText.rowText(new SimEvent.BuildingFinished(1, "wood-camp-000001", "wood-camp")))
                 .isEqualTo("wood-camp finished (wood-camp-000001)");
+        assertThat(ReportText.rowText(new SimEvent.BuildingUpgraded(1, "burrow-000001", "burrow", "hovel")))
+                .isEqualTo("burrow upgraded to hovel (burrow-000001)");
         assertThat(ReportText.rowText(new SimEvent.RoleLevelUp(1, "gatherer", 3)))
                 .isEqualTo("gatherer reached level 3");
         assertThat(ReportText.rowText(new SimEvent.StockpileFull(1, "wood")))

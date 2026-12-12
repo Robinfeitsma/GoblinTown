@@ -48,11 +48,46 @@ public final class Buildings {
             Boolean startUnlocked,
             String requires,
             int grantsTier,
-            Map<String, Long> capacityBonus) {
+            Map<String, Long> capacityBonus,
+            String ladder,
+            Integer step,
+            Boolean basic,
+            Integer residents,
+            Integer defence) {
 
         public BuildingDef {
             capacityBonus = capacityBonus == null ? Map.of() : Map.copyOf(capacityBonus);
             cost = cost == null ? List.of() : List.copyOf(cost);
+        }
+
+        /** Ladder id (docs/09 rev. 2); a building without one is its own
+         *  ladder of one step. */
+        public String ladderId() {
+            return ladder == null ? id : ladder;
+        }
+
+        /** Position on its ladder, 1-based. */
+        public int stepNumber() {
+            return step == null ? 1 : step;
+        }
+
+        /** Basic buildings are free and helpers may build them. */
+        public boolean isBasic() {
+            return basic != null && basic;
+        }
+
+        public int residentCount() {
+            return residents == null ? 0 : residents;
+        }
+
+        public int defenceValue() {
+            return defence == null ? 0 : defence;
+        }
+
+        /** Progress cost in Q32.32 (progress is fixed-point so helpers can
+         *  add fractional points per tick, DR-0003). */
+        public long progressCostFixed() {
+            return Fixed.fromUnits(progressCostLong());
         }
 
         public int slotCount() {
@@ -80,13 +115,45 @@ public final class Buildings {
 
     private final List<BuildingDef> defs;
     private final Map<String, BuildingDef> defsById;
+    private final Map<String, BuildingDef> nextStep;
+    private final String builderRole;
+    private final int helperSpeedPercent;
 
-    private Buildings(List<BuildingDef> defs, Balance balance) {
+    private Buildings(List<BuildingDef> defs, Balance balance, String builderRole,
+                      Integer helperSpeedPercent) {
         this.defs = List.copyOf(defs);
         this.defsById = index(this.defs);
         for (BuildingDef def : this.defs) {
             validate(def, balance);
         }
+        this.nextStep = ladders(this.defs);
+        this.builderRole = builderRole;
+        this.helperSpeedPercent = helperSpeedPercent == null ? 0 : helperSpeedPercent;
+        if (balance != null) {
+            if (builderRole != null && !balance.hasRole(builderRole)) {
+                throw new IllegalArgumentException("builderRole is not a role: " + builderRole);
+            }
+            if (this.helperSpeedPercent < 0 || this.helperSpeedPercent > 100) {
+                throw new IllegalArgumentException("helperSpeedPercent must be 0..100");
+            }
+        }
+    }
+
+    /** The role whose workers are builders (docs/09 rev. 2), or null in
+     *  synthetic tables: then builder allocations are an unbounded pool. */
+    public String builderRole() {
+        return builderRole;
+    }
+
+    /** Progress a helper adds per tick, Q32.32 (builder = {@link Fixed#ONE}). */
+    public long helperProgressPerTickFixed() {
+        return Fixed.ONE * helperSpeedPercent / 100; // exact for 50 %: ONE/2
+    }
+
+    /** The next step of a type's ladder, or null at the top. */
+    public BuildingDef nextStepOf(String typeId) {
+        type(typeId);
+        return nextStep.get(typeId);
     }
 
     public List<BuildingDef> defs() {
@@ -112,7 +179,7 @@ public final class Buildings {
 
     /** Empty table — role-only engines (synthetic tests, pre-data builds). */
     public static Buildings none() {
-        return new Buildings(List.of(), null);
+        return new Buildings(List.of(), null, null, 0);
     }
 
     /** Parses + validates the building table against an economy table. */
@@ -130,7 +197,7 @@ public final class Buildings {
         if (raw == null || raw.buildings == null || raw.buildings.isEmpty()) {
             throw new IllegalArgumentException("building table needs at least one definition");
         }
-        return new Buildings(raw.buildings, balance);
+        return new Buildings(raw.buildings, balance, raw.builderRole, raw.helperSpeedPercent);
     }
 
     private void validate(BuildingDef def, Balance balance) {
@@ -146,6 +213,15 @@ public final class Buildings {
         }
         if (def.slotCount() < 0) {
             throw new IllegalArgumentException("building " + def.id + ": negative slots");
+        }
+        if (def.isBasic() && !def.cost.isEmpty()) {
+            throw new IllegalArgumentException("building " + def.id + ": basic buildings are free");
+        }
+        if (def.stepNumber() < 1 || (def.stepNumber() > 1 && def.ladder == null)) {
+            throw new IllegalArgumentException("building " + def.id + ": step needs a ladder, from 1");
+        }
+        if (def.residentCount() < 0 || def.defenceValue() < 0) {
+            throw new IllegalArgumentException("building " + def.id + ": negative residents/defence");
         }
         for (CostEntry entry : def.cost) {
             if (entry.resource() == null || !balance.hasResource(entry.resource())) {
@@ -176,6 +252,37 @@ public final class Buildings {
         }
     }
 
+    /** Ladder steps must run 1..n without gaps or doubles; returns
+     *  type id → next step's def. */
+    private static Map<String, BuildingDef> ladders(List<BuildingDef> defs) {
+        Map<String, Map<Integer, BuildingDef>> byLadder = new LinkedHashMap<>();
+        for (BuildingDef def : defs) {
+            BuildingDef prev = byLadder.computeIfAbsent(def.ladderId(), k -> new java.util.TreeMap<>())
+                    .put(def.stepNumber(), def);
+            if (prev != null) {
+                throw new IllegalArgumentException("ladder " + def.ladderId() + ": step "
+                        + def.stepNumber() + " defined twice");
+            }
+        }
+        Map<String, BuildingDef> next = new LinkedHashMap<>();
+        for (Map.Entry<String, Map<Integer, BuildingDef>> ladder : byLadder.entrySet()) {
+            int expected = 1;
+            BuildingDef below = null;
+            for (Map.Entry<Integer, BuildingDef> step : ladder.getValue().entrySet()) {
+                if (step.getKey() != expected) {
+                    throw new IllegalArgumentException("ladder " + ladder.getKey()
+                            + ": steps must run 1, 2, … without gaps");
+                }
+                if (below != null) {
+                    next.put(below.id(), step.getValue());
+                }
+                below = step.getValue();
+                expected++;
+            }
+        }
+        return Map.copyOf(next);
+    }
+
     private Map<String, BuildingDef> index(List<BuildingDef> defs) {
         Map<String, BuildingDef> map = new LinkedHashMap<>();
         for (BuildingDef def : defs) {
@@ -191,5 +298,7 @@ public final class Buildings {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Raw {
         public List<BuildingDef> buildings;
+        public String builderRole;
+        public Integer helperSpeedPercent;
     }
 }

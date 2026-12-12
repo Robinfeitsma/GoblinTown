@@ -69,7 +69,7 @@ class SaveRoundTripTest {
         SaveCodec.SaveEnvelope envelope = SaveCodec.fromCanonicalJson(
                 SaveCodec.toCanonicalJson(engine.snapshot()));
         assertThat(envelope.version()).isEqualTo(SaveCodec.SAVE_VERSION);
-        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(4); // v4 = docs/08 rev. 2 level recompute
+        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(5); // v5 = docs/09 rev. 2 (fixed progress, upgrades, helpers)
         assertThat(envelope.savedAtEpochMillis()).isNull();
     }
 
@@ -123,6 +123,35 @@ class SaveRoundTripTest {
         String v2WithStamp = v2.replace("{\"state\"", "{\"savedAtEpochMillis\":5,\"state\"");
         assertThat(v2WithStamp).startsWith("{\"savedAtEpochMillis\":5,");
         assertThat(SaveCodec.fromCanonicalJson(v2WithStamp).savedAtEpochMillis()).isNull();
+    }
+
+    @Test
+    void v4SavesMigrateProgressToFixedPointAndGainHelpers() throws Exception {
+        // docs/09 rev. 2: v4 progress was whole points, v5 is Q32.32; v4 had
+        // no helpers and no upgrades. Build a half-done site, then write it
+        // the way a v4 build did.
+        SimEngine engine = TestSupport.freshTown(TestSupport.SEED);
+        engine.execute(new Command.Build("burrow"));
+        engine.execute(new Command.AssignHelpers("burrow-000001", 8));
+        engine.tick(450); // 450 × 8 × ½ = 1 800 points
+        GameState state = engine.snapshot();
+        assertThat(state.buildings().get(0).progress()).isEqualTo(Fixed.fromUnits(1_800));
+
+        com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
+        com.fasterxml.jackson.databind.node.ObjectNode root =
+                (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(SaveCodec.toCanonicalJson(state));
+        root.put("version", 4);
+        com.fasterxml.jackson.databind.node.ObjectNode v4State =
+                (com.fasterxml.jackson.databind.node.ObjectNode) root.get("state");
+        v4State.remove("helperAssignments");
+        ((com.fasterxml.jackson.databind.node.ObjectNode) v4State.withArray("buildings").get(0))
+                .put("progress", 1_800L);
+
+        SaveCodec.SaveEnvelope loaded = SaveCodec.fromCanonicalJson(json.writeValueAsString(root));
+        assertThat(loaded.version()).isEqualTo(4);
+        assertThat(loaded.state().buildings().get(0).progress()).isEqualTo(Fixed.fromUnits(1_800));
+        assertThat(loaded.state().buildings().get(0).upgradeTo()).isNull();
+        assertThat(loaded.state().helperAssignments()).isEmpty();
     }
 
     @Test

@@ -42,8 +42,14 @@ public final class SaveCodec {
      * role levels of pre-v4 saves are recomputed from their pools by
      * {@link #load(byte[], Balance)} — that step needs the balance table,
      * so it cannot live in the pure JSON migration.
+     * v5 (2026-12-12): docs/09 rev. 2 — a building's {@code progress} becomes
+     * Q32.32 (helpers add fractions), buildings gain an optional
+     * {@code upgradeTo}, the state gains {@code helperAssignments}; pre-v5
+     * progress is scaled to fixed-point and helpers start empty. Builders
+     * already on pre-v5 sites keep building (the builder-role pool is only
+     * checked when builders are assigned).
      */
-    public static final int SAVE_VERSION = 4;
+    public static final int SAVE_VERSION = 5;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -154,6 +160,15 @@ public final class SaveCodec {
             upgraded.set("builderAssignments", MAPPER.createObjectNode());
             upgraded.put("nextBuildingSerial", 1L);
         }
+        if (version < 5) {
+            // whole progress points → Q32.32 (DR-0003); no helpers existed
+            for (com.fasterxml.jackson.databind.JsonNode b : upgraded.withArray("buildings")) {
+                com.fasterxml.jackson.databind.node.ObjectNode building =
+                        (com.fasterxml.jackson.databind.node.ObjectNode) b;
+                building.put("progress", Fixed.fromUnits(building.path("progress").asLong()));
+            }
+            upgraded.set("helperAssignments", MAPPER.createObjectNode());
+        }
         try {
             return MAPPER.treeToValue(upgraded, GameState.class);
         } catch (Exception e) {
@@ -235,7 +250,7 @@ public final class SaveCodec {
         }
         GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
-                s.nextBuildingSerial());
+                s.helperAssignments(), s.nextBuildingSerial());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

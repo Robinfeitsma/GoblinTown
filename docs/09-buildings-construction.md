@@ -325,6 +325,23 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-12 — First building set implemented in the sim (save v5, 117 tests).
+  Implementation choices (awaiting user approval): (1) only step 1 of a
+  ladder can be built fresh; higher steps only by upgrading; (2) the builder
+  role is assigned like other roles (limited by builder slots) and its
+  idle workers are put on sites with `AssignBuilders`; helpers
+  (`AssignHelpers`) stay an unlimited pool until personnel exists;
+  (3) builder XP accrues while the role has workers, even between sites
+  (like gatherers at full storage, docs/08 OQ-2), not only while on a
+  site; (4) the builder role id and helper speed (50 %) live in
+  `buildings.json` (`builderRole`, `helperSpeedPercent`); (5) progress is
+  stored in Q32.32 so a helper's half point is exact (save v5 migrates
+  whole points); (6) builders already on pre-v5 sites keep building;
+  (7) leaving the builder role pulls builders off the newest site first;
+  (8) a new `BuildingUpgraded` event marks finished upgrades. Fixed on the
+  way: same-tick construction events now tie-break by serial, not by the id
+  string (catch-up could otherwise reorder them). Pacing check: a plain
+  build order with 8 helpers reaches tier 1 at ~20.7 min (docs/08 P4: 15–20).
 - 2026-12-12 — First building set (22 buildings, tiers 0–1, incl. walls, gates,
   obstacles) added, user-approved; goblin hall 7,500 progress; ladder steps
   replace effects.

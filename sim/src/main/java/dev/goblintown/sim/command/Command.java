@@ -19,7 +19,10 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(Command.Build.class),
         @JsonSubTypes.Type(Command.CancelSite.class),
         @JsonSubTypes.Type(Command.AssignBuilders.class),
-        @JsonSubTypes.Type(Command.UnassignBuilders.class)
+        @JsonSubTypes.Type(Command.UnassignBuilders.class),
+        @JsonSubTypes.Type(Command.Upgrade.class),
+        @JsonSubTypes.Type(Command.AssignHelpers.class),
+        @JsonSubTypes.Type(Command.UnassignHelpers.class)
 })
 public sealed interface Command {
 
@@ -69,8 +72,8 @@ public sealed interface Command {
         }
     }
 
-    /** Allocates {@code count} goblins to build on site {@code buildingId}
-     *  (builder = labor mode, docs/09 §Worker accounting). */
+    /** Allocates {@code count} idle builder-role characters to site or
+     *  upgrade {@code buildingId} (docs/09 rev. 2: full speed, any building). */
     record AssignBuilders(String buildingId, int count) implements Command {
         public AssignBuilders {
             if (buildingId == null || buildingId.isBlank()) {
@@ -86,6 +89,43 @@ public sealed interface Command {
      *  0 — over-allocation is a caller bug, not a sim error). */
     record UnassignBuilders(String buildingId, int count) implements Command {
         public UnassignBuilders {
+            if (buildingId == null || buildingId.isBlank()) {
+                throw new IllegalArgumentException("buildingId required");
+            }
+            if (count <= 0) {
+                throw new IllegalArgumentException("count must be positive: " + count);
+            }
+        }
+    }
+
+    /** Starts upgrading complete building {@code buildingId} to the next
+     *  step of its ladder: validates and deducts that step's cost upfront;
+     *  the building keeps working at its current step meanwhile (docs/09
+     *  rev. 2). Cancel with {@link CancelSite} (full refund). */
+    record Upgrade(String buildingId) implements Command {
+        public Upgrade {
+            if (buildingId == null || buildingId.isBlank()) {
+                throw new IllegalArgumentException("buildingId required");
+            }
+        }
+    }
+
+    /** Allocates {@code count} non-builder characters to help on a BASIC
+     *  site (docs/09 rev. 2: reduced speed, no XP). */
+    record AssignHelpers(String buildingId, int count) implements Command {
+        public AssignHelpers {
+            if (buildingId == null || buildingId.isBlank()) {
+                throw new IllegalArgumentException("buildingId required");
+            }
+            if (count <= 0) {
+                throw new IllegalArgumentException("count must be positive: " + count);
+            }
+        }
+    }
+
+    /** Pulls {@code count} helpers off {@code buildingId} (clamped at 0). */
+    record UnassignHelpers(String buildingId, int count) implements Command {
+        public UnassignHelpers {
             if (buildingId == null || buildingId.isBlank()) {
                 throw new IllegalArgumentException("buildingId required");
             }

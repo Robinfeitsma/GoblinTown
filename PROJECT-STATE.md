@@ -24,11 +24,13 @@ and pointers, never replaces the docs themselves.
 | Stack (DR-0001): libGDX + Java 17 release target, Q32.32 sim math (DR-0003) | approved; validations 1–4 PASS (recorded in decisions/0001; v4 frame budget not measured) |
 | GitHub | https://github.com/Robinfeitsma/GoblinTown (public), branch `main`, REMOTE MANDATORY: push after every commit |
 
-Tests: 110 green repo-wide (`./gradlew check`). Golden seeds in
-`sim/src/test/resources/golden-seeds.txt` (7 seeds; every PR extends it).
+Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
+`sim/src/test/resources/golden-seeds.txt` (8 seeds; every PR extends it).
 
 ## Awaiting user action (NOT agent work)
 
+- **docs/09 implementation choices** (8 items in its changelog) and the
+  docs/11 `BuildingUpgraded` row/headline: approve or change.
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -77,12 +79,12 @@ Tests: 110 green repo-wide (`./gradlew check`). Golden seeds in
 
 1. **Return-report implementation** — `docs/11-return-report.md` DONE
    2026-12-12 (steps 1–4, clarifications approved, verified on desktop).
-2. **docs/09 rev. 2 in the sim** (approved 2026-12-12): builder role vs basic
-   buildings, free basic steps, ladders/upgrade sites, housing, five-tier
-   hall, foundingSupplies → 0, builder XP row in docs/08 — then the
-   construction/building screen (build menu, sites, upgrades). Housing
-   occupancy, rank demands and roaming need per-character state
-   (personnel doc) and land with it.
+2. **docs/09 rev. 2 in the sim** — first building set (22 buildings) DONE
+   2026-12-12 (save v5; 8 implementation choices awaiting approval, see the
+   docs/09 changelog). Next: the construction/building screen (build menu,
+   sites, upgrades, builders/helpers). Housing occupancy, rank demands,
+   homeless burrows and roaming creatures wait for per-character state
+   (personnel doc).
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
@@ -98,8 +100,9 @@ Tests: 110 green repo-wide (`./gradlew check`). Golden seeds in
   and docs/13 species & factions drafted and approved (Deepkin/Highfolk);
   docs/14 classes drafted + approved (now 31 classes, healer + mystic roles);
   docs/15 natural forces approved (light, binders, thralls, loyalty roll);
-  docs/11 step 4 ReturnReportView landed (110 tests); docs/09 rev. 2
-  (buildings: basic/free, ladders, housing, 5 tiers) approved.
+  docs/11 step 4 ReturnReportView landed; docs/09 rev. 2 (buildings:
+  basic/free, ladders, housing, 5 tiers) approved and its first 22
+  buildings implemented (save v5, 117 tests).
 - 2026-11-22 (session 3): repo → GitHub (Robinfeitsma/GoblinTown), repo moved
   to ~/IdeaProjects/GoblinTown; docs/10 drafted + approved (synthetic-first,
   click-to-append, scene2d) + implemented (Phase-UI-1, 57 tests green).

@@ -78,6 +78,7 @@ Roles (per assigned goblin):
 |---|---|---|---|---|---|
 | gatherer | wood | 3 /s (= 180 /min) | **18 /min** (0.3 /s) | 2 XP/s | 900 / (4 × 18) = **12.5 min** ✔ P1 |
 | miner | stone | 2 /s (= 120 /min) | **12 /min** (0.2 /s) | 2 XP/s | 600 / (4 × 12) = **12.5 min** ✔ P1 |
+| builder | — (builds, docs/09 rev. 2) | — | — | 2 XP/s (gatherer's rate and curve, OQ-9) | — |
 
 Per-tick conversion (DR-0003, once at load, truncated):
 `amountPerTickFixed = fromUnits(unitsPerMinute) / (60 × TICKS_PER_SECOND)`.
@@ -151,6 +152,8 @@ Resolved 2026-12-12 (user: "go with the proposals for OQ-5 to OQ-7").
 
 ## Changelog
 
+- 2026-12-12 — Builder row added (docs/09 rev. 2 OQ-9, user-approved): no production,
+  XP at the gatherer's rate and curve (`PLACEHOLDER`).
 - 2026-12-12 — **Approved** (OQ-5–OQ-7 per proposals); revision 1 archived;
   implemented (`data/economy.json`, `Balance.RoleDef`, `SimEngine`, save v4).
 - 2026-12-12 — Initial draft (revision 2): fill-time arithmetic fixed via

@@ -117,6 +117,7 @@ One line, parts joined with " · ", parts with nothing to say omitted:
 | Time away | always | `Away 8h 12m` (minutes floor; `Away 7d+ (capped)` beyond the cap) |
 | Stockpile delta | any resource changed | `+1,440 wood, +960 stone` (only non-zero, data-table order) |
 | Buildings | `buildingsFinished > 0` | `2 buildings finished` |
+| Upgrades | `buildingsUpgraded > 0` | `1 upgrade` / `2 upgrades` (docs/09 rev. 2) |
 | Level-ups | `levelUps > 0` | `3 level-ups` |
 | Tier | `tierAfter > tierBefore` | `Town tier 2 reached` |
 | Storage | `storageFull` not empty | `wood full since 03:12` per resource; `wood full all along` for `wholeAbsence` |
@@ -136,6 +137,7 @@ to the start of the reported span instead.
 | `RoleLevelUp` | `<roleId> reached level <newLevel>` |
 | `StockpileFull` | `<resourceId> storage full` |
 | `SiteCancelled` | `construction cancelled (<buildingId>)` — command-time only, cannot occur while away; rendered for completeness |
+| `BuildingUpgraded` | `<fromType> upgraded to <toType> (<buildingId>)` (docs/09 rev. 2) |
 
 - Paginated, `TIMELINE_PAGE_SIZE` rows per page; only the visible page's rows
   are built as widgets (virtualized). Zero events → the timeline area shows
@@ -234,6 +236,9 @@ All resolved 2026-12-12 (user: "go with the proposals").
 
 ## Changelog
 
+- 2026-12-12 — docs/09 rev. 2 adds the `BuildingUpgraded` event: timeline row
+  and headline part "N upgrades" (report field `buildingsUpgraded`, counted
+  apart from `buildingsFinished`); awaiting user approval.
 - 2026-12-12 — Step 4 implemented (`ReturnReportView`, `ReturnReportText`);
   the step-3 log line is gone; desktop run verified by the user.
   Clarifications (user-approved 2026-12-12):

@@ -94,7 +94,7 @@ class LevelCurveTest {
         levels.put("gatherer", 300);
         GameState old = new GameState(s.tick(), s.stockpile(), s.assignments(), xp, levels,
                 s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
-                s.nextBuildingSerial());
+                s.helperAssignments(), s.nextBuildingSerial());
         byte[] v3 = gzip(SaveCodec.toCanonicalJson(old)
                 .replace("\"version\":" + SaveCodec.SAVE_VERSION, "\"version\":3"));
 

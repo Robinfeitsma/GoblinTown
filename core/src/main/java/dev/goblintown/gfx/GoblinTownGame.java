@@ -90,7 +90,8 @@ public class GoblinTownGame extends Game {
             done.dispose();
         }
         if (hud != null && getScreen() == hud) {
-            hud.update(session.engine().snapshot(), session.engine().townTier());
+            hud.update(session.engine().snapshot(), session.engine().townTier(),
+                    session.engine().defence());
         }
         super.render();
     }

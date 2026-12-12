@@ -18,7 +18,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.BuildingFinished.class),
         @JsonSubTypes.Type(SimEvent.RoleLevelUp.class),
         @JsonSubTypes.Type(SimEvent.StockpileFull.class),
-        @JsonSubTypes.Type(SimEvent.SiteCancelled.class)
+        @JsonSubTypes.Type(SimEvent.SiteCancelled.class),
+        @JsonSubTypes.Type(SimEvent.BuildingUpgraded.class)
 })
 public sealed interface SimEvent {
 
@@ -46,5 +47,12 @@ public sealed interface SimEvent {
      *  full deducted cost was refunded (docs/09 OQ-2). Command-time event —
      *  not emitted by tickOnce. */
     record SiteCancelled(long tick, String buildingId) implements SimEvent {
+    }
+
+    /** A complete building finished an in-place upgrade from {@code fromType}
+     *  to the next ladder step {@code toType} at {@code tick} (docs/09 rev.
+     *  2); same id, new type's slots/capacity from the next tick. */
+    record BuildingUpgraded(long tick, String buildingId, String fromType, String toType)
+            implements SimEvent {
     }
 }

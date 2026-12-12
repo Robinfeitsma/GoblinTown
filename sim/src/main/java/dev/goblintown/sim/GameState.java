@@ -36,7 +36,9 @@ import java.util.Map;
  * @param buildings          building instances in build order (docs/09);
  *                           victims of CancelSite are REMOVED — the list is
  *                           the live town, not a log
- * @param builderAssignments buildingId → goblin count currently building
+ * @param builderAssignments buildingId → builder-role characters building it
+ * @param helperAssignments  buildingId → other characters helping on a basic
+ *                           building (docs/09 rev. 2, reduced speed)
  * @param nextBuildingSerial monotonically increasing serial for instance ids
  */
 public record GameState(
@@ -49,7 +51,13 @@ public record GameState(
         List<SimEvent> events,
         List<Building> buildings,
         Map<String, Integer> builderAssignments,
+        Map<String, Integer> helperAssignments,
         long nextBuildingSerial) {
+
+    public GameState {
+        // pre-v5 shapes and hand-built test states may omit helpers
+        helperAssignments = helperAssignments == null ? new LinkedHashMap<>() : helperAssignments;
+    }
 
     public static GameState initial(Balance balance, long seed) {
         LinkedHashMap<String, Long> stock = new LinkedHashMap<>();
@@ -68,7 +76,7 @@ public record GameState(
             level.put(role.id(), 1);
         }
         return new GameState(0L, stock, assigned, xp, level, seed, new ArrayList<>(),
-                new ArrayList<>(), new LinkedHashMap<>(), 1L);
+                new ArrayList<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), 1L);
     }
 
     /** Deep copy — used by tests and by the save/restore path. */
@@ -76,6 +84,7 @@ public record GameState(
         return new GameState(tick, new LinkedHashMap<>(stockpile), new LinkedHashMap<>(assignments),
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState,
                 new ArrayList<>(events), new ArrayList<>(buildings),
-                new LinkedHashMap<>(builderAssignments), nextBuildingSerial);
+                new LinkedHashMap<>(builderAssignments), new LinkedHashMap<>(helperAssignments),
+                nextBuildingSerial);
     }
 }

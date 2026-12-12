@@ -1,42 +1,272 @@
 {
-  "$comment": "Building table per docs/09-buildings-construction.md (approved 2026-11-22). Abstract-slot buildings (Phase 2a): no map position. cost whole units, deducted upfront at build confirmation; progressCost in progress-points, builders add 1/tick (60 t/s). 'hosts' + 'slots': which role may have workers here once complete. 'requires': an id of a building TYPE whose instance must be complete before this type is buildable (only meaningful when startUnlocked=false). 'grantsTier': town tier granted on first completion (highest completed wins; tier content lands with the tiers phase). 'capacityBonus': resource -> whole units added to the base cap in economy.json.",
+  "$comment": "Building table per docs/09-buildings-construction.md (rev. 2, approved 2026-12-12; first building set, all numbers PLACEHOLDER). Abstract slots: no map position. 'ladder'+'step': upgrade ladder; only step 1 can be built fresh, higher steps are reached by upgrading in place, and a higher step REPLACES the lower one's effects. 'basic': free (no cost) and buildable by helpers (any non-builder) at helperSpeedPercent; everything else needs builder-role builders. cost in whole units, deducted upfront; progressCost in progress points: a builder adds 1 per tick (60 t/s), paid steps cost x 10, basic steps 3600. 'hosts'+'slots': role workplaces. 'capacityBonus': resource -> whole units added to the base cap. 'grantsTier': town tier while complete (highest wins). 'residents' and 'defence': stored and shown; their effects land with personnel and raids.",
+  "builderRole": "builder",
+  "helperSpeedPercent": 50,
   "buildings": [
     {
-      "id": "wood-camp",
+      "id": "burrow",
+      "ladder": "housing",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "residents": 1
+    },
+    {
+      "id": "hovel",
+      "ladder": "housing",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 150
+        }
+      ],
+      "progressCost": 1500,
+      "residents": 2
+    },
+    {
+      "id": "gathering-spot",
+      "ladder": "gatherer",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
       "hosts": "gatherer",
-      "slots": 4,
-      "cost": [{ "resource": "wood", "amount": 450 }],
+      "slots": 2
+    },
+    {
+      "id": "wood-camp",
+      "ladder": "gatherer",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 450
+        }
+      ],
       "progressCost": 4500,
-      "startUnlocked": true,
-      "grantsTier": 0
+      "hosts": "gatherer",
+      "slots": 4
+    },
+    {
+      "id": "digging-spot",
+      "ladder": "miner",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "hosts": "miner",
+      "slots": 2
     },
     {
       "id": "stone-quarry",
-      "hosts": "miner",
-      "slots": 4,
-      "cost": [{ "resource": "wood", "amount": 450 }],
+      "ladder": "miner",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 450
+        }
+      ],
       "progressCost": 4500,
-      "startUnlocked": false,
-      "requires": "wood-camp",
-      "grantsTier": 0
+      "hosts": "miner",
+      "slots": 4
+    },
+    {
+      "id": "builders-lean-to",
+      "ladder": "builder",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "hosts": "builder",
+      "slots": 2
+    },
+    {
+      "id": "builders-yard",
+      "ladder": "builder",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 300
+        },
+        {
+          "resource": "stone",
+          "amount": 100
+        }
+      ],
+      "progressCost": 4000,
+      "hosts": "builder",
+      "slots": 4
+    },
+    {
+      "id": "woodpile",
+      "ladder": "wood-storage",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "capacityBonus": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "wood-shed",
+      "ladder": "wood-storage",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 300
+        }
+      ],
+      "progressCost": 3000,
+      "capacityBonus": {
+        "wood": 600
+      }
+    },
+    {
+      "id": "stone-pile",
+      "ladder": "stone-storage",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "capacityBonus": {
+        "stone": 200
+      }
+    },
+    {
+      "id": "stone-yard",
+      "ladder": "stone-storage",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 300
+        }
+      ],
+      "progressCost": 3000,
+      "capacityBonus": {
+        "stone": 400
+      }
+    },
+    {
+      "id": "food-cache",
+      "ladder": "food-storage",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "capacityBonus": {
+        "food": 200
+      }
     },
     {
       "id": "food-larder",
-      "cost": [{ "resource": "wood", "amount": 300 }],
+      "ladder": "food-storage",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 300
+        }
+      ],
       "progressCost": 3000,
-      "startUnlocked": true,
-      "capacityBonus": { "food": 400 },
-      "grantsTier": 0
+      "capacityBonus": {
+        "food": 400
+      }
     },
     {
       "id": "goblin-hall",
+      "ladder": "hall",
+      "step": 1,
       "cost": [
-        { "resource": "wood", "amount": 450 },
-        { "resource": "stone", "amount": 300 }
+        {
+          "resource": "wood",
+          "amount": 450
+        },
+        {
+          "resource": "stone",
+          "amount": 300
+        }
       ],
-      "progressCost": 5400,
-      "startUnlocked": true,
+      "progressCost": 7500,
       "grantsTier": 1
+    },
+    {
+      "id": "rubble-wall",
+      "ladder": "wall",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "defence": 1
+    },
+    {
+      "id": "palisade",
+      "ladder": "wall",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 200
+        }
+      ],
+      "progressCost": 2000,
+      "defence": 3
+    },
+    {
+      "id": "rough-gate",
+      "ladder": "gate",
+      "step": 1,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 150
+        }
+      ],
+      "progressCost": 1500,
+      "defence": 1
+    },
+    {
+      "id": "gatehouse",
+      "ladder": "gate",
+      "step": 2,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 300
+        },
+        {
+          "resource": "stone",
+          "amount": 150
+        }
+      ],
+      "progressCost": 4500,
+      "defence": 4
+    },
+    {
+      "id": "rubble-heap",
+      "ladder": "rubble-heap",
+      "step": 1,
+      "basic": true,
+      "progressCost": 3600,
+      "defence": 1
+    },
+    {
+      "id": "spike-barricade",
+      "ladder": "spike-barricade",
+      "step": 1,
+      "cost": [
+        {
+          "resource": "wood",
+          "amount": 100
+        }
+      ],
+      "progressCost": 1000,
+      "defence": 2
+    },
+    {
+      "id": "trench",
+      "ladder": "trench",
+      "step": 1,
+      "progressCost": 3000,
+      "defence": 2
     }
   ]
 }

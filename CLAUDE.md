@@ -29,7 +29,7 @@ GoblinTown: idle / roguelite / isometric RTS-like RPG, libGDX + Java (DR-0001). 
 ./gradlew :headless:run --args="--seed 20260211 --assign gatherer=4 --ticks 60000 --catch-up 1668000 --timeline"
 ```
 
-Headless CLI options execute **in argument order** (commands interleave with time advances): `--balance`, `--buildings`, `--seed`, `--load`, `--build`, `--build-assign id=n`, `--build-unassign`, `--cancel`, `--assign role=n`, `--unassign`, `--ticks`, `--catch-up`, `--save`, `--timeline`. Any reported state should be reproducible from seed + command list.
+Headless CLI options execute **in argument order** (commands interleave with time advances): `--balance`, `--buildings`, `--seed`, `--load`, `--build`, `--build-assign id=n` (builder-role workers), `--build-unassign`, `--build-help id=n` (helpers, basic buildings only), `--build-unhelp`, `--upgrade id`, `--cancel`, `--assign role=n`, `--unassign`, `--ticks`, `--catch-up`, `--save`, `--report`, `--timeline`. Any reported state should be reproducible from seed + command list.
 
 JDK: Gradle wrapper 9.9.2 is committed; the JDK (Temurin 21) is set via `org.gradle.java.home` in `~/.gradle/gradle.properties`. Compile target is `--release 17`.
 
@@ -60,4 +60,4 @@ Key invariants:
 
 ## Deliberately deferred (don't "fix" silently)
 
-See `PROJECT-STATE.md` §Deferred — e.g. `DungeonGraphFixture` is throwaway, builder population is unbounded, buildings use abstract slots (no grid placement yet).
+See `PROJECT-STATE.md` §Deferred — e.g. `DungeonGraphFixture` is throwaway, builder population is unbounded, buildings use abstract slots (no grid placement yet), helpers are an unbounded pool (no population yet).

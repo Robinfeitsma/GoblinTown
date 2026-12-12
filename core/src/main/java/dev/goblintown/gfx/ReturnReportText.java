@@ -67,6 +67,9 @@ final class ReturnReportText {
         if (report.buildingsFinished() > 0) {
             parts.add(count(report.buildingsFinished(), "building finished", "buildings finished"));
         }
+        if (report.buildingsUpgraded() > 0) {
+            parts.add(count(report.buildingsUpgraded(), "upgrade", "upgrades"));
+        }
         if (report.levelUps() > 0) {
             parts.add(count(report.levelUps(), "level-up", "level-ups"));
         }
@@ -105,6 +108,10 @@ final class ReturnReportText {
         }
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.BuildingUpgraded upgraded) {
+            return upgraded.fromType() + " upgraded to " + upgraded.toType()
+                    + " (" + upgraded.buildingId() + ")";
         }
         if (event instanceof SimEvent.SiteCancelled cancelled) {
             return "construction cancelled (" + cancelled.buildingId() + ")";

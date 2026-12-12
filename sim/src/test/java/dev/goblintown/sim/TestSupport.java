@@ -17,7 +17,7 @@ import java.util.List;
  *       free assignment, Phase-1 linear economy. The classic tick-economy
  *       math tests run here.</li>
  *   <li>{@link #townGame(long)} — the REAL founding flow with the real
- *       building table: wood camp built + staffed, construction complete.
+ *       building table: gathering spot + builder's lean-to built by helpers.
  *       Building tests run here and in {@code BuildingSimTest}.</li>
  * </ul>
  */
@@ -55,41 +55,55 @@ final class TestSupport {
     }
 
     /**
-     * The standard founding flow with the REAL tables: wood camp built (its
-     * 450-wood founding-supply cost deducted), staffed with 8 builders,
-     * ticked to completion (progressCost 4500 / 8 = 562.5 → 563 ticks),
-     * ready to receive gatherers (capacity 4). Deterministic: 563 is exact.
+     * The standard founding flow with the REAL tables (docs/09 rev. 2): a
+     * founding starts from zero stock, so the first buildings are BASIC —
+     * free, built by helpers at half speed. Gathering spot and builder's
+     * lean-to, 8 helpers each: 3,600 points ÷ (8 × ½ point/tick) = 900 ticks,
+     * both finish on the same tick (creation order). Afterwards: gatherer and
+     * builder capacity 2 each. {@code BuildingSimTest} re-derives 900 from
+     * the table.
      */
-    static final int CAMP_COMPLETION_TICK = 563;
-    static final String CAMP_ID = "wood-camp-000001";
+    static final int FOUNDING_HELPERS = 8;
+    static final int FOUNDING_TICKS = 900;
+    static final String SPOT_ID = "gathering-spot-000001";
+    static final String LEAN_TO_ID = "builders-lean-to-000002";
 
     static SimEngine townGame(long seed) {
         SimEngine engine = freshTown(seed);
-        engine.execute(new Command.Build("wood-camp"));
-        engine.execute(new Command.AssignBuilders(CAMP_ID, 8));
-        engine.tick(CAMP_COMPLETION_TICK);
+        engine.execute(new Command.Build("gathering-spot"));
+        engine.execute(new Command.Build("builders-lean-to"));
+        engine.execute(new Command.AssignHelpers(SPOT_ID, FOUNDING_HELPERS));
+        engine.execute(new Command.AssignHelpers(LEAN_TO_ID, FOUNDING_HELPERS));
+        engine.tick(FOUNDING_TICKS);
         return engine;
     }
 
     /**
-     * The standard determinism scenario the golden-seed tests replay:
-     * build, staff, complete, assign, shuffle, extend — the role economy
-     * (production, level-ups, caps) plus a site cancellation mid-flow, all
-     * through the command boundary the H1 contract covers.
+     * The standard determinism scenario the golden-seed tests replay: basic
+     * buildings by helpers, the builder role, an in-place upgrade (gathering
+     * spot → wood camp), a second basic site, a paid site cancelled mid-flow,
+     * role shuffles — production, level-ups, caps, all through the command
+     * boundary the H1 contract covers.
      */
     static final List<ScenarioStep> SCENARIO = List.of(
-            new ScenarioStep(new Command.Build("wood-camp"), 0),
-            new ScenarioStep(new Command.AssignBuilders(CAMP_ID, 8), CAMP_COMPLETION_TICK),
-            // docs/08 rev. 2: 4 gatherers make 72 wood/min — 450 wood for
-            // the quarry needs 22 500 ticks; 24 000 leaves 30 spare
-            new ScenarioStep(new Command.AssignWorkers("gatherer", 4), 24_000),
-            new ScenarioStep(new Command.Build("stone-quarry"), 0),
-            new ScenarioStep(new Command.AssignBuilders("stone-quarry-000002", 4), 1_125),
-            // 30 + (1 125 + 24 000) ticks × 72/3600 = 532 wood ≥ 300 for the larder
-            new ScenarioStep(new Command.AssignWorkers("miner", 4), 24_000),
-            new ScenarioStep(new Command.Build("food-larder"), 0),
-            new ScenarioStep(new Command.AssignBuilders("food-larder-000003", 5), 200),
-            new ScenarioStep(new Command.CancelSite("food-larder-000003"), 6_000),
+            new ScenarioStep(new Command.Build("gathering-spot"), 0),
+            new ScenarioStep(new Command.Build("builders-lean-to"), 0),
+            new ScenarioStep(new Command.AssignHelpers(SPOT_ID, FOUNDING_HELPERS), 0),
+            new ScenarioStep(new Command.AssignHelpers(LEAN_TO_ID, FOUNDING_HELPERS), FOUNDING_TICKS),
+            new ScenarioStep(new Command.AssignWorkers("gatherer", 2), 0),
+            // 2 gatherers make 36 wood/min: 450 wood for the camp at 45 000 ticks
+            new ScenarioStep(new Command.AssignWorkers("builder", 2), 46_000),
+            new ScenarioStep(new Command.Upgrade(SPOT_ID), 0),
+            // ceilDiv(4 500 points, 2 builders) = 2 250 ticks → wood camp
+            new ScenarioStep(new Command.AssignBuilders(SPOT_ID, 2), 2_300),
+            new ScenarioStep(new Command.AssignWorkers("gatherer", 2), 24_000),
+            new ScenarioStep(new Command.Build("digging-spot"), 0),
+            // 3 600 ÷ (4 helpers × ½) = 1 800 ticks
+            new ScenarioStep(new Command.AssignHelpers("digging-spot-000003", 4), 1_800),
+            new ScenarioStep(new Command.AssignWorkers("miner", 2), 6_000),
+            new ScenarioStep(new Command.Build("spike-barricade"), 0),
+            new ScenarioStep(new Command.AssignBuilders("spike-barricade-000004", 2), 200),
+            new ScenarioStep(new Command.CancelSite("spike-barricade-000004"), 600),
             new ScenarioStep(new Command.UnassignWorkers("gatherer", 2), 600)
     );
 

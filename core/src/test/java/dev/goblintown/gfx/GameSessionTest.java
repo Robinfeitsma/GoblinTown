@@ -46,14 +46,15 @@ class GameSessionTest {
         return GameSession.open(balance, buildings, slot(), now::get);
     }
 
-    /** A staffed town (4 gatherers on the founding camp), saved at T0. */
+    /** A staffed town (2 gatherers on a gathering spot built by 8 helpers
+     *  in 900 ticks, docs/09 rev. 2), saved at T0. */
     private GameState saveStaffedTownAtT0() {
         GameSession first = open();
         SimEngine engine = first.engine();
-        engine.execute(new Command.Build("wood-camp"));
-        engine.execute(new Command.AssignBuilders("wood-camp-000001", 8));
-        engine.tick(563);
-        engine.execute(new Command.AssignWorkers("gatherer", 4));
+        engine.execute(new Command.Build("gathering-spot"));
+        engine.execute(new Command.AssignHelpers("gathering-spot-000001", 8));
+        engine.tick(900);
+        engine.execute(new Command.AssignWorkers("gatherer", 2));
         first.save();
         return engine.snapshot();
     }

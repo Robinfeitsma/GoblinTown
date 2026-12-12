@@ -77,6 +77,7 @@ public final class SimEngine {
     private final List<SimEvent> events;
     private final List<Building> buildSites;
     private final Map<String, Integer> builders;
+    private final Map<String, Integer> helpers;
     private long nextBuildingSerial;
 
     /**
@@ -113,9 +114,7 @@ public final class SimEngine {
                 .comparingLong(SimEvent::tick)
                 .thenComparingInt(this::sourceRank)
                 .thenComparingInt(SimEngine::kindRank)
-                .thenComparing(e -> e instanceof SimEvent.BuildingFinished finished
-                        ? finished.buildingId()
-                        : "");
+                .thenComparingLong(SimEngine::buildingSerial);
         this.tick = state.tick();
         this.stockpile = new LinkedHashMap<>(state.stockpile());
         this.assignments = new LinkedHashMap<>(state.assignments());
@@ -125,6 +124,13 @@ public final class SimEngine {
         this.events = new ArrayList<>(state.events());
         this.buildSites = new ArrayList<>(state.buildings());
         this.builders = new LinkedHashMap<>(state.builderAssignments());
+        this.helpers = new LinkedHashMap<>(state.helperAssignments());
+        // roles added to the table after a save was written start empty
+        for (Balance.RoleDef role : balance.roles()) {
+            this.assignments.putIfAbsent(role.id(), 0);
+            this.roleXp.putIfAbsent(role.id(), 0L);
+            this.roleLevel.putIfAbsent(role.id(), 1);
+        }
         this.nextBuildingSerial = state.nextBuildingSerial();
         this.capCache = null;
     }
@@ -134,7 +140,7 @@ public final class SimEngine {
         return new GameState(tick, new LinkedHashMap<>(stockpile), new LinkedHashMap<>(assignments),
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState,
                 new ArrayList<>(events), new ArrayList<>(buildSites),
-                new LinkedHashMap<>(builders), nextBuildingSerial);
+                new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial);
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -153,6 +159,12 @@ public final class SimEngine {
             assignBuilders(assignBuilders.buildingId(), assignBuilders.count());
         } else if (command instanceof Command.UnassignBuilders unassignBuilders) {
             unassignBuilders(unassignBuilders.buildingId(), unassignBuilders.count());
+        } else if (command instanceof Command.Upgrade upgrade) {
+            upgrade(upgrade.buildingId());
+        } else if (command instanceof Command.AssignHelpers assignHelpers) {
+            assignHelpers(assignHelpers.buildingId(), assignHelpers.count());
+        } else if (command instanceof Command.UnassignHelpers unassignHelpers) {
+            unassignHelpers(unassignHelpers.buildingId(), unassignHelpers.count());
         } else {
             throw new IllegalArgumentException("unknown command: " + command);
         }
@@ -207,6 +219,30 @@ public final class SimEngine {
         return slots;
     }
 
+    /** Total defence of complete buildings (docs/09 rev. 2: stored and
+     *  shown; its effect lands with raids). Derived, never stored. */
+    public int defence() {
+        int total = 0;
+        for (Building site : buildSites) {
+            if (site.complete()) {
+                total += buildingsTable.type(site.type()).defenceValue();
+            }
+        }
+        return total;
+    }
+
+    /** Housing capacity of complete buildings (docs/09 rev. 2; occupancy
+     *  lands with personnel). Derived, never stored. */
+    public int residents() {
+        int total = 0;
+        for (Building site : buildSites) {
+            if (site.complete()) {
+                total += buildingsTable.type(site.type()).residentCount();
+            }
+        }
+        return total;
+    }
+
     /** Advances exactly {@code n} ticks, one at a time. */
     public void tick(int n) {
         for (int i = 0; i < n; i++) {
@@ -253,17 +289,13 @@ public final class SimEngine {
             // entries are REPLACED in place here, never removed)
             for (int i = 0; i < buildSites.size(); i++) {
                 Building site = buildSites.get(i);
-                if (site.complete()) {
+                long rate = siteRate(site);
+                if (!site.underConstruction() || rate <= 0) {
                     continue;
                 }
-                Integer assigned = builders.get(site.id());
-                if (assigned == null || assigned <= 0) {
-                    continue;
-                }
-                long progressed = site.progress() + (long) assigned * length;
-                if (progressed >= buildingsTable.type(site.type()).progressCostLong()) {
-                    progressed = buildingsTable.type(site.type()).progressCostLong();
-                }
+                long cost = targetCost(site);
+                long needed = Fixed.ceilDiv(cost - site.progress(), rate);
+                long progressed = needed <= length ? cost : site.progress() + rate * length;
                 buildSites.set(i, site.withProgress(progressed));
             }
             completeReachingSites(start + length);
@@ -339,26 +371,53 @@ public final class SimEngine {
     private void construct() {
         for (int i = 0; i < buildSites.size(); i++) {
             Building site = buildSites.get(i);
-            if (site.complete()) {
+            long rate = siteRate(site);
+            if (!site.underConstruction() || rate <= 0) {
                 continue;
             }
-            Integer assigned = builders.get(site.id());
-            if (assigned == null || assigned <= 0) {
-                continue;
-            }
-            long progressed = site.progress() + assigned;
-            if (progressed >= buildingsTable.type(site.type()).progressCostLong()) {
-                buildSites.set(i, site.withProgress(
-                                buildingsTable.type(site.type()).progressCostLong())
-                        .completed());
-                builders.remove(site.id());
-                events.add(new SimEvent.BuildingFinished(
-                        tick, site.id(), site.type()));
-                capCache = null; // capacity bonuses may now apply
+            long cost = targetCost(site);
+            long progressed = site.progress() + rate;
+            if (progressed >= cost) {
+                finish(i, site.withProgress(cost), tick);
             } else {
                 buildSites.set(i, site.withProgress(progressed));
             }
         }
+    }
+
+    /** Progress per tick on a site: builders add one whole point each,
+     *  helpers a fraction (docs/09 rev. 2); Q32.32. */
+    private long siteRate(Building site) {
+        long rate = 0;
+        Integer b = builders.get(site.id());
+        if (b != null && b > 0) {
+            rate += b * Fixed.ONE;
+        }
+        Integer h = helpers.get(site.id());
+        if (h != null && h > 0) {
+            rate += h * buildingsTable.helperProgressPerTickFixed();
+        }
+        return rate;
+    }
+
+    private long targetCost(Building site) {
+        return buildingsTable.type(site.targetType()).progressCostFixed();
+    }
+
+    /** Completes a site or an upgrade at {@code atTick}: its builders and
+     *  helpers stand down; slots/capacity of the new type apply from the
+     *  next tick. */
+    private void finish(int index, Building site, long atTick) {
+        if (!site.complete()) {
+            buildSites.set(index, site.completed());
+            events.add(new SimEvent.BuildingFinished(atTick, site.id(), site.type()));
+        } else {
+            buildSites.set(index, site.upgraded());
+            events.add(new SimEvent.BuildingUpgraded(atTick, site.id(), site.type(), site.upgradeTo()));
+        }
+        builders.remove(site.id());
+        helpers.remove(site.id());
+        capCache = null; // capacity bonuses / slots may have changed
     }
 
     // ------------------------------------------------------------------
@@ -448,16 +507,11 @@ public final class SimEngine {
     private long earliestCompletionOffset() {
         long earliest = Long.MAX_VALUE;
         for (Building site : buildSites) {
-            if (site.complete()) {
+            long rate = siteRate(site);
+            if (!site.underConstruction() || rate <= 0) {
                 continue;
             }
-            Integer assigned = builders.get(site.id());
-            if (assigned == null || assigned <= 0) {
-                continue;
-            }
-            long cost = buildingsTable.type(site.type()).progressCostLong();
-            long offset = Fixed.ceilDiv(cost - site.progress(), assigned);
-            earliest = Math.min(earliest, offset);
+            earliest = Math.min(earliest, Fixed.ceilDiv(targetCost(site) - site.progress(), rate));
         }
         return earliest;
     }
@@ -468,19 +522,11 @@ public final class SimEngine {
     private void completeReachingSites(long atTick) {
         for (int i = 0; i < buildSites.size(); i++) {
             Building site = buildSites.get(i);
-            if (site.complete()) {
+            if (!site.underConstruction() || siteRate(site) <= 0) {
                 continue;
             }
-            Integer assigned = builders.get(site.id());
-            if (assigned == null || assigned <= 0) {
-                continue;
-            }
-            Buildings.BuildingDef def = buildingsTable.type(site.type());
-            if (site.progress() >= def.progressCostLong()) {
-                buildSites.set(i, site.completed());
-                builders.remove(site.id());
-                events.add(new SimEvent.BuildingFinished(atTick, site.id(), site.type()));
-                capCache = null;
+            if (site.progress() >= targetCost(site)) {
+                finish(i, site, atTick);
             }
         }
     }
@@ -503,15 +549,43 @@ public final class SimEngine {
     private void unassignWorker(Balance.RoleDef role, int count) {
         assignments.computeIfPresent(role.id(),
                 (id, current) -> Math.max(0, current - count));
+        if (role.id().equals(buildingsTable.builderRole())) {
+            // builders leaving the role leave their sites, newest site first
+            int excess = total(builders) - assignments.get(role.id());
+            for (int i = buildSites.size() - 1; i >= 0 && excess > 0; i--) {
+                String id = buildSites.get(i).id();
+                Integer onSite = builders.get(id);
+                if (onSite == null || onSite <= 0) {
+                    continue;
+                }
+                int pulled = Math.min(onSite, excess);
+                builders.put(id, onSite - pulled);
+                excess -= pulled;
+            }
+        }
     }
 
     private void build(String buildingType) {
         Buildings.BuildingDef def = buildingsTable.type(buildingType);
+        if (def.stepNumber() != 1) {
+            throw new IllegalArgumentException("building " + def.id() + " is step "
+                    + def.stepNumber() + " of ladder " + def.ladderId()
+                    + ": upgrade a lower step instead (docs/09 rev. 2)");
+        }
         if (!isUnlockable(def)) {
             throw new IllegalArgumentException("building type not buildable yet"
                     + (def.requires() == null ? ": " + def.id()
                        : " (needs a completed " + def.requires() + "): " + def.id()));
         }
+        pay(def);
+        String id = buildingType + "-" + String.format("%06d", nextBuildingSerial);
+        nextBuildingSerial++;
+        buildSites.add(new Building(id, buildingType, false, 0));
+    }
+
+    /** Validates affordability, then deducts the full cost (docs/09: no
+     *  partial payment). */
+    private void pay(Buildings.BuildingDef def) {
         for (Buildings.CostEntry entry : def.cost()) {
             long needed = Fixed.fromUnits(entry.amount());
             if (stockpile.get(entry.resource()) < needed) {
@@ -525,9 +599,31 @@ public final class SimEngine {
             stockpile.put(entry.resource(),
                     stockpile.get(entry.resource()) - Fixed.fromUnits(entry.amount()));
         }
-        String id = buildingType + "-" + String.format("%06d", nextBuildingSerial);
-        nextBuildingSerial++;
-        buildSites.add(new Building(id, buildingType, false, 0));
+    }
+
+    private void upgrade(String buildingId) {
+        int index = indexOf(buildingId);
+        Building site = buildSites.get(index);
+        if (!site.complete()) {
+            throw new IllegalArgumentException("cannot upgrade a site still under construction: "
+                    + buildingId);
+        }
+        if (site.upgradeTo() != null) {
+            throw new IllegalArgumentException("already upgrading to " + site.upgradeTo()
+                    + ": " + buildingId);
+        }
+        Buildings.BuildingDef next = buildingsTable.nextStepOf(site.type());
+        if (next == null) {
+            throw new IllegalArgumentException(site.type() + " is the top of its ladder: "
+                    + buildingId);
+        }
+        if (!isUnlockable(next)) {
+            throw new IllegalArgumentException("upgrade target not unlocked yet"
+                    + (next.requires() == null ? "" : " (needs a completed " + next.requires() + ")")
+                    + ": " + next.id());
+        }
+        pay(next);
+        buildSites.set(index, site.upgrading(next.id()));
     }
 
     private boolean isUnlockable(Buildings.BuildingDef def) {
@@ -547,33 +643,42 @@ public final class SimEngine {
     }
 
     private void cancelSite(String buildingId) {
-        for (int i = 0; i < buildSites.size(); i++) {
-            Building site = buildSites.get(i);
-            if (site.id().equals(buildingId)) {
-                if (site.complete()) {
-                    throw new IllegalArgumentException(
-                            "cannot cancel a completed building: " + buildingId);
-                }
-                for (Buildings.CostEntry entry : buildingsTable.type(site.type()).cost()) {
-                    // Full refund (docs/09 OQ-2); may push stock above cap —
-                    // production still clamps at the cap, nothing clamps here
-                    stockpile.merge(entry.resource(),
-                            Fixed.fromUnits(entry.amount()), Long::sum);
-                }
-                buildSites.remove(i);
-                builders.remove(buildingId);
-                events.add(new SimEvent.SiteCancelled(tick, buildingId));
-                return;
-            }
+        int index = indexOf(buildingId);
+        Building site = buildSites.get(index);
+        if (!site.underConstruction()) {
+            throw new IllegalArgumentException(
+                    "cannot cancel a completed building: " + buildingId);
         }
-        throw new IllegalArgumentException("no such building site: " + buildingId);
+        // Full refund (docs/09 OQ-2); may push stock above cap — production
+        // still clamps at the cap, nothing clamps here
+        for (Buildings.CostEntry entry : buildingsTable.type(site.targetType()).cost()) {
+            stockpile.merge(entry.resource(), Fixed.fromUnits(entry.amount()), Long::sum);
+        }
+        if (site.complete()) {
+            // upgrade cancelled: the building stays at its current step
+            buildSites.set(index, site.withoutUpgrade(
+                    buildingsTable.type(site.type()).progressCostFixed()));
+        } else {
+            buildSites.remove(index);
+        }
+        builders.remove(buildingId);
+        helpers.remove(buildingId);
+        events.add(new SimEvent.SiteCancelled(tick, buildingId));
     }
 
     private void assignBuilders(String buildingId, int count) {
         Building site = findSite(buildingId);
-        if (site.complete()) {
+        if (!site.underConstruction()) {
             throw new IllegalArgumentException(
                     "cannot assign builders to a completed building: " + buildingId);
+        }
+        String builderRole = buildingsTable.builderRole();
+        if (builderRole != null) {
+            int idle = assignments.get(builderRole) - total(builders);
+            if (count > idle) {
+                throw new IllegalArgumentException("only " + idle + " idle " + builderRole
+                        + "s (assign the " + builderRole + " role first, docs/09 rev. 2)");
+            }
         }
         builders.merge(buildingId, count, Integer::sum);
     }
@@ -581,6 +686,41 @@ public final class SimEngine {
     private void unassignBuilders(String buildingId, int count) {
         findSite(buildingId);
         builders.computeIfPresent(buildingId, (id, current) -> Math.max(0, current - count));
+    }
+
+    private void assignHelpers(String buildingId, int count) {
+        Building site = findSite(buildingId);
+        if (!site.underConstruction()) {
+            throw new IllegalArgumentException(
+                    "cannot assign helpers to a completed building: " + buildingId);
+        }
+        if (!buildingsTable.type(site.targetType()).isBasic()) {
+            throw new IllegalArgumentException(site.targetType()
+                    + " is not basic: only builders can build it (docs/09 rev. 2)");
+        }
+        helpers.merge(buildingId, count, Integer::sum);
+    }
+
+    private void unassignHelpers(String buildingId, int count) {
+        findSite(buildingId);
+        helpers.computeIfPresent(buildingId, (id, current) -> Math.max(0, current - count));
+    }
+
+    private static int total(Map<String, Integer> allocation) {
+        int sum = 0;
+        for (int n : allocation.values()) {
+            sum += n;
+        }
+        return sum;
+    }
+
+    private int indexOf(String buildingId) {
+        for (int i = 0; i < buildSites.size(); i++) {
+            if (buildSites.get(i).id().equals(buildingId)) {
+                return i;
+            }
+        }
+        throw new IllegalArgumentException("no such building: " + buildingId);
     }
 
     private Building findSite(String buildingId) {
@@ -633,7 +773,7 @@ public final class SimEngine {
         if (event instanceof SimEvent.StockpileFull stockpileFull) {
             return roleSourceRank(stockpileFull.resourceId()); // producing role
         }
-        if (event instanceof SimEvent.BuildingFinished) {
+        if (event instanceof SimEvent.BuildingFinished || event instanceof SimEvent.BuildingUpgraded) {
             return Integer.MAX_VALUE / 2; // construction phase runs AFTER roles
         }
         return Integer.MAX_VALUE; // SiteCancelled (command-time, last resort)
@@ -655,9 +795,25 @@ public final class SimEngine {
         if (event instanceof SimEvent.StockpileFull) {
             return 1;
         }
-        if (event instanceof SimEvent.BuildingFinished) {
-            return 2;
+        if (event instanceof SimEvent.BuildingFinished || event instanceof SimEvent.BuildingUpgraded) {
+            return 2; // one construction pass: list (= serial) order, below
         }
         return 3; // SiteCancelled
+    }
+
+    /** Creation serial of the building an event refers to (ids end in a
+     *  zero-padded serial): the construction pass runs in list = creation
+     *  order, so same-tick construction events tie-break by serial — never
+     *  by the id string, whose type prefix would reorder them (H1). */
+    private static long buildingSerial(SimEvent event) {
+        String id;
+        if (event instanceof SimEvent.BuildingFinished finished) {
+            id = finished.buildingId();
+        } else if (event instanceof SimEvent.BuildingUpgraded upgraded) {
+            id = upgraded.buildingId();
+        } else {
+            return 0;
+        }
+        return Long.parseLong(id.substring(id.lastIndexOf('-') + 1));
     }
 }

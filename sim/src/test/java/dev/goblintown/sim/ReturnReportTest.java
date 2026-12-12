@@ -25,17 +25,20 @@ class ReturnReportTest {
         return DeterminismSmokeTest.goldenSeeds();
     }
 
-    /** 4 gatherers on the founded wood camp: wood fills, levels accrue. */
+    /** 2 gatherers on the founding's gathering spot: wood fills (900 at
+     *  36/min = 90 000 ticks, docs/08 rev. 2), levels accrue. */
+    private static final int GATHERERS = 2;
+
     private static SimEngine staffedTown(long seed) {
         SimEngine engine = TestSupport.townGame(seed);
-        engine.execute(new Command.AssignWorkers("gatherer", 4));
+        engine.execute(new Command.AssignWorkers("gatherer", GATHERERS));
         return engine;
     }
 
     @ParameterizedTest
     @MethodSource("goldenSeeds")
     void reportFromCatchUpEqualsReportFromLivePlay(long seed) {
-        int absence = 100_000;
+        int absence = 120_000;
         SimEngine live = staffedTown(seed);
         SimEngine offline = staffedTown(seed);
         GameState before = live.snapshot();
@@ -56,16 +59,16 @@ class ReturnReportTest {
         Balance balance = TestSupport.balance();
         SimEngine engine = staffedTown(TestSupport.SEED);
         GameState before = engine.snapshot();
-        // the founding camp consumed exactly the founding supply (docs/09)
+        // a founding starts from zero and basic buildings are free (docs/09 rev. 2)
         assertThat(before.stockpile().get("wood")).isZero();
 
-        int absence = 60_000; // wood fills at 45 000 ticks (docs/08 rev. 2: 12.5 min)
+        int absence = 100_000; // wood fills at 90 000 ticks
         engine.tick(absence);
         GameState after = engine.snapshot();
         ReturnReport report = report(before, after);
 
         long cap = balance.resource("wood").capFixed();
-        long gain = 4L * balance.role("gatherer").amountPerTickFixed();
+        long gain = GATHERERS * balance.role("gatherer").amountPerTickFixed();
         long expectedFillTick = before.tick() + Fixed.ceilDiv(cap, gain);
 
         assertThat(report.elapsedTicks()).isEqualTo(absence);
@@ -87,7 +90,7 @@ class ReturnReportTest {
     @Test
     void resourceFullBeforeTheAbsenceIsFullTheWholeAbsence() {
         SimEngine engine = staffedTown(TestSupport.SEED);
-        engine.tick(50_000); // wood is at cap from here on (fills at 45 000)
+        engine.tick(95_000); // wood is at cap from here on (fills at 90 000)
         GameState before = engine.snapshot();
         engine.tick(5_000);
 
@@ -112,30 +115,47 @@ class ReturnReportTest {
 
     @Test
     void finishedHallRaisesTheDerivedTier() {
-        // stock the town directly so the hall is affordable (wood 450 +
-        // stone 300 per buildings.json) without replaying the whole economy
+        // stock the founded town directly so the hall is affordable (wood
+        // 450 + stone 300 per buildings.json) without replaying the economy
         Balance balance = TestSupport.balance();
-        GameState fresh = TestSupport.freshTown(TestSupport.SEED).snapshot();
-        Map<String, Long> stock = new LinkedHashMap<>(fresh.stockpile());
+        Buildings table = TestSupport.buildings();
+        GameState town = TestSupport.townGame(TestSupport.SEED).snapshot();
+        Map<String, Long> stock = new LinkedHashMap<>(town.stockpile());
         stock.put("wood", balance.resource("wood").capFixed());
         stock.put("stone", balance.resource("stone").capFixed());
-        GameState stocked = new GameState(fresh.tick(), stock, fresh.assignments(),
-                fresh.roleXp(), fresh.roleLevel(), fresh.rngState(), fresh.events(),
-                fresh.buildings(), fresh.builderAssignments(), fresh.nextBuildingSerial());
+        GameState stocked = new GameState(town.tick(), stock, town.assignments(),
+                town.roleXp(), town.roleLevel(), town.rngState(), town.events(),
+                town.buildings(), town.builderAssignments(), town.helperAssignments(),
+                town.nextBuildingSerial());
 
-        SimEngine engine = new SimEngine(balance, TestSupport.buildings(), stocked);
+        SimEngine engine = new SimEngine(balance, table, stocked);
+        engine.execute(new Command.AssignWorkers("builder", 2));
         engine.execute(new Command.Build("goblin-hall"));
-        engine.execute(new Command.AssignBuilders("goblin-hall-000001", 6));
+        engine.execute(new Command.AssignBuilders("goblin-hall-000003", 2));
         GameState before = engine.snapshot();
-        // progressCost 5400 at 1 point per builder per tick (docs/09)
-        engine.tick(5_400 / 6);
+        engine.tick((int) Fixed.ceilDiv(table.type("goblin-hall").progressCostLong(), 2));
 
         ReturnReport report = report(before, engine.snapshot());
         assertThat(report.buildingsFinished()).isEqualTo(1);
         assertThat(report.tierBefore()).isZero();
-        assertThat(report.tierAfter()).isEqualTo(
-                TestSupport.buildings().type("goblin-hall").grantsTier());
+        assertThat(report.tierAfter()).isEqualTo(table.type("goblin-hall").grantsTier());
         assertThat(report.tierReached()).isTrue();
+    }
+
+    @Test
+    void upgradesAreCountedApartFromNewBuildings() {
+        SimEngine engine = staffedTown(TestSupport.SEED);
+        engine.execute(new Command.AssignWorkers("builder", 2));
+        engine.tick(46_000); // 450 wood for the wood camp
+        engine.execute(new Command.Upgrade(TestSupport.SPOT_ID));
+        engine.execute(new Command.AssignBuilders(TestSupport.SPOT_ID, 2));
+        GameState before = engine.snapshot();
+        engine.tick((int) Fixed.ceilDiv(
+                TestSupport.buildings().type("wood-camp").progressCostLong(), 2));
+
+        ReturnReport report = report(before, engine.snapshot());
+        assertThat(report.buildingsUpgraded()).isEqualTo(1);
+        assertThat(report.buildingsFinished()).isZero();
     }
 
     @Test
@@ -144,20 +164,20 @@ class ReturnReportTest {
         // after `before` (same tick) is part of the reported span
         SimEngine engine = TestSupport.freshTown(TestSupport.SEED);
         GameState before = engine.snapshot();
-        engine.execute(new Command.Build("food-larder"));
-        engine.execute(new Command.CancelSite("food-larder-000001"));
+        engine.execute(new Command.Build("burrow"));
+        engine.execute(new Command.CancelSite("burrow-000001"));
 
         ReturnReport report = report(before, engine.snapshot());
         assertThat(report.elapsedTicks()).isZero();
         assertThat(report.events()).containsExactly(
-                new SimEvent.SiteCancelled(before.tick(), "food-larder-000001"));
+                new SimEvent.SiteCancelled(before.tick(), "burrow-000001"));
     }
 
     @Test
     void unrelatedStatesAreRejected() {
         SimEngine engine = staffedTown(TestSupport.SEED);
         GameState early = engine.snapshot();
-        engine.tick(60_000); // includes the wood fill at 45 000
+        engine.tick(100_000); // includes the wood fill at 90 000
         GameState late = engine.snapshot();
 
         assertThatThrownBy(() -> report(late, early))
@@ -166,7 +186,7 @@ class ReturnReportTest {
         // same tick count, different history (other staffing → other events)
         SimEngine other = TestSupport.townGame(TestSupport.SEED);
         other.execute(new Command.AssignWorkers("gatherer", 1));
-        other.tick(60_000); // 1 gatherer: same level-ups, no fill event
+        other.tick(100_000); // 1 gatherer: same level-ups, no fill event
         assertThatThrownBy(() -> report(late, other.snapshot()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
