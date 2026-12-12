@@ -29,7 +29,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/13-species-factions.md`](docs/13-species-factions.md) | approved | Deepkin (goblin/orc/troll) vs Highfolk (dwarf/human/elf), presence by depth, independent tribes, join routes, alliances, roles and spawn odds per species |
 | [`docs/14-classes.md`](docs/14-classes.md) | approved | 31 classes over 7 roles (incl. healers, leaders, hybrids, binders; town role healer, caster role mystic), rolled at spawn per species, class = calling, retraining, rare multiclass, hero classes |
 | [`docs/15-natural-forces.md`](docs/15-natural-forces.md) | approved | Third party: beasts, elder entities, spirits/undead, hazards; stances, depth presence, symmetric light with surface day/night, binders, thralls, loyalty roll, binding flags |
-| [`docs/16-personnel.md`](docs/16-personnel.md) | draft | Every tribe member an individual (species, class, rank, renown, job, home); production as a sum of per-member multipliers, exact catch-up via an event queue, founding size, recruitment, assignment, save v6; OQ-1–OQ-9 open |
+| [`docs/16-personnel.md`](docs/16-personnel.md) | approved | Every member an individual; hero starts alone; joining by homes (free), hall (food), rescue; homeless dig burrows; wipe scatters members; Foragers make food; seeded names; save v6; implemented in four steps |
 
 ### Archive
 

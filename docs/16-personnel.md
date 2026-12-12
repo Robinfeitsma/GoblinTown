@@ -1,6 +1,6 @@
 ---
 title: Personnel
-status: draft
+status: approved
 updated: 2026-12-12
 placeholders: true
 supersedes:
@@ -202,6 +202,8 @@ docs/02 L4 deletes the town; its members are not simply lost:
 
 ## Changelog
 
+- 2026-12-12 — **Approved** (OQ-1–OQ-9 resolved); docs/02, docs/08, docs/14 and the
+  glossary updated.
 - 2026-12-12 — OQ-9 resolved: personnel in four steps, maintenance last.
 - 2026-12-12 — OQ-8 resolved: seeded names from data/names.json.
 - 2026-12-12 — OQ-7 resolved: Forager food now, no upkeep yet.

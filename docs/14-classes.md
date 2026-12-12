@@ -190,9 +190,12 @@ normal rule.
 - **OQ-6 (Forager and food):** RESOLVED 2026-12-12 — Forager stays in the
   class list; its food rate lands together with food upkeep (a consumer) in
   the upkeep phase, so food never piles up unused.
+  **Brought forward 2026-12-12 (docs/16 OQ-7):** Foragers produce food from
+  the personnel phase on (hall recruitment needs it); upkeep still later.
 
 ## Changelog
 
+- 2026-12-12 — Forager food brought forward by docs/16 OQ-7 (user-approved).
 - 2026-12-12 — Hero class milestones fixed to the 15-rank ladder (user-approved):
   Champion, Overlord, Mythic — five classes in total (was Champion, Dread from
   the old 7-rank thinking).

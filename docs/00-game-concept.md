@@ -110,6 +110,9 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 - **Basic building** — a free building anyone can build (slowly); guarantees a town can always restart (docs/09).
 - **Ladder** — the ordered upgrade steps of a building type, upgraded in place (e.g. burrow → hovel → house → mansion).
 - **Rank demand** — the minimum housing a character's rank expects; housed below it, the character works worse.
+- **Member** — an individual of the tribe with its own species, class, rank, renown, job and home (docs/16).
+- **Wanderer** — a goblin drawn to the town by a free home slot (free, slow growth).
+- **Scattered member** — a member who survived a wipe; it returns in later foundings as a wanderer or rescue.
 - **Role knowledge** — meta-permanent record that a role has been unlocked; survives wipes.
 - **Town layer** — the reset layer: buildings, layout, stockpile, squad goblins.
 - **Wipe** — deletion of the town layer after a failed run or voluntary migration.
@@ -120,6 +123,7 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 
 ## Changelog
 
+- 2026-12-12 — Glossary: Member, Wanderer, Scattered member (docs/16, user-approved).
 - 2026-12-12 — Glossary: Basic building, Ladder, Rank demand (docs/09 rev. 2, user-approved).
 - 2026-12-12 — Glossary: Natural forces, Kind, Stance, Light level, Binder, Mystic, Thrall, Loyalty roll (docs/15, user-approved).
 - 2026-12-12 — Glossary: Class, Calling, Hybrid class, Multiclass added (docs/14, user-approved).

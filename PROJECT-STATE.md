@@ -29,8 +29,6 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Awaiting user action (NOT agent work)
 
-- **docs/16 personnel (draft)**: OQ-1–OQ-9 one by one with the user.
-  Maintenance (docs/09, approved) is implemented after or with it (OQ-9).
 
 ## Environment (dev machine: robin-MS-7C56, Linux)
 
@@ -84,6 +82,11 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    sites, upgrades, builders/helpers). Housing occupancy, rank demands,
    homeless burrows and roaming creatures wait for per-character state
    (personnel doc).
+2b. **docs/16 personnel** APPROVED 2026-12-12 — implement in steps:
+   (1) member records + assignment + v6 migration, no behaviour change;
+   (2) hero alone, joining (homes/hall), Foragers, names; (3) ranks,
+   renown, promotions; (4) maintenance (docs/09). Then the construction
+   screen.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
