@@ -252,13 +252,12 @@ weighting, renown trickle from work). New:
 - **OQ-8 (caps on the 15-rank ladder):** RESOLVED 2026-12-12 — player
   characters cap at **Overlord** (rank 12); the **hero** can reach **Mythic**
   (rank 15). Dread, Ancient and Mythic enemies always outrank the squad.
-- **OQ-9 (rank names):** Wretch, Rabble, Grunt, Blooded, Marked, Seasoned,
-  Veteran, Elite, Hardened, Champion, Warlord, Overlord, Dread, Ancient,
-  Mythic — keep or rename any?
+- **OQ-9 (rank names):** RESOLVED 2026-12-12 — all 15 kept.
 - **Phase:** unchanged — implementation waits for the run-system sim.
 
 ## Changelog
 
+- 2026-12-12 — OQ-9 resolved: the 15 names kept.
 - 2026-12-12 — OQ-8 resolved: Overlord cap, hero to Mythic.
 - 2026-12-12 — Revision 2 draft: 15 named ranks (Wretch → Mythic), spawn odds
   move to docs/13 (per species), mark value halved to +5 %, caps remapped
