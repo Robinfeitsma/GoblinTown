@@ -150,7 +150,7 @@ earn marks.
 - **OQ-4 (alliances and wipes):** does a wipe end alliances with
   independent tribes? Proposal: yes — the tribe that made the alliance is
   gone; alliances are re-earned after a founding.
-- **OQ-5 (surface folk joining):** can dwarves, humans or elves ever join
+- **OQ-5 (Highfolk joining):** can dwarves, humans or elves ever join
   the player? Proposal: not in this phase (they stay the other side);
   revisit with the surface endgame (docs/05 V3).
 - **OQ-6 (glossary):** add Species, Side, Deepkin, Highfolk,
