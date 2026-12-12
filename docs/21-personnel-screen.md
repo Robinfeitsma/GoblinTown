@@ -11,7 +11,7 @@ supersedes:
 ## Summary
 
 The personnel screen lists every member of the tribe by name: rank,
-class, job, home, loyalty and leader, with warnings when something hurts
+class, job, home, loyalty, morale, saturation and leader, with warnings when something hurts
 them (homeless, housed below rank, idle, hungry, close to deserting). From
 it the player puts a named member on a role or a site, or takes it off.
 It is a second panel next to the construction screen (docs/18), built the
@@ -35,6 +35,8 @@ button is one existing sim command, and it adds no game rules or numbers.
 | Picks a role for a member | `AssignMember(member, role)` | its job shows the role; role counts in the workers strip update |
 | Sends a member to a site | `AssignMemberToSite(member, site)` | its job shows the site |
 | Takes a member off its job | `UnassignMember(member)` | its job reads "idle" |
+| Switches a gatherer to hunting (docs/20 §6) | hunting command (docs/20) | its job reads "Gatherer (hunting)" |
+| Retrains a hunter as a Forager | retrain command (docs/20) | its class reads Forager |
 | A command is refused | none | the sim's reason on the message line, as in docs/18 |
 | Sorts or filters the list | none | list order changes; the choice is not saved |
 
@@ -51,17 +53,19 @@ workers strip and the message line underneath. Two tabs:
 | **Deserters** | members that left (docs/17), with rank and followers; read only until diplomacy exists |
 
 **Member row (collapsed):** name · species · rank name · main class (and
-second) · job · home · loyalty bar · warning icons.
+second) · job · home · loyalty bar · morale · warning icons.
 
 **Expanded row:**
 
 | Line | Content |
 |---|---|
 | Rank | rank name, renown toward the next rank (bar + "next in h:mm" at the current job) |
-| Loyalty | value −100…+100, the drift per hour now and its parts (leader pull, idle, housing, morale) |
+| Loyalty | value −100…+100, the drift per hour now and its parts (leader pull, idle, housing, fed, morale) |
+| Morale | its morale, band (low / normal / high) and parts (town, saturation, home) |
+| Saturation | 0–100 bar; "eats in group of <leader>" and its place in the line when food is short |
 | Leader | leader's name and rank, or "the hero"; followers count if it leads |
 | Home | home name and whether it suits the rank ("suits up to Seasoned") |
-| Job buttons | one button per role (`Gatherer`, `Miner`, `Builder`), `Site…` (list of open sites), `Unassign` |
+| Job buttons | one button per role (`Gatherer`, `Miner`, `Builder`), `Hunt` (gatherers), `Site…` (list of open sites), `Unassign`; `Retrain as Forager` once offered |
 
 **Warnings** (icon + tooltip text), each derived from existing rules:
 
@@ -70,7 +74,8 @@ second) · job · home · loyalty bar · warning icons.
 | Homeless | no home, Rabble and up | docs/19 |
 | Below rank | home does not suit the rank | docs/19 |
 | Idle | no job for more than the idle grace | docs/17 rule 3 |
-| Hungry | the town is hungry | docs/20 |
+| Hungry | its saturation is below 50 | docs/20 |
+| Low morale | its morale is below 0 | docs/20 |
 | Wavering | loyalty below the desertion line (+20) | docs/17 rule 4 |
 
 ### Rules
@@ -104,6 +109,8 @@ second) · job · home · loyalty bar · warning icons.
   Alternative: leave it out until diplomacy.
 - **OQ-3 (drift breakdown):** proposal: show the parts. Alternative: only
   the total per hour.
+- **OQ-5 (team sort):** proposal: an extra sort "by leader group",
+  showing groups in food order (docs/20 OQ-8).
 - **OQ-4 (order with docs/19–20):** proposal: build the screen **after**
   housing and morale, so its warnings and loyalty parts are real from
   the start. Alternative: build it first, warnings added later.
