@@ -74,6 +74,11 @@ project(':headless') {
     application {
         mainClass = 'dev.goblintown.gfx.HeadlessLauncher'
     }
+    // the CLI's default table paths (data/economy.json, data/buildings.json)
+    // are repo-root relative, like every documented command in README.md
+    tasks.named('run') {
+        workingDir = rootProject.projectDir
+    }
     // same data-classpath trick as :sim — CLI tests exercise the real tables
     sourceSets.test.resources.srcDirs '../data'
     dependencies {

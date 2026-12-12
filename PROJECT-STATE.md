@@ -37,9 +37,6 @@ Tests: 76 green repo-wide (`./gradlew check`). Golden seeds in
 - **docs/08 fill-time arithmetic (found 2026-12-12)**: "4 gatherers @ 3/s fill
   900 wood in ~12.5 min" — actually 75 s (P1 target off by 10×). User decides
   rates vs target.
-- **README cmd 7 broken (found 2026-12-12)**: `:headless:run` runs in
-  `headless/`, default `data/*.json` paths fail; workaround: absolute
-  `--balance/--buildings`. Proposed 1-line fix: run workingDir = repo root.
 - **foundingSupplies ratification** (optional): `data/economy.json` has
   `"foundingSupplies": {"food":0,"wood":450,"stone":0}` — agent-introduced
   deadlock-breaker (first building costs 450 wood); a stand-in for founding
