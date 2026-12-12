@@ -62,6 +62,20 @@ One ladder for everyone, friend and foe (one term per concept — rules/01).
 - **Stats:** `stat = base(level) × multiplier(rank) × (100 % + Σ mark bonuses)`,
   integer percent, floor (DR-0003). The combat stat model itself is part of
   the run-system phase; ranks scale whatever stats it defines.
+- **Role weighting (OQ-6):** rank counts for both production and combat,
+  but each role weighs the two differently. Every role carries a rank weight
+  per domain (`data/economy.json`, per role):
+
+  `effective multiplier = 100 % + (multiplier(rank) − 100 %) × weight(role, domain)`
+
+  | Role | Production weight | Combat weight | Elite (250 %) gives |
+  |---|---|---|---|
+  | gatherer, miner (workers) | 20 % `PLACEHOLDER` | 50 % `PLACEHOLDER` | output 130 %, combat 175 % |
+  | warrior (combat role, future) | 0 % `PLACEHOLDER` | 100 % | output —, combat 250 % |
+
+  docs/08 pacing assumes Grunt workers (100 %), so its targets are unchanged;
+  higher-ranked workers speed it up modestly. Rank changes only at run end,
+  so production stays linear between commands and catch-up stays exact (H2).
 - **Badge:** a frame around the portrait whose **shape and colour** both
   change per rank (shape for colour-blind readability).
 
@@ -210,10 +224,10 @@ run report; offline catch-up itself produces none.
   endgame goal (the hero never resets, so it walks the longest road).
 - **OQ-5 (rank names):** RESOLVED 2026-12-12 — kept: Rabble, Grunt, Marked,
   Elite, Champion, Warlord, Dread.
-- **OQ-6 (rank in town work):** does a town worker's rank change its
-  production or its role XP (e.g. the rank multiplier applies to output), or
-  is rank purely a combat/run property? Note: docs/08 rev. 2 keeps role
-  levels per role.
+- **OQ-6 (rank in town work):** RESOLVED 2026-12-12 — rank affects
+  **production and combat**, weighted per role: a worker gains less combat
+  power from its rank than a warrior would (§Role weighting). Needs a
+  docs/08 balance row for the production weights when implemented.
 - **OQ-7 (renown outside runs):** can town workers earn renown without going
   on runs (e.g. a very slow trickle from working), or only through runs?
 - **Phase:** nothing here can be implemented before the run-system sim
@@ -222,6 +236,8 @@ run report; offline catch-up itself produces none.
 
 ## Changelog
 
+- 2026-12-12 — OQ-6 resolved: rank affects production and combat, weighted
+  per role (workers get less combat gain than warriors).
 - 2026-12-12 — OQ-5 resolved: draft rank names kept.
 - 2026-12-12 — OQ-4 resolved: Warlord cap, hero alone can reach Dread.
 - 2026-12-12 — OQ-3 resolved: enemies can climb too (details with the run system).
