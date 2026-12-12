@@ -143,14 +143,15 @@ kinship; some kinds of characters follow special rules.
   threshold they need a turning event plus a dice roll.
 - **OQ-4 (new members' starting loyalty):** RESOLVED 2026-12-12 — a
   seeded roll within a band per route (§The counter).
-- **OQ-5 (gifts):** a gift command now (resources → alignment of a
-  character or tribe), or later with diplomacy?
+- **OQ-5 (gifts):** RESOLVED 2026-12-12 — later, with diplomacy; for
+  members, good treatment covers it.
 - **OQ-6 (implementation order):** add `alignment` and `leaderId` to the
   member record in docs/16 step 1 (stored, no behaviour), drift and
   desertion as a later step after ranks?
 
 ## Changelog
 
+- 2026-12-12 — OQ-5 resolved: gifts later, with diplomacy.
 - 2026-12-12 — OQ-4 resolved: starting loyalty rolled within a band per route.
 - 2026-12-12 — OQ-3 resolved: scale kept; Highfolk need a turning event + roll.
 - 2026-12-12 — OQ-2 resolved: leadership rule kept.
