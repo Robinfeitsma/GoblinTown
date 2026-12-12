@@ -131,7 +131,7 @@ construction, before arrivals; same-tick moves sort by rank then id.
 - **No better home exists:** the member stays where it is, below demand.
 - **Return report:** moves are not reported (OQ-7).
 
-### Implementation notes (awaiting user approval)
+### Implementation notes (approved 2026-12-12)
 
 Landed 2026-12-12. Choices the doc did not fix:
 
@@ -183,3 +183,4 @@ Landed 2026-12-12. Choices the doc did not fix:
   moves to morale.
 - 2026-12-12 — Approved by the user.
 - 2026-12-12 — Implemented; implementation notes 1–8 await approval.
+- 2026-12-12 — Implementation notes 1–8 approved by the user.

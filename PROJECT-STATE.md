@@ -101,7 +101,7 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    housing effects → saturation/eating/morale/births/hunting (save v9) →
    personnel screen. **Housing DONE 2026-12-12** (docs/19; rank demand,
    −10 % below demand, housing drift, automatic moves; no save change);
-   notes 1–8 await approval. Next: docs/20 morale and food.
+   notes 1–8 approved. Next: docs/20 morale and food.
 3. Then per docs/02: recruitment/personnel, town tiers content, world-gen.
 
 ## Session log (one line per session, newest first)
