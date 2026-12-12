@@ -176,7 +176,7 @@ docs/02 L4 deletes the town; its members are not simply lost:
   100 %) for everyone production equals today's numbers exactly — a
   regression check for the migration.
 
-### Implementation notes — step 1 (awaiting user approval)
+### Implementation notes — step 1 (user-approved 2026-12-12)
 
 Step 1 landed 2026-12-12 with no behaviour change. Choices the doc did not
 fix:
@@ -230,6 +230,7 @@ fix:
 
 ## Changelog
 
+- 2026-12-12 — Step 1 implementation notes 1–8 approved.
 - 2026-12-12 — Step 1 implemented (members, assignment, save v6); implementation
   notes 1–8 await approval.
 - 2026-12-12 — Member record gains `alignment` and `leaderId` (docs/17 OQ-6, user-approved).
