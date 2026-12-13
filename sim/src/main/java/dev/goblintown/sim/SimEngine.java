@@ -662,6 +662,9 @@ public final class SimEngine {
         leaveSite(site.id(), atTick);
         refreshVacancies(index, atTick);
         capCache = null; // capacity bonuses / slots may have changed
+        if (people.enabled()) {
+            settleHomeless(atTick); // docs/23: waiting orcs/trolls take new slots before wanderers
+        }
         relocate(atTick); // docs/19: new or bigger homes draw movers
     }
 
@@ -942,11 +945,13 @@ public final class SimEngine {
             int home = freeHomeFor(m);
             if (home >= 0) {
                 Building b = buildSites.get(home);
-                int need = slotNeed(m, buildingsTable.type(b.type()));
                 members.set(i, m.withHome(b.id()));
                 List<Long> vacant = b.vacantSince();
-                buildSites.set(home, b.withVacancies(vacant.subList(Math.min(need, vacant.size()), vacant.size())));
-            } else if (buildingsTable.has(people.homelessDigs())) {
+                buildSites.set(home, b.withVacancies(vacant.subList(Math.min(1, vacant.size()), vacant.size())));
+            } else if (buildingsTable.has(people.homelessDigs())
+                    && buildingsTable.type(people.homelessDigs()).houses(m.species())) {
+                // docs/23: orcs and trolls cannot dig a goblin burrow; they
+                // stay homeless until a slot in their species' home frees
                 String site = addSite(people.homelessDigs());
                 members.set(i, m.withSite(site, Member.TASK_DIG, atTick));
             }
@@ -970,41 +975,26 @@ public final class SimEngine {
         }
     }
 
-    /** Index of the first complete home {@code m} may live in with room
-     *  for it — its species' own homes first, then common homes, building
-     *  order (docs/23) — or −1. */
+    /** Index of the first complete home {@code m} may live in with a free
+     *  slot (docs/23: goblins in common homes, orcs and trolls in their
+     *  species' homes), building order, or −1. */
     private int freeHomeFor(Member m) {
-        for (int pass = 0; pass < 2; pass++) {
-            for (int i = 0; i < buildSites.size(); i++) {
-                Building b = buildSites.get(i);
-                Buildings.BuildingDef def = buildingsTable.type(b.type());
-                boolean own = def.homeSpecies() != null;
-                if (own == (pass == 0) && b.complete() && def.houses(m.species())
-                        && def.residentCount() - slotsUsed(b.id(), def) >= slotNeed(m, def)) {
-                    return i;
-                }
+        for (int i = 0; i < buildSites.size(); i++) {
+            Building b = buildSites.get(i);
+            Buildings.BuildingDef def = buildingsTable.type(b.type());
+            if (b.complete() && def.houses(m.species()) && def.residentCount() > slotsUsed(b.id(), def)) {
+                return i;
             }
         }
         return -1;
     }
 
-    /** docs/23: slots {@code m} takes in a home — 1 in a species home,
-     *  its species' {@code homeSlots} in a common home, but never more
-     *  than the home has (a troll fills a burrow alone). */
-    private int slotNeed(Member m, Buildings.BuildingDef home) {
-        if (home.homeSpecies() != null) {
-            return 1;
-        }
-        return Math.min(people.species(m.species()).homeSlots(), Math.max(1, home.residentCount()));
-    }
-
-    /** Slots taken in {@code buildingId} (docs/23: trolls count double in
-     *  common homes). */
+    /** Residents of {@code buildingId}. */
     private int slotsUsed(String buildingId, Buildings.BuildingDef def) {
         int n = 0;
         for (Member m : members) {
             if (buildingId.equals(m.homeId())) {
-                n += slotNeed(m, def);
+                n++;
             }
         }
         return n;
@@ -1169,7 +1159,7 @@ public final class SimEngine {
                 Building b = buildSites.get(j);
                 Buildings.BuildingDef def = buildingsTable.type(b.type());
                 if (!b.complete() || !def.houses(m.species()) || !def.satisfies(m.rank())
-                        || def.residentCount() - occupied.getOrDefault(b.id(), 0) < slotNeed(m, def)) {
+                        || def.residentCount() - occupied.getOrDefault(b.id(), 0) < 1) {
                     continue;
                 }
                 int limit = def.rankDemandUpTo() == null ? Integer.MAX_VALUE : def.rankDemandUpTo();
@@ -1185,19 +1175,16 @@ public final class SimEngine {
             }
             Building target = buildSites.get(best);
             String oldHome = m.homeId();
-            int need = slotNeed(m, buildingsTable.type(target.type()));
-            Building oldBuilding = findSiteOrNull(oldHome);
-            int freed = oldBuilding == null ? 1 : slotNeed(m, buildingsTable.type(oldBuilding.type()));
             members.set(i, m.withHome(target.id()));
-            occupied.merge(target.id(), need, Integer::sum);
-            occupied.merge(oldHome, -freed, Integer::sum);
+            occupied.merge(target.id(), 1, Integer::sum);
+            occupied.merge(oldHome, -1, Integer::sum);
             List<Long> vacant = target.vacantSince();
-            buildSites.set(best, target.withVacancies(vacant.subList(Math.min(need, vacant.size()), vacant.size())));
+            buildSites.set(best, target.withVacancies(vacant.subList(Math.min(1, vacant.size()), vacant.size())));
             refreshVacancies(indexOf(oldHome), atTick);
             moved = true;
         }
         if (moved) {
-            recount();
+            settleHomeless(atTick); // docs/23: a slot left behind goes to a waiting orc/troll first
         }
     }
 
@@ -2153,6 +2140,9 @@ public final class SimEngine {
             if (freedHomes.contains(buildSites.get(i).id())) {
                 refreshVacancies(i, atTick);
             }
+        }
+        if (people.enabled()) {
+            settleHomeless(atTick); // docs/23: waiting orcs/trolls take freed slots
         }
         events.add(new SimEvent.MemberDeserted(atTick, deserter.id(), deserter.name(), group.size() - 1));
         relocate(atTick); // docs/19: freed slots draw movers

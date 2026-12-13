@@ -162,14 +162,16 @@ public final class Buildings {
         }
 
         /** docs/23: the species a species home houses, or null for a
-         *  common home (any species; it draws goblins). */
+         *  common home (goblins only). */
         public String homeSpecies() {
             return species;
         }
 
-        /** docs/23: a member of {@code speciesId} may live here. */
+        /** docs/23 (user, 2026-12-13): a member of {@code speciesId} may
+         *  live here — common homes house goblins only, a species home only
+         *  its own species. */
         public boolean houses(String speciesId) {
-            return isCommonHome() && (species == null || species.equals(speciesId));
+            return isCommonHome() && (species == null ? Personnel.GOBLIN : species).equals(speciesId);
         }
 
         /** Progress cost in Q32.32 (progress is fixed-point so helpers can

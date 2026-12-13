@@ -16,8 +16,8 @@ join too. There is no special recruitment building: each species has its
 wandering orc or troll, the way a free burrow draws a goblin, and the
 hall can recruit either species once one of their homes stands, at ×3 or
 ×8 a goblin's cost (docs/13). Orcs and trolls work with **production
-bonuses** that fit their stats and nature, and a troll takes two slots
-in a common home. The doc also renames docs/17's leader groups (a
+bonuses** that fit their stats and nature, and they live only in homes
+of their own species. The doc also renames docs/17's leader groups (a
 **war-boss** and its **warband**), so "follower" means only the hero's
 run retinue, and it fixes that retinue's size by hero rank. Bounding the
 town's size is left to the balance pass (diminishing returns on births
@@ -53,8 +53,8 @@ play is possible.
 ### 1. Species homes
 
 Two new housing ladders, beside the common one (burrow → … → mansion).
-Only their own species lives in them; orcs and trolls may also live in
-common homes (§3).
+Only their own species lives in them, and orcs and trolls live nowhere
+else: common homes house goblins only (§3).
 
 | Ladder | Step | Home | Tier | Cost | Progress cost | Residents | Satisfies ranks up to | Output bonus at demand |
 |---|---|---|---|---|---|---|---|---|
@@ -83,9 +83,11 @@ common homes (§3).
   species. Scattered members (docs/16 §Wipe) of any species come back
   through a free slot their species may use, before new wanderers.
 - The hall still recruits **one at a time**, whatever the species.
-- **Hall recruits may still arrive homeless** (docs/16 OQ-3 unchanged):
-  a homeless orc or troll digs a common **burrow** like a goblin (docs/09
-  OQ-10) and then moves to a better home when one is free (docs/19).
+- **Hall recruits may still arrive homeless** (docs/16 OQ-3 unchanged).
+  A homeless orc or troll cannot dig a goblin burrow (§3): it stays
+  homeless (docs/20 penalties apply) and takes the first slot that
+  frees in its species' homes — before any wanderer — then moves up to
+  a better one by docs/19's rules.
 - **Class roll:** as a goblin's (calling → class, docs/14), but only
   among callings whose role the species can work (docs/13 OQ-3: orcs no
   gatherer; trolls no gatherer, miner or healer). The rare second class
@@ -94,11 +96,12 @@ common homes (§3).
 - Births stay goblins (docs/20). Conquest, rescue and alliance routes
   (docs/13) still wait for the run system and diplomacy.
 
-### 3. Trolls in common homes
+### 3. Common homes are for goblins (user, 2026-12-13)
 
-A troll takes **2 resident slots** in a common home; it fills a burrow
-(1 slot) on its own. A troll moves into a common home only where 2 slots
-are free (a burrow: 1). In a troll home it counts as one resident.
+Orcs and trolls never live in common homes (burrow, hovel, house,
+mansion), and goblins never live in species homes. This replaces the
+approved "a troll takes 2 slots in a common home" rule (OQ-4), which no
+longer applies. Every resident takes one slot.
 
 ### 4. Production bonuses by species
 
@@ -162,8 +165,8 @@ members. docs/09 OQ-5 (no count limit on basic buildings) stays.
 - `data/buildings.json`: the five species homes; `residents` gains a
   `species` field on homes (absent = common).
 - `data/personnel.json`: `wanderer.attractSeconds` and `hallRecruit`
-  per species; `homeSlots` per species (troll 2); `workBonus` per
-  species and role.
+  per species (`joinMultiplier`); roles, work, build and maintenance
+  bonuses per species.
 - `data/names.json`: `orc` and `troll` lists.
 - **Save v10:** the pending hall recruit gains a `species` (v9 → v10:
   goblin). Everything else is derived or already stored (`species`
@@ -175,8 +178,8 @@ members. docs/09 OQ-5 (no count limit on basic buildings) stays.
   burrow arrivals; catch-up splits there (H2, exact).
 - **Same tick:** wanderers by building and slot, then the hall recruit
   (docs/16 note 6); `MemberJoined` events by member id.
-- **Species home lost:** residents become homeless and dig burrows
-  (docs/09 OQ-10). Hall recruitment of that species is refused while no
+- **Species home lost:** goblins would dig burrows (docs/09 OQ-10);
+  orcs and trolls stay homeless until a slot of their species frees. Hall recruitment of that species is refused while no
   home of it stands; a recruit already on the way still arrives.
 - **Zero food:** recruitment refused for lack of food (unchanged).
 - **A role the species cannot work:** refused at the command boundary
@@ -191,9 +194,10 @@ Landed 2026-12-13 (save v10, 262 tests green). Choices the doc did not fix:
 1. **Callings** (`PLACEHOLDER`, `data/classes.json`): orc — miner 25,
    builder 20, warrior 45, healer 5, mystic 5; troll — builder 30,
    warrior 55, hauler 10, mystic 5.
-2. **Where a homeless orc or troll settles:** a free slot in its own
-   species' homes first, then a common home, building order; a goblin
-   never lives in a species home.
+2. **Where a homeless orc or troll settles** (revised by the user
+   2026-12-13): only in its own species' homes, building order; it never
+   digs. It takes a slot the moment one opens (a home completes or
+   upgrades, a resident deserts or moves up), before a wanderer.
 3. **Recruit buttons:** the hall shows Recruit goblin / orc / troll with
    their cost; orc and troll stay greyed ("needs a complete orc home")
    until a home stands. CLI: `--recruit-species orc|troll`.
@@ -225,7 +229,8 @@ Landed 2026-12-13 (save v10, 262 tests green). Choices the doc did not fix:
 - **OQ-D (names):** the lists in the appendix?
 
 Resolved 2026-12-13 (user): no recruitment building, own homes instead;
-names drafted here; species bonuses by stats and nature; troll 2 slots;
+names drafted here; species bonuses by stats and nature; troll 2 slots
+(superseded 2026-12-13: orcs and trolls live only in their own homes);
 no room / population cap now — diminishing returns on births and
 wanderers later; homeless recruits stay (docs/16 OQ-3); docs/17 group
 renamed to war-boss; run follower slots by hero rank; numbers stay
@@ -247,6 +252,9 @@ Tarnok, Wumbrol.
 
 ## Changelog
 
+- 2026-12-13 — User: orcs and trolls cannot live in goblin homes; troll
+  2-slot rule dropped; homeless orcs/trolls wait for a slot of their own
+  species (note 2 revised).
 - 2026-12-13 — Approved by the user (OQ-A–OQ-D as drafted); implemented, notes 1–8 await approval.
 - 2026-12-13 — Revised per user answers: species homes replace
   recruitment buildings; town room and the population cap dropped

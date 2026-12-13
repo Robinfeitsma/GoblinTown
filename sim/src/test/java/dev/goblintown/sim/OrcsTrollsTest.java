@@ -123,26 +123,23 @@ class OrcsTrollsTest {
     }
 
     @Test
-    void aTrollTakesTwoSlotsInACommonHome() {
-        // hovel (2 slots) with a goblin in it: a homeless troll does not fit
-        // and digs a burrow, which it fills alone
-        SimEngine crowded = town(0, List.of(done("heros-burrow", 1), done("hovel", 2)),
-                being(2, "goblin", 3, "hovel-000002", "woodcutter"),
-                being(3, "troll", 5, null, "mason"));
-        Member troll = member(crowded, "m-000003");
-        assertThat(troll.digging()).isTrue();
-        assertThat(troll.siteId()).startsWith("burrow-");
-
-        SimEngine roomy = town(0, List.of(done("heros-burrow", 1), done("hovel", 2)),
-                being(2, "troll", 5, null, "mason"));
-        assertThat(member(roomy, "m-000002").homeId()).isEqualTo("hovel-000002");
-        Building hovel = roomy.snapshot().buildings().get(1);
-        assertThat(hovel.vacantSince()).isEmpty(); // both slots taken
-
-        SimEngine burrow = town(0, List.of(done("heros-burrow", 1), done("burrow", 2)),
-                being(2, "troll", 3, null, "mason"));
-        assertThat(member(burrow, "m-000002").homeId()).isEqualTo("burrow-000002");
-        assertThat(burrow.snapshot().buildings().get(1).vacantSince()).isEmpty();
+    void orcsAndTrollsNeverLiveInGoblinHomes() {
+        // a free hovel: a homeless troll neither moves in nor digs a burrow
+        // (user, 2026-12-13); it waits for a troll home and takes the new
+        // slot the tick the cave completes, before any wanderer
+        long cost = TestSupport.buildings().type("troll-cave").progressCostFixed();
+        Member builder = being(2, "goblin", 3, "hovel-000002", "mason").withRole("builder", 0)
+                .withSite("troll-cave-000003", Member.TASK_BUILD, 0);
+        SimEngine engine = town(0, List.of(done("heros-burrow", 1), done("hovel", 2),
+                new Building("troll-cave-000003", "troll-cave", false, cost - Fixed.ONE)),
+                builder, being(3, "troll", 5, null, "mason"));
+        Member troll = member(engine, "m-000003");
+        assertThat(troll.homeId()).isNull();
+        assertThat(troll.digging()).isFalse();
+        assertThat(engine.snapshot().buildings()).hasSize(3); // no burrow dug
+        engine.tick(1);
+        assertThat(member(engine, "m-000003").homeId()).isEqualTo("troll-cave-000003");
+        assertThat(engine.snapshot().buildings().get(2).vacantSince()).isEmpty();
     }
 
     @Test

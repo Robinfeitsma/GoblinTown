@@ -117,10 +117,10 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    misses OQ-4 (whole ladder ≈ 5 h): deferred to a balance pass that
    bounds population and workplaces (user choice a).
 3. **docs/23 orcs, trolls & run follower limit** APPROVED and implemented
-   2026-12-13 (species homes, species recruits ×3/×8, troll 2 slots,
+   2026-12-13 (species homes, species recruits ×3/×8, orcs/trolls only in their own homes,
    species work/build/maintenance bonuses, war-boss/warband rename,
-   save v10; 262 tests green). **RESUME HERE:** implementation notes 1–8
-   in docs/23 await the user's approval; then step 4.
+   save v10; 262 tests green). **RESUME HERE:** note 2 revised by the user
+   and implemented; notes 1, 3–8 in docs/23 await approval; then step 4.
 4. Then the balance pass (tier pacing, docs/22 OQ-4), then world-gen /
    run system (combat morale ±10 %, marks, wounds/rest).
 5. Untested on a real display: the personnel screen (P key), the new
@@ -131,7 +131,8 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
 
 - 2026-12-13 (session 7): docs/23 drafted; OQ-1–9 answered by the user,
   doc revised (orc/troll homes, bonuses, war-boss rename); approved and
-  implemented (save v10, 262 tests); notes 1–8 await approval.
+  implemented (save v10, 262 tests); user revised note 2 (orcs/trolls
+  only in their own homes, implemented); notes 1, 3–8 await approval.
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and

@@ -100,21 +100,20 @@ public final class People {
 
     /**
      * docs/23 species rules: roles it can work (docs/13 OQ-3; empty = all),
-     * slots it takes in a common home, the joining multiplier (wanderer
+     * the joining multiplier (wanderer
      * wait, hall recruit cost and time) and its work bonuses in percent.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record SpeciesDef(List<String> roles, int homeSlots, int joinMultiplier,
+    public record SpeciesDef(List<String> roles, int joinMultiplier,
                              Map<String, Integer> workPercent, int buildPercent, int maintenancePercent) {
         public SpeciesDef {
             roles = roles == null ? List.of() : List.copyOf(roles);
             workPercent = workPercent == null ? Map.of() : Map.copyOf(workPercent);
-            homeSlots = Math.max(homeSlots, 1);
             joinMultiplier = Math.max(joinMultiplier, 1);
         }
 
-        /** Neutral rules: every role, one slot, no bonuses. */
-        static final SpeciesDef NEUTRAL = new SpeciesDef(List.of(), 1, 1, Map.of(), 0, 0);
+        /** Neutral rules: every role, no bonuses. */
+        static final SpeciesDef NEUTRAL = new SpeciesDef(List.of(), 1, Map.of(), 0, 0);
 
         public boolean canWork(String role) {
             return roles.isEmpty() || roles.contains(role);
