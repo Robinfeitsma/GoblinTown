@@ -186,9 +186,14 @@ public sealed interface Command {
         }
     }
 
-    /** Recruits one goblin at the hall (docs/16 OQ-2): cost paid now, the
-     *  recruit arrives after the recruit time; one at a time. */
-    record Recruit() implements Command {
+    /** Recruits one member at the hall (docs/16 OQ-2): cost paid now, the
+     *  recruit arrives after the recruit time; one at a time. {@code species}
+     *  null = goblin; orcs and trolls need a home of their own (docs/23). */
+    record Recruit(String species) implements Command {
+        /** A goblin recruit. */
+        public Recruit() {
+            this(null);
+        }
     }
 
     /** Switches a gatherer to hunting food at a reduced rate, or back

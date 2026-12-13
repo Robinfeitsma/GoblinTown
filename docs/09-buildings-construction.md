@@ -405,6 +405,7 @@ Rev. 1 mechanic, now five tiers reached by upgrading the hall (OQ-7).
 
 ## Changelog
 
+- 2026-12-13 — Species homes added by docs/23 (user-approved): orc den → orc longhouse → war lodge, troll cave → troll lair (`species` field on homes).
 - 2026-12-12 — Maintenance implementation notes 1–9 approved.
 - 2026-12-12 — Maintenance implemented (docs/16 step 5); implementation notes
   1–9 await approval.

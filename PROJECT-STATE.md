@@ -24,7 +24,7 @@ and pointers, never replaces the docs themselves.
 | Stack (DR-0001): libGDX + Java 17 release target, Q32.32 sim math (DR-0003) | approved; validations 1–4 PASS (recorded in decisions/0001; v4 frame budget not measured) |
 | GitHub | https://github.com/Robinfeitsma/GoblinTown (public), branch `main`, REMOTE MANDATORY: push after every commit |
 
-Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
+Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
 `sim/src/test/resources/golden-seeds.txt` (8 seeds; every PR extends it).
 
 ## Awaiting user action (NOT agent work)
@@ -116,20 +116,22 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    gating; 243 tests green); notes 1–4 approved; pacing of tiers 3–5
    misses OQ-4 (whole ladder ≈ 5 h): deferred to a balance pass that
    bounds population and workplaces (user choice a).
-3. **RESUME HERE:** docs/23 orcs, trolls & run follower limit DRAFTED
-   2026-12-13 (rev. after user answers: species homes, species work
-   bonuses, war-boss/warband rename, follower slots by hero rank; no
-   population cap — diminishing returns on births/wanderers go to the
-   balance pass). OQ-A–OQ-D open; then implement (save v10).
+3. **docs/23 orcs, trolls & run follower limit** APPROVED and implemented
+   2026-12-13 (species homes, species recruits ×3/×8, troll 2 slots,
+   species work/build/maintenance bonuses, war-boss/warband rename,
+   save v10; 262 tests green). **RESUME HERE:** implementation notes 1–8
+   in docs/23 await the user's approval; then step 4.
 4. Then the balance pass (tier pacing, docs/22 OQ-4), then world-gen /
    run system (combat morale ±10 %, marks, wounds/rest).
-5. Untested on a real display: the personnel screen (P key) and the new
-   tier buildings in the Build tab — ask the user to try them.
+5. Untested on a real display: the personnel screen (P key), the new
+   tier buildings in the Build tab and the hall's Recruit goblin/orc/troll
+   buttons — ask the user to try them.
 
 ## Session log (one line per session, newest first)
 
 - 2026-12-13 (session 7): docs/23 drafted; OQ-1–9 answered by the user,
-  doc revised (orc/troll homes, bonuses, war-boss rename); OQ-A–D open.
+  doc revised (orc/troll homes, bonuses, war-boss rename); approved and
+  implemented (save v10, 262 tests); notes 1–8 await approval.
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and

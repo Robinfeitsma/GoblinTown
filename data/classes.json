@@ -7,6 +7,19 @@
       "builder": 20,
       "warrior": 20,
       "hauler": 5
+    },
+    "orc": {
+      "miner": 25,
+      "builder": 20,
+      "warrior": 45,
+      "healer": 5,
+      "mystic": 5
+    },
+    "troll": {
+      "builder": 30,
+      "warrior": 55,
+      "hauler": 10,
+      "mystic": 5
     }
   },
   "multiclassPermille": 5,

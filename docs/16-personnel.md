@@ -151,7 +151,7 @@ docs/02 L4 deletes the town; its members are not simply lost:
 - In later foundings scattered members come back **first**: a free home
   slot draws a scattered member before a new wanderer (oldest first,
   deterministic), and some appear as rescues on runs (run system).
-- The hero and earned followers persist as before.
+- The hero and earned warband members persist as before.
 - Consequence: docs/02's persistent layer gains "scattered members" on
   approval.
 
@@ -283,16 +283,16 @@ did not fix:
 2. **Desertion rolls happen on the full hours of the game clock** (tick 0,
    1 h, 2 h …), not counted from when a member dropped below +20.
 3. **Tick order:** roles → renown → drift → promotions → desertion rolls
-   → construction → arrivals. A tick's drift uses the leader and job at
+   → construction → arrivals. A tick's drift uses the war-boss and job at
    the tick's start; a promotion or desertion changes drift from the next
    tick.
 4. **"Idle"** means no job at all (the renown rule's opposite); the idle
    clock is the tick its last job ended.
 5. **Deserters** leave with job and home cleared but keep rank, class,
-   renown, loyalty and leader links; a dig site they leave stays
+   renown, loyalty and war-boss links; a dig site they leave stays
    unfinished. Freed homes open a free slot at once.
-6. **Leaders are reassigned on every change** of ranks or membership, so
-   a follower can switch leaders when a higher one appears.
+6. **War-bosses are reassigned on every change** of ranks or membership, so
+   a warband member can switch war-bosses when a higher one appears.
 
 ## Open questions
 
@@ -322,6 +322,7 @@ did not fix:
 
 ## Changelog
 
+- 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Step 4 implementation notes 1–6 approved.
 - 2026-12-12 — Step 4 implemented (allegiance: leaders, drift, desertion; save v8);
   implementation notes 1–6 await approval.

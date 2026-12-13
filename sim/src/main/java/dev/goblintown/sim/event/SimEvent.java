@@ -64,7 +64,12 @@ public sealed interface SimEvent {
     /** A new member joined the tribe at {@code tick} (docs/16): drawn by a
      *  free home ({@link #ROUTE_HOME}) or recruited at the hall
      *  ({@link #ROUTE_HALL}). */
-    record MemberJoined(long tick, String memberId, String name, String route) implements SimEvent {
+    record MemberJoined(long tick, String memberId, String name, String route, String species)
+            implements SimEvent {
+        /** A goblin joined ({@code species} null = goblin, docs/23). */
+        public MemberJoined(long tick, String memberId, String name, String route) {
+            this(tick, memberId, name, route, null);
+        }
     }
 
     /** A member's renown reached the next rank's threshold at {@code tick}

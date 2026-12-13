@@ -75,7 +75,7 @@ class PersonnelPanelModelTest {
                 .anyMatch(d -> d.startsWith("Leads the tribe"))
                 .anyMatch(d -> d.startsWith("Home: Heros burrow — suits every rank"))
                 .anyMatch(d -> d.startsWith("Morale "))
-                .anyMatch(d -> d.startsWith("Saturation ") && d.contains("heads its own group"));
+                .anyMatch(d -> d.startsWith("Saturation ") && d.contains("heads its own warband"));
         assertThat(hero.jobs()).extracting(TownPanelModel.Action::label)
                 .contains("Gatherer", "Miner", "Builder", "Unassign");
     }
@@ -87,7 +87,7 @@ class PersonnelPanelModelTest {
         PersonnelPanelModel.MemberRow row = model(e, id).members().stream()
                 .filter(r -> r.id().equals(id)).findFirst().orElseThrow();
         assertThat(row.details()).anyMatch(d -> d.startsWith("Loyalty ") && d.contains("leader +1.5"))
-                .anyMatch(d -> d.startsWith("Follows the hero"));
+                .anyMatch(d -> d.startsWith("In the warband of the hero"));
         TownPanelModel.Action gatherer = row.jobs().stream()
                 .filter(a -> a.label().equals("Gatherer")).findFirst().orElseThrow();
         assertThat(gatherer.enabled()).isTrue();
@@ -134,7 +134,7 @@ class PersonnelPanelModelTest {
                 List.of(leader.idled(0).withHome(null), follower.idled(0).withHome(null)), s.highMoraleSince());
         PersonnelPanelModel m = model(new SimEngine(balance, buildings, people, gone), null);
         assertThat(m.deserters()).hasSize(2);
-        assertThat(m.deserters().get(0).text()).contains("Veteran").endsWith("1 follower");
+        assertThat(m.deserters().get(0).text()).contains("Veteran").endsWith("war-boss of 1");
         assertThat(m.members()).hasSize(1);
     }
 }

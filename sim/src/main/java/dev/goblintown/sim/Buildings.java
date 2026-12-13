@@ -89,7 +89,8 @@ public final class Buildings {
             Boolean recruits,
             Integer rankDemandUpTo,
             Integer outputBonusPercent,
-            Integer tier) {
+            Integer tier,
+            String species) {
 
         public BuildingDef {
             capacityBonus = capacityBonus == null ? Map.of() : Map.copyOf(capacityBonus);
@@ -154,9 +155,21 @@ public final class Buildings {
             return outputBonusPercent == null ? 0 : outputBonusPercent;
         }
 
-        /** Housing open to ordinary members: residents, not hero-only. */
+        /** Housing open to ordinary members: residents, not hero-only
+         *  (common homes and species homes, docs/23). */
         public boolean isCommonHome() {
             return residentCount() > 0 && !isHeroHome();
+        }
+
+        /** docs/23: the species a species home houses, or null for a
+         *  common home (any species; it draws goblins). */
+        public String homeSpecies() {
+            return species;
+        }
+
+        /** docs/23: a member of {@code speciesId} may live here. */
+        public boolean houses(String speciesId) {
+            return isCommonHome() && (species == null || species.equals(speciesId));
         }
 
         /** Progress cost in Q32.32 (progress is fixed-point so helpers can
@@ -345,6 +358,9 @@ public final class Buildings {
         if (!def.isStartUnlocked() && def.requires.isEmpty()) {
             throw new IllegalArgumentException("building " + def.id
                     + ": locked buildings must declare a 'requires' type");
+        }
+        if (def.species != null && (def.residentCount() == 0 || def.isHeroHome())) {
+            throw new IllegalArgumentException("building " + def.id + ": species on a non-home");
         }
         if (def.minTier() < 0) {
             throw new IllegalArgumentException("building " + def.id + ": negative tier");

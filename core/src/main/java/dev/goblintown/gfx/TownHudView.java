@@ -387,7 +387,7 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                 break;
             default:
                 for (TownPanelModel.TownRow r : model.town()) {
-                    sb.append('|').append(r.id()).append(r.upgrade() != null).append(r.recruit() != null)
+                    sb.append('|').append(r.id()).append(r.upgrade() != null).append(r.recruits().size())
                             .append(r.note() != null);
                 }
         }
@@ -459,8 +459,9 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                     if (r.get().upgrade() != null) {
                         content.add(button(() -> r.get().upgrade())).left().row();
                     }
-                    if (r.get().recruit() != null) {
-                        content.add(button(() -> r.get().recruit())).left().row();
+                    for (int k = 0; k < r.get().recruits().size(); k++) {
+                        int kind = k;
+                        content.add(button(() -> r.get().recruits().get(kind))).left().row();
                     }
                     if (r.get().note() != null) {
                         content.add(label(() -> r.get().note() == null ? "" : r.get().note(), dimStyle))

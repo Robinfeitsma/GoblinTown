@@ -11,7 +11,7 @@ supersedes:
 ## Summary
 
 The personnel screen lists every member of the tribe by name: rank,
-class, job, home, loyalty, morale, saturation and leader, with warnings when something hurts
+class, job, home, loyalty, morale, saturation and war-boss, with warnings when something hurts
 them (homeless, housed below rank, idle, hungry, close to deserting). From
 it the player puts a named member on a role or a site, or takes it off.
 It is a second panel next to the construction screen (docs/18), built the
@@ -50,7 +50,7 @@ workers strip and the message line underneath. Two tabs:
 | Tab | Rows |
 |---|---|
 | **Members** | every member, the hero first, then by the chosen sort |
-| **Deserters** | members that left (docs/17), with rank and followers; read only until diplomacy exists |
+| **Deserters** | members that left (docs/17), with rank and warband members; read only until diplomacy exists |
 
 **Member row (collapsed):** name · species · rank name · main class (and
 second) · job · home · loyalty bar · morale · warning icons.
@@ -60,10 +60,10 @@ second) · job · home · loyalty bar · morale · warning icons.
 | Line | Content |
 |---|---|
 | Rank | rank name, renown toward the next rank (bar + "next in h:mm" at the current job) |
-| Loyalty | value −100…+100, the drift per hour now and its parts (leader pull, idle, housing, fed, morale) |
+| Loyalty | value −100…+100, the drift per hour now and its parts (war-boss pull, idle, housing, fed, morale) |
 | Morale | its morale, band (low / normal / high) and parts (town, saturation, home) |
-| Saturation | 0–100 bar; "eats in group of <leader>" and its place in the line when food is short |
-| Leader | leader's name and rank, or "the hero"; followers count if it leads |
+| Saturation | 0–100 bar; "eats in group of <war-boss>" and its place in the line when food is short |
+| War-boss | war-boss's name and rank, or "the hero"; warband members count if it leads |
 | Home | home name and whether it suits the rank ("suits up to Seasoned") |
 | Job buttons | one button per role (`Gatherer`, `Miner`, `Builder`), `Hunt` (gatherers), `Site…` (list of open sites), `Unassign`; `Retrain as Forager` once offered |
 
@@ -124,7 +124,7 @@ Landed 2026-12-12. Choices the doc did not fix:
 5. **The hero** shows "Loyalty fixed" and never gets warnings.
 6. **Numbers shown:** drift per hour with one decimal (display only);
    "next in" for a rank uses the work renown rate at the current job.
-7. **Deserters tab:** name, rank, loyalty and followers who left with it.
+7. **Deserters tab:** name, rank, loyalty and warband members who left with it.
 8. **The workers strip** stays under both panels.
 9. **Sim queries added (read only, no new rules):** drift parts, morale
    parts, meal-line order, idle-too-long.
@@ -136,11 +136,12 @@ Landed 2026-12-12. Choices the doc did not fix:
 - **OQ-2 (deserters tab):** RESOLVED 2026-12-12 — included, read only.
 - **OQ-3 (drift breakdown):** RESOLVED 2026-12-12 — show the parts.
 - **OQ-4 (order):** RESOLVED 2026-12-12 — built after housing and morale.
-- **OQ-5 (team sort):** RESOLVED 2026-12-12 — extra sort by leader group
+- **OQ-5 (team sort):** RESOLVED 2026-12-12 — extra sort by warband
   in food order.
 
 ## Changelog
 
+- 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–5 resolved per proposals; approved by the user.
 - 2026-12-12 — Implemented; implementation notes 1–9 await approval.

@@ -12,7 +12,7 @@ supersedes:
 
 Every member has its own **saturation** (how well fed it is) and its own
 **morale**. Members eat once the chief's burrow (the hero's burrow) stands: food from Foragers is
-shared out, leaders first, and a member that goes without loses
+shared out, war-bosses first, and a member that goes without loses
 saturation and then morale. A member's morale adds up a town part
 (maintained buildings) and its own part (saturation, home). High morale
 raises a member's combat stats, low morale lowers them and costs loyalty;
@@ -25,7 +25,7 @@ hunted for a while may retrain as a Forager. All numbers are
 
 - Depends on: [Buildings & Construction](09-buildings-construction.md)
   (maintenance, morale points), [Personnel](16-personnel.md) (OQ-4
-  births, OQ-7 upkeep), [Allegiance](17-allegiance.md) (leader groups,
+  births, OQ-7 upkeep), [Allegiance](17-allegiance.md) (warbands,
   drift), [Housing](19-housing.md) (fed + suitable home → +0.5/h),
   [Economy & Balance](08-economy-balance.md) (Forager food 18/min)
 - Related: [Species & Factions](13-species-factions.md) (troll upkeep),
@@ -67,17 +67,17 @@ hunted for a while may retrain as a Forager. All numbers are
   2 h `PLACEHOLDER` to fall to the hungry line, and any gatherer — the
   hero too — can hunt (§6), so the start is never stuck.
 - **Share order when food is short** (user, 2026-12-12): food goes by
-  **leader group** (docs/17 chain), the group of the highest-ranked
-  leader first. Within a group the leader eats first, then its followers,
+  **warband** (docs/17 chain), the group of the highest-ranked
+  war-boss first. Within a group the war-boss eats first, then its warband members,
   hungriest first (lowest saturation; ties by member id). The hero's
   group is served by the same rule (the hero has the highest rank).
-  Intent (user): dominant leaders get the first meal; following a
-  stronger leader is a perk — a shorter route to food.
+  Intent (user): dominant war-bosses get the first meal; following a
+  stronger war-boss is a perk — a shorter route to food.
 - While the stock is above 0, everyone eats. When it is 0 and production
   is lower than eating, production feeds members in share order; the
   ones it cannot cover are **unfed**. The set of unfed members only
   changes at events (the stock runs out, a member joins / leaves /
-  changes leader, production changes), so catch-up stays linear.
+  changes war-boss, production changes), so catch-up stays linear.
 
 **2. Saturation (per member)**
 
@@ -157,7 +157,7 @@ member crosses 50 is computed in advance (a catch-up split point).
 ### Determinism
 
 Morale, the unfed set and every rate change only at events (maintenance,
-completion, joins, leaves, moves, promotions, leader changes, the stock
+completion, joins, leaves, moves, promotions, war-boss changes, the stock
 running out or recovering, a saturation crossing 50, the retrain
 threshold). Each of these ticks is computable, so catch-up splits there
 as for completions. Same-tick order: … construct → eating (stock,
@@ -172,7 +172,7 @@ unfed set) → saturation crossings → morale → births → arrivals.
   saturation rises back.
 - **Hall recruitment** (50 food) competes with eating; refused only for
   lack of food, as today.
-- **A leader deserts:** its followers form a group with whoever leads
+- **A war-boss deserts:** its warband members form a group with whoever leads
   them next (docs/17 recompute), and the share order follows.
 
 ### Implementation notes (approved 2026-12-12)
@@ -227,8 +227,8 @@ Landed 2026-12-12. Choices the doc did not fix:
 - **OQ-6 (births without a free home):** RESOLVED 2026-12-12 — allowed;
   newborns arrive homeless as Wretches.
 - **OQ-7 (numbers):** RESOLVED 2026-12-12 — all `PLACEHOLDER` as drafted.
-- **OQ-8 (share order):** RESOLVED 2026-12-12 — groups by their leader's
-  rank, highest first; in a group the leader, then hungriest first.
+- **OQ-8 (share order):** RESOLVED 2026-12-12 — groups by their war-boss's
+  rank, highest first; in a group the war-boss, then hungriest first.
 - **OQ-9 (retrain cost):** RESOLVED 2026-12-12 — free; the hunting time
   is the cost.
 - **OQ-10 (morale scope):** RESOLVED 2026-12-12 — per member; the town
@@ -236,6 +236,7 @@ Landed 2026-12-12. Choices the doc did not fix:
 
 ## Changelog
 
+- 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — Morale also buffs/debuffs combat (user); OQs still open.
 - 2026-12-12 — OQ-1 resolved: eating starts with the chief's burrow.

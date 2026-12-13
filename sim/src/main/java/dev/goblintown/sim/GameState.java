@@ -56,6 +56,8 @@ import java.util.Map;
  * @param highMoraleSince    first tick of the current run of high town
  *                           morale with nobody hungry (docs/20 births), or
  *                           {@code null}
+ * @param recruitSpecies     species of the pending hall recruit (docs/23),
+ *                           {@code null} = goblin
  */
 public record GameState(
         long tick,
@@ -73,12 +75,26 @@ public record GameState(
         long nextMemberSerial,
         Long recruitDueTick,
         List<Member> deserters,
-        Long highMoraleSince) {
+        Long highMoraleSince,
+        String recruitSpecies) {
 
     public GameState {
         // pre-v5 shapes and hand-built test states may omit helpers
         helperAssignments = helperAssignments == null ? new LinkedHashMap<>() : helperAssignments;
         deserters = deserters == null ? List.of() : List.copyOf(deserters);
+    }
+
+    /** Pre-docs/23 shape: the pending hall recruit (if any) is a goblin. */
+    public GameState(long tick, Map<String, Long> stockpile, Map<String, Integer> assignments,
+                     Map<String, Long> roleXp, Map<String, Integer> roleLevel, long rngState,
+                     List<SimEvent> events, List<Building> buildings,
+                     Map<String, Integer> builderAssignments,
+                     Map<String, Integer> helperAssignments, long nextBuildingSerial,
+                     List<Member> members, long nextMemberSerial, Long recruitDueTick,
+                     List<Member> deserters, Long highMoraleSince) {
+        this(tick, stockpile, assignments, roleXp, roleLevel, rngState, events, buildings,
+                builderAssignments, helperAssignments, nextBuildingSerial, members, nextMemberSerial,
+                recruitDueTick, deserters, highMoraleSince, null);
     }
 
     /** Pre-morale shape (hand-built test states): no birth clock. */
@@ -91,7 +107,7 @@ public record GameState(
                      List<Member> deserters) {
         this(tick, stockpile, assignments, roleXp, roleLevel, rngState, events, buildings,
                 builderAssignments, helperAssignments, nextBuildingSerial, members, nextMemberSerial,
-                recruitDueTick, deserters, null);
+                recruitDueTick, deserters, null, null);
     }
 
     /** Pre-personnel shape (hand-built test states): members are
@@ -102,7 +118,7 @@ public record GameState(
                      Map<String, Integer> builderAssignments,
                      Map<String, Integer> helperAssignments, long nextBuildingSerial) {
         this(tick, stockpile, assignments, roleXp, roleLevel, rngState, events, buildings,
-                builderAssignments, helperAssignments, nextBuildingSerial, null, 0L, null, null, null);
+                builderAssignments, helperAssignments, nextBuildingSerial, null, 0L, null, null, null, null);
     }
 
     public static GameState initial(Balance balance, long seed) {
@@ -126,7 +142,7 @@ public record GameState(
         members.add(Personnel.hero(0L));
         return new GameState(0L, stock, assigned, xp, level, seed, new ArrayList<>(),
                 new ArrayList<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), 1L,
-                members, 2L, null, null, null);
+                members, 2L, null, null, null, null);
     }
 
     /** Deep copy — used by tests and by the save/restore path. */
@@ -136,6 +152,6 @@ public record GameState(
                 new ArrayList<>(events), new ArrayList<>(buildings),
                 new LinkedHashMap<>(builderAssignments), new LinkedHashMap<>(helperAssignments),
                 nextBuildingSerial, members == null ? null : new ArrayList<>(members),
-                nextMemberSerial, recruitDueTick, deserters, highMoraleSince);
+                nextMemberSerial, recruitDueTick, deserters, highMoraleSince, recruitSpecies);
     }
 }

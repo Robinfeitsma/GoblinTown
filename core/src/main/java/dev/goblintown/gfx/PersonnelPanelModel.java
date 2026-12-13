@@ -110,7 +110,7 @@ record PersonnelPanelModel(List<MemberRow> members, List<DeserterRow> deserters)
             int n = deserterFollowers.getOrDefault(d.id(), 0);
             gone.add(new DeserterRow(d.id(), (d.name() == null ? d.id() : d.name()) + " · "
                     + rankName(people, d.rank()) + " · loyalty " + d.alignmentUnits()
-                    + (n == 0 ? "" : " · " + n + (n == 1 ? " follower" : " followers"))));
+                    + (n == 0 ? "" : " · war-boss of " + n)));
         }
         return new PersonnelPanelModel(rows, gone);
     }
@@ -224,17 +224,17 @@ record PersonnelPanelModel(List<MemberRow> members, List<DeserterRow> deserters)
             boolean leads = m.hero() || followers.containsKey(m.id());
             Member leader = m.leaderId() == null ? null : byId.get(m.leaderId());
             d.add("Saturation " + Fixed.unitsFloor(m.saturation()) + "/100 — "
-                    + (leads || leader == null ? "heads its own group" : "eats in the group of " + nameOf(leader))
+                    + (leads || leader == null ? "heads its own warband" : "eats with the warband of " + nameOf(leader))
                     + ", place " + (line.indexOf(m.id()) + 1) + " of " + line.size() + " when food is short");
         }
-        // leader and followers
+        // war-boss and warband (docs/23 §5)
         int n = followers.getOrDefault(m.id(), 0);
         String follows = m.hero() ? "Leads the tribe"
-                : m.leaderId() == null ? "Follows nobody"
-                : "Follows " + (byId.get(m.leaderId()) == null ? m.leaderId()
+                : m.leaderId() == null ? "In no warband"
+                : "In the warband of " + (byId.get(m.leaderId()) == null ? m.leaderId()
                 : byId.get(m.leaderId()).hero() ? "the hero (" + nameOf(byId.get(m.leaderId())) + ")"
                 : nameOf(byId.get(m.leaderId())) + " (" + rankName(people, byId.get(m.leaderId()).rank()) + ")");
-        d.add(follows + (n == 0 ? "" : " — " + n + (n == 1 ? " follower" : " followers")));
+        d.add(follows + (n == 0 ? "" : " — war-boss of " + n));
         // home
         Buildings.BuildingDef home = homeDef(m, buildings, table);
         if (home == null) {

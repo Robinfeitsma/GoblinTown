@@ -114,8 +114,8 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 - **Wanderer** — a goblin drawn to the town by a free home slot (free, slow growth).
 - **Scattered member** — a member who survived a wipe; it returns in later foundings as a wanderer or rescue.
 - **Alignment** — every character's counter toward your faction (−100…+100): how close an outsider is to joining, a member's loyalty (docs/17).
-- **Leader** — the higher-ranked character another follows; followers join and desert with their leader.
-- **Desertion** — a member leaving when its loyalty drops too low, taking its followers.
+- **War-boss** — the higher-ranked character others follow (docs/17; was "leader"); its **warband** joins and deserts with it. Not to be confused with **Follower** (the hero's run retinue).
+- **Desertion** — a member leaving when its loyalty drops too low, taking its warband members.
 - **Dark dwarf / Dark elf** — a dwarf or elf that turned to your side (very rare).
 - **Role knowledge** — meta-permanent record that a role has been unlocked; survives wipes.
 - **Town layer** — the reset layer: buildings, layout, stockpile, squad goblins.
@@ -127,6 +127,7 @@ Meta loop:      Failed/finished run → hero keeps skills & gear →
 
 ## Changelog
 
+- 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Glossary: Alignment, Leader, Desertion, Dark dwarf/elf (docs/17, user-approved).
 - 2026-12-12 — Glossary: Member, Wanderer, Scattered member (docs/16, user-approved).
 - 2026-12-12 — Glossary: Basic building, Ladder, Rank demand (docs/09 rev. 2, user-approved).

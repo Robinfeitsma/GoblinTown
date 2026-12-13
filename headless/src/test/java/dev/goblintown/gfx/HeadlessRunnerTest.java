@@ -341,5 +341,10 @@ class HeadlessRunnerTest {
                 .isEqualTo("Snikkit joined (drawn by a free home)");
         assertThat(ReportText.rowText(new SimEvent.MemberJoined(1, "m-000003", "Nagg", SimEvent.ROUTE_HALL)))
                 .isEqualTo("Nagg joined (recruited at the hall)");
+        // docs/23: species named for orcs and trolls; deserters take their warband
+        assertThat(ReportText.rowText(new SimEvent.MemberJoined(1, "m-000004", "Urzul", SimEvent.ROUTE_HALL, "orc")))
+                .isEqualTo("Urzul the orc joined (recruited at the hall)");
+        assertThat(ReportText.rowText(new SimEvent.MemberDeserted(1, "m-000005", "Snikkit", 3)))
+                .isEqualTo("Snikkit deserted with 3 of its warband");
     }
 }

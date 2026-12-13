@@ -14,9 +14,9 @@ Every character carries an **alignment** counter: how close it stands to
 your faction. Outside the tribe it measures how near a character is to
 joining you; inside the tribe it is **loyalty** and can drop — too low and
 the member deserts. Allegiance runs in a **chain**: lower ranks follow a
-higher-ranked **leader**, leaders follow theirs, and at the top of your
-tribe stands the hero. When a leader joins you, its followers come along;
-when a leader deserts, its followers go with it. Alignment rises with the
+higher-ranked **war-boss**, war-bosses follow theirs, and at the top of your
+tribe stands the hero. When a war-boss joins you, its warband members come along;
+when a war-boss deserts, its warband members go with it. Alignment rises with the
 hero's rank and renown, victories and mercy, gifts and good treatment, and
 kinship; some kinds of characters follow special rules.
 
@@ -34,9 +34,9 @@ kinship; some kinds of characters follow special rules.
 
 | Trigger (what the player does) | State change | Observable outcome |
 |---|---|---|
-| Looks at any character | — | alignment bar toward your faction, and its leader |
+| Looks at any character | — | alignment bar toward your faction, and its war-boss |
 | Defeats and spares a character in a run | its alignment rises | "+ alignment" popup; may join when over the join threshold |
-| Wins over a leader | the leader joins; its followers join with it | `MemberJoined` rows for the whole group |
+| Wins over a war-boss | the war-boss joins; its warband members join with it | `MemberJoined` rows for the whole group |
 | Gives a gift to a character or tribe | resources spent, alignment rises | bar moves |
 | Leaves a member homeless or below its rank demand | its loyalty drifts down | warning on the member; `Deserted` row if it leaves |
 | The hero is promoted | pull on everyone rises | faster drift toward you |
@@ -54,7 +54,7 @@ kinship; some kinds of characters follow special rules.
   | < +20 | a member **deserts** |
   | ≤ −60 | hostile on sight in runs |
 
-- Stored per character with its **leader id** (the character it follows).
+- Stored per character with its **war-boss id** (the character it follows).
 - **New members' starting loyalty (OQ-4):** a seeded roll within a band
   that depends on the route `PLACEHOLDER`:
 
@@ -63,26 +63,26 @@ kinship; some kinds of characters follow special rules.
   | home-drawn wanderer | +40 … +60 |
   | hall recruit | +30 … +50 |
   | rescued | +60 … +80 |
-  | joined with its leader | its own counter (unchanged) |
+  | joined with its war-boss | its own counter (unchanged) |
   | scattered member returning | its own counter (unchanged) |
   | turned Highfolk | +60 … +70 |
 
 ### The chain
 
-- Every character except the top of a chain has a **leader** of higher
+- Every character except the top of a chain has a **war-boss** of higher
   rank. Your tribe's top is the hero; an independent tribe's top is its
   chief.
-- **Followers drift toward their leader's alignment** (a pull per hour
-  `PLACEHOLDER`), so winning over a leader slowly wins its followers too.
-- **When a leader joins, its followers join with it** (user decision),
+- **Warband members drift toward their war-boss's alignment** (a pull per hour
+  `PLACEHOLDER`), so winning over a war-boss slowly wins its warband members too.
+- **When a war-boss joins, its warband members join with it** (user decision),
   even if their own counter is lower — they come as members with that
   counter as their loyalty.
-- **When a member deserts, its followers desert with it** and form an
+- **When a member deserts, its warband members desert with it** and form an
   independent group that can be won back.
 - **Who leads whom in your tribe** (OQ-2): members of rank
   Veteran (7) or higher can lead (docs/12: "patrol leaders"), up to
-  (rank − 6) × 3 followers `PLACEHOLDER` — Veteran 3, Elite 6, Hardened 9,
-  Champion 12 … Mythic 27; the hero has no limit; a member follows the highest-ranked available leader of
+  (rank − 6) × 3 warband members `PLACEHOLDER` — Veteran 3, Elite 6, Hardened 9,
+  Champion 12 … Mythic 27; the hero has no limit; a member follows the highest-ranked available war-boss of
   its own species, else the hero.
 
 ### What moves alignment (`PLACEHOLDER` amounts)
@@ -90,11 +90,11 @@ kinship; some kinds of characters follow special rules.
 | Source | Effect |
 |---|---|
 | **Hero rank & renown** | a passive pull toward you on everyone the hero is known to, growing with the hero's rank |
-| **Higher-ranked members** | a leader's own pull on its followers, growing with its rank |
+| **Higher-ranked members** | a war-boss's own pull on its warband members, growing with its rank |
 | **Victories & mercy** | defeating and sparing a character: +20; rescuing: +30; freeing captives: +30 |
 | **Gifts & good treatment** | gifts of resources (per unit, with diminishing returns); members housed at or above their rank demand and in a well-maintained town drift up |
 | **Same species / kin** | all pulls ×1.5 between characters of the same species |
-| **Bad treatment** (members) | homeless, below rank demand, idle for long, a leader's death: drift down |
+| **Bad treatment** (members) | homeless, below rank demand, idle for long, a war-boss's death: drift down |
 
 ### Special rules (OQ-1, proposal)
 
@@ -113,14 +113,14 @@ docs/16 step 4 implements allegiance **inside the tribe only**: outsiders,
 runs, gifts and housing demands don't exist in the sim yet. Rules and
 numbers (`PLACEHOLDER`, in `data/personnel.json` → `allegiance`):
 
-1. **Leaders:** recomputed whenever ranks or membership change. Members
-   of rank Veteran+ lead up to (rank − 6) × 3 followers (OQ-2). Members
+1. **War-bosses:** recomputed whenever ranks or membership change. Members
+   of rank Veteran+ lead up to (rank − 6) × 3 warband members (OQ-2). Members
    are placed highest rank first (then lowest id), each under the
-   highest-ranked leader of its own species with room and a higher rank
+   highest-ranked war-boss of its own species with room and a higher rank
    (then lowest id), else under the hero.
 2. **Pull up:** every member's alignment rises at **+1 per hour × its
-   leader's rank multiplier ÷ 100** (the hero as a Grunt: +1/h; an Elite
-   leader: +2.6/h), **×1.5 when leader and follower share a species**.
+   war-boss's rank multiplier ÷ 100** (the hero as a Grunt: +1/h; an Elite
+   war-boss: +2.6/h), **×1.5 when war-boss and warband member share a species**.
    It stops at +100.
 3. **Idle too long** (user, 2026-12-12: slower): a member with no job for
    more than **1 hour** loses **1 per hour** while it stays idle (net
@@ -130,12 +130,12 @@ numbers (`PLACEHOLDER`, in `data/personnel.json` → `allegiance`):
 4. **Desertion is rolled** (user, 2026-12-12): a member below **+20** does
    not leave at once. Every full hour it stays below +20 it rolls (seeded):
    chance **5 % per point below +20** (at +19: 5 %, at +10: 50 %, at 0 or
-   less: 100 %). On a hit it deserts, taking its followers (and theirs)
+   less: 100 %). On a hit it deserts, taking its warband members (and theirs)
    with it, whatever their own alignment. They
    leave the town: jobs and homes free up (a freed home slot draws a
    wanderer again). They are kept in a **deserters** list so diplomacy
    can win them back later. The hero never deserts.
-5. **Report:** `MemberDeserted` row `<name> deserted with <n> followers`
+5. **Report:** `MemberDeserted` row `<name> deserted with <n> of its warband`
    (or `<name> deserted`) and headline part "N deserted".
 6. **Determinism:** every rate is constant between events; new catch-up
    boundaries are the tick a member's idle hour runs out, reaches +100,
@@ -153,13 +153,13 @@ numbers (`PLACEHOLDER`, in `data/personnel.json` → `allegiance`):
 
 ### Edge cases
 
-- **Leader dies or leaves:** followers pick a new leader by the rule above
+- **War-boss dies or leaves:** warband members pick a new war-boss by the rule above
   at once (event); without one they follow the hero (members) or their
   chief.
-- **Cycles:** impossible — a leader always has a higher rank.
-- **Wipe:** alignment and leader links travel with scattered members.
+- **Cycles:** impossible — a war-boss always has a higher rank.
+- **Wipe:** alignment and war-boss links travel with scattered members.
 - **Desertion offline:** happens during catch-up and shows in the return
-  report ("Snikkit deserted with 3 followers").
+  report ("Snikkit deserted with 3 of its warband").
 
 ## Open questions
 
@@ -173,7 +173,7 @@ numbers (`PLACEHOLDER`, in `data/personnel.json` → `allegiance`):
   creatures the hero may hold directly — proposal: one per binder class it
   holds (docs/15 limit), `PLACEHOLDER`.
 - **OQ-2 (who leads whom):** RESOLVED 2026-12-12 — kept: Elite+ leads,
-  (rank − 7) × 3 followers (changed 2026-12-12: Veteran+, (rank − 6) × 3,
+  (rank − 7) × 3 warband members (changed 2026-12-12: Veteran+, (rank − 6) × 3,
   to match docs/12's Veteran "patrol leaders"), own species first, else the hero.
 - **OQ-3 (scale and thresholds):** RESOLVED 2026-12-12 — scale and
   thresholds kept; Highfolk never join on alignment alone: over their
@@ -184,10 +184,11 @@ numbers (`PLACEHOLDER`, in `data/personnel.json` → `allegiance`):
   members, good treatment covers it.
 - **OQ-6 (implementation order):** RESOLVED 2026-12-12 — docs/16 step 1
   stores `alignment` and `leaderId` on every member (no behaviour); drift,
-  leaders, joining cascades and desertion are their own step after ranks.
+  war-bosses, joining cascades and desertion are their own step after ranks.
 
 ## Changelog
 
+- 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Town rules approved and implemented (docs/16 step 4).
 - 2026-12-12 — Step-4 proposal: idle drift slowed to −1/h; desertion rolled hourly
   below +20 (user direction; chance proposed).

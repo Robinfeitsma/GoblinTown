@@ -133,14 +133,14 @@ final class ReturnReportText {
         }
         if (event instanceof SimEvent.MemberDeserted deserted) {
             return deserted.name() + " deserted" + (deserted.followers() == 0 ? ""
-                    : " with " + deserted.followers()
-                    + (deserted.followers() == 1 ? " follower" : " followers"));
+                    : " with " + deserted.followers() + " of its warband"); // docs/23 §5
         }
         if (event instanceof SimEvent.CharacterPromoted promoted) {
             return promoted.name() + " rose to " + promoted.rankName(); // docs/12; marks later
         }
         if (event instanceof SimEvent.MemberJoined joined) {
-            return joined.name() + " joined ("
+            return joined.name() + (joined.species() == null ? "" : " the " + joined.species()) // docs/23
+                    + " joined ("
                     + (SimEvent.ROUTE_HALL.equals(joined.route()) ? "recruited at the hall" : "drawn by a free home")
                     + ")";
         }

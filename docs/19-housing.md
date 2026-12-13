@@ -84,7 +84,7 @@ memberRate    = roleRate × rankEffect × housingFactor × maintenanceBuff
 A Wretch counts as at demand in any home, so a housed Wretch that is fed
 gains the +0.5 too.
 
-Drift terms add up with the leader's pull and the idle loss; the total
+Drift terms add up with the war-boss's pull and the idle loss; the total
 still stops at +100. The hero never drifts (fixed at +100).
 
 **4. Moving house (automatic)**
@@ -177,6 +177,7 @@ Landed 2026-12-12. Choices the doc did not fix:
 
 ## Changelog
 
+- 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–7 resolved; Wretch homeless without penalty; +0.5
   loyalty needs suitable home and food (morale doc); maintained share

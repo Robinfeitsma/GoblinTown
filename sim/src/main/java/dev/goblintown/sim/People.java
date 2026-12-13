@@ -98,8 +98,36 @@ public final class People {
     public record Housing(int belowDemandPercent) {
     }
 
+    /**
+     * docs/23 species rules: roles it can work (docs/13 OQ-3; empty = all),
+     * slots it takes in a common home, the joining multiplier (wanderer
+     * wait, hall recruit cost and time) and its work bonuses in percent.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SpeciesDef(List<String> roles, int homeSlots, int joinMultiplier,
+                             Map<String, Integer> workPercent, int buildPercent, int maintenancePercent) {
+        public SpeciesDef {
+            roles = roles == null ? List.of() : List.copyOf(roles);
+            workPercent = workPercent == null ? Map.of() : Map.copyOf(workPercent);
+            homeSlots = Math.max(homeSlots, 1);
+            joinMultiplier = Math.max(joinMultiplier, 1);
+        }
+
+        /** Neutral rules: every role, one slot, no bonuses. */
+        static final SpeciesDef NEUTRAL = new SpeciesDef(List.of(), 1, 1, Map.of(), 0, 0);
+
+        public boolean canWork(String role) {
+            return roles.isEmpty() || roles.contains(role);
+        }
+
+        public int workBonus(String role) {
+            return workPercent.getOrDefault(role, 0);
+        }
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     static final class PersonnelRaw {
+        public Map<String, SpeciesDef> species;
         public Allegiance allegiance;
         public Housing housing;
         public Upkeep upkeep;
@@ -139,6 +167,7 @@ public final class People {
     private Saturation saturation;
     private Morale morale;
     private Hunting hunting;
+    private Map<String, SpeciesDef> species = Map.of();
 
     private People(boolean enabled, String homelessDigs, Route wanderer, Route hallRecruit,
                    Map<String, Map<Integer, Integer>> rankOdds,
@@ -213,6 +242,8 @@ public final class People {
             people.saturation = p.saturation;
             people.morale = p.morale;
             people.hunting = p.hunting;
+            people.species = p.species == null ? Map.of()
+                    : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(p.species));
             people.validate(balance, buildings);
             return people;
         } catch (IOException e) {
@@ -285,6 +316,23 @@ public final class People {
                 || hunting.ratePercent() < 0 || hunting.retrainAfterSeconds() < 0
                 || !hasClass(hunting.retrainClass()))) {
             throw new IllegalArgumentException("personnel: hunting block invalid");
+        }
+        for (Map.Entry<String, SpeciesDef> e : species.entrySet()) {
+            SpeciesDef def = e.getValue();
+            if (def.buildPercent() <= -100 || def.maintenancePercent() < -100
+                    || def.workPercent().values().stream().anyMatch(v -> v == null || v <= -100)) {
+                throw new IllegalArgumentException("species " + e.getKey() + ": bonuses must stay above −100 %");
+            }
+            if (!names.containsKey(e.getKey()) || !callings.containsKey(e.getKey())
+                    || !rankOdds.containsKey(e.getKey())) {
+                throw new IllegalArgumentException("species " + e.getKey() + " needs names, callings and rank odds");
+            }
+        }
+        for (Buildings.BuildingDef def : buildings.defs()) {
+            if (def.homeSpecies() != null && !species.containsKey(def.homeSpecies())) {
+                throw new IllegalArgumentException("home " + def.id() + " houses unknown species "
+                        + def.homeSpecies());
+            }
         }
         if (ranks.isEmpty()) {
             throw new IllegalArgumentException("ranks: the ladder is empty");
@@ -378,6 +426,38 @@ public final class People {
 
     public List<Buildings.CostEntry> recruitCost() {
         return hallRecruit.cost();
+    }
+
+    /** docs/23: the rules of {@code speciesId} (neutral when the table has
+     *  none for it). */
+    public SpeciesDef species(String speciesId) {
+        return species.getOrDefault(speciesId, SpeciesDef.NEUTRAL);
+    }
+
+    /** docs/23: species the tables know (joinable), table order. */
+    public List<String> speciesIds() {
+        return List.copyOf(species.keySet());
+    }
+
+    /** docs/23: the wait before a free slot draws a wanderer of
+     *  {@code speciesId}: the goblin wait × its join multiplier. */
+    public long wandererTicks(String speciesId) {
+        return wandererTicks() * species(speciesId).joinMultiplier();
+    }
+
+    /** docs/23: the hall recruit time for {@code speciesId}. */
+    public long recruitTicks(String speciesId) {
+        return recruitTicks() * species(speciesId).joinMultiplier();
+    }
+
+    /** docs/23: the hall recruit cost for {@code speciesId} (×3 / ×8). */
+    public List<Buildings.CostEntry> recruitCost(String speciesId) {
+        int k = species(speciesId).joinMultiplier();
+        List<Buildings.CostEntry> out = new ArrayList<>();
+        for (Buildings.CostEntry c : hallRecruit.cost()) {
+            out.add(new Buildings.CostEntry(c.resource(), c.amount() * k));
+        }
+        return out;
     }
 
     public List<Integer> recruitAlignment() {

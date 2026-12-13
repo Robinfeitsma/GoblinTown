@@ -62,8 +62,13 @@ public final class SaveCodec {
      * v8 (2026-12-12): docs/17 allegiance — a member's {@code alignment}
      * becomes Q32.32 (drift accumulates exactly, DR-0003; pre-v8 whole
      * counters are scaled), the state gains {@code deserters}.
+     * v9 (2026-12-12): docs/20 — members gain saturation and hunting.
+     * v10 (2026-12-13): docs/23 — the state gains the optional
+     * {@code recruitSpecies} (pending hall recruit; absent = goblin) and
+     * {@code MemberJoined} events an optional {@code species}. Both absent
+     * in older saves, which load unchanged.
      */
-    public static final int SAVE_VERSION = 9;
+    public static final int SAVE_VERSION = 10;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -288,7 +293,7 @@ public final class SaveCodec {
         GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
                 s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial(),
-                s.recruitDueTick(), s.deserters(), s.highMoraleSince());
+                s.recruitDueTick(), s.deserters(), s.highMoraleSince(), s.recruitSpecies());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

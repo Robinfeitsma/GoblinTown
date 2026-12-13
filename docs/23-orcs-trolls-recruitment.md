@@ -1,6 +1,6 @@
 ---
 title: Orcs, Trolls & Run Follower Limit
-status: draft
+status: approved
 updated: 2026-12-13
 placeholders: true
 supersedes:
@@ -184,6 +184,37 @@ members. docs/09 OQ-5 (no count limit on basic buildings) stays.
 - **Wipe:** species homes go with the town; scattered orcs and trolls
   return through free slots their species may use.
 
+### Implementation notes (2026-12-13, await approval)
+
+Landed 2026-12-13 (save v10, 262 tests green). Choices the doc did not fix:
+
+1. **Callings** (`PLACEHOLDER`, `data/classes.json`): orc — miner 25,
+   builder 20, warrior 45, healer 5, mystic 5; troll — builder 30,
+   warrior 55, hauler 10, mystic 5.
+2. **Where a homeless orc or troll settles:** a free slot in its own
+   species' homes first, then a common home, building order; a goblin
+   never lives in a species home.
+3. **Recruit buttons:** the hall shows Recruit goblin / orc / troll with
+   their cost; orc and troll stay greyed ("needs a complete orc home")
+   until a home stands. CLI: `--recruit-species orc|troll`.
+4. **Bonus math:** the species work bonus multiplies with rank, housing,
+   hunting and maintenance with one truncation (exact big-integer
+   arithmetic, no overflow). The build bonus also scales helping and
+   digging. Maintenance: free builders in id order take buildings in
+   creation order; that building's buff = base × (100 + species %),
+   whole percent truncated (troll 10 % → 8 %, orc → 11 %). An orc's buff
+   may pass the 25 % cap (27 %).
+5. **Saves and events:** `MemberJoined` carries a species only for orcs
+   and trolls, so goblin timelines and old saves stay byte-identical;
+   save v10 only adds the optional `recruitSpecies`.
+6. **Rename scope:** UI and report texts ("In the warband of …",
+   "war-boss of 3", "deserted with 3 of its warband"); code keeps
+   `leaderId` and the `MemberDeserted.followers` field.
+7. **Healer, mystic and hauler bonuses** are in the data but do nothing
+   yet (those roles have no town work).
+8. **Not verified:** the Town tab's recruit buttons on a real display;
+   no pacing check (orc homes need tier 2).
+
 ## Open questions
 
 - **OQ-A (homes):** two ladders as above (orc den → longhouse → war
@@ -216,6 +247,7 @@ Tarnok, Wumbrol.
 
 ## Changelog
 
+- 2026-12-13 — Approved by the user (OQ-A–OQ-D as drafted); implemented, notes 1–8 await approval.
 - 2026-12-13 — Revised per user answers: species homes replace
   recruitment buildings; town room and the population cap dropped
   (diminishing returns later); species production bonuses; war-boss

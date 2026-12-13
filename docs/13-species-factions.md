@@ -193,6 +193,7 @@ earn marks.
 
 ## Changelog
 
+- 2026-12-13 — Recruitment route made concrete by docs/23 (user-approved): no recruitment building; the species' own homes (orc den, troll cave) draw wanderers and let the hall recruit them at ×3 / ×8.
 - 2026-12-12 — Highfolk can turn (dark dwarves, dark elves) per docs/17 (user-approved).
 - 2026-12-12 — From docs/15 (user-approved): mystic role column; Highfolk may
   serve as thralls (exception to OQ-5).

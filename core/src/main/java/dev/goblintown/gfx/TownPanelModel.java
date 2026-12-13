@@ -53,7 +53,7 @@ record TownPanelModel(
     }
 
     record TownRow(String id, String name, int step, boolean maintained, String effect, Action upgrade,
-                   Action recruit, String note) {
+                   List<Action> recruits, String note) {
     }
 
     record RoleRow(String role, int workers, int capacity, Action add, Action remove) {
@@ -159,18 +159,27 @@ record TownPanelModel(
             Command c = new Command.Upgrade(b.id());
             upgrade = new Action("Upgrade to " + name(next.id()) + " (" + cost(next) + ")", c, check.apply(c));
         }
-        Action recruit = null;
+        List<Action> recruits = new ArrayList<>();
         String note = null;
         if (people.enabled() && def.canRecruit()) {
             if (s.recruitDueTick() != null) {
-                note = "recruit arrives in " + duration(s.recruitDueTick() - s.tick());
+                String species = s.recruitSpecies() == null ? "goblin" : s.recruitSpecies();
+                note = species + " recruit arrives in " + duration(s.recruitDueTick() - s.tick());
             } else {
-                Command c = new Command.Recruit();
-                recruit = new Action("Recruit (" + costOf(people.recruitCost()) + ")", c, check.apply(c));
+                // docs/23: one button per species; orcs and trolls need a home of their own
+                List<String> species = new ArrayList<>(people.speciesIds());
+                if (species.isEmpty()) {
+                    species.add("goblin");
+                }
+                for (String kind : species) {
+                    Command c = new Command.Recruit("goblin".equals(kind) ? null : kind);
+                    recruits.add(new Action("Recruit " + kind + " (" + costOf(people.recruitCost(kind)) + ")",
+                            c, check.apply(c)));
+                }
             }
         }
         return new TownRow(b.id(), name(b.type()), def.stepNumber(),
-                engine.maintainedBuildings().contains(b.id()), effect(def), upgrade, recruit, note);
+                engine.maintainedBuildings().contains(b.id()), effect(def), upgrade, recruits, note);
     }
 
     /** "gathering-spot" → "Gathering spot" (no display names in the
@@ -210,7 +219,7 @@ record TownPanelModel(
         if (def.isHeroHome()) {
             parts.add("the hero's home");
         } else if (def.residentCount() > 0) {
-            parts.add("houses " + def.residentCount());
+            parts.add("houses " + def.residentCount() + (def.homeSpecies() == null ? "" : " " + def.homeSpecies() + "s"));
         }
         if (def.canRecruit()) {
             parts.add("recruits");
