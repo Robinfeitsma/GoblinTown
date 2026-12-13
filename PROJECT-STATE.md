@@ -142,7 +142,9 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    tests). Notes 1–11 await approval; note 2 needs a balance decision
    (shielded hero → wipes common). Probe: `GT_RUNPROBE=1 ./gradlew
    :sim:test --tests 'dev.goblintown.sim.RunSmokeProbe' -i --rerun`.
-   **RESUME HERE:** settle note 2, then world generation / strata
+   **RESUME HERE: docs/27 combat morale (nerve) DRAFTED 2026-12-13** (user
+   request: moves, debuffs and kills cost morale, retreats by rank);
+   OQ-1–8 open; OQ-8 folds docs/26 note 2 into it. Then world generation / strata
    (moving up needs extra conditions, user), gear doc, followers.
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab, the hall's Recruit goblin/orc/troll

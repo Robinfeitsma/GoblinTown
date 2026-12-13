@@ -1,0 +1,188 @@
+---
+title: Combat Morale — Nerve, Breaking and Rank
+status: draft
+updated: 2026-12-13
+placeholders: true
+supersedes:
+---
+
+# Combat Morale — Nerve, Breaking and Rank
+
+## Summary
+
+Every unit in a run gets a combat-morale value, **nerve**, that falls when
+the unit is hurt, when allies fall around it, and when frightening moves,
+debuffs or kills hit its side. When a unit's nerve drops below its
+**breaking point** it flees the fight. The breaking point depends on rank:
+a Wretch breaks early, a Champion almost never. Enemies follow the same
+rules, replacing docs/12's flat "a pack that lost half flees". A squad
+whose last fighters flee instead of dying **retreats** (partial), so the
+town is only wiped when the squad fights to the last and falls. That makes
+wipes rare and legible, and it settles docs/26 note 2.
+
+## Links
+
+- Depends on: [Run System v1](26-run-system-v1.md) (combat, outcomes) ·
+  [Character Ranks](12-character-ranks.md) (behaviour tiers B1–B7) ·
+  [Classes](14-classes.md) (leader kits: Warchief, Banner-bearer,
+  Battle-shaman, Captain)
+- Related: [Morale](20-morale.md) (town morale; it sets the starting
+  nerve) · [Run System](04-run-system.md) (outcome ladder)
+
+## Player-facing behavior
+
+| Trigger | State change | Observable outcome |
+|---|---|---|
+| A unit is hit | its nerve falls with the share of health lost | nerve bar shrinks; "shaken" tag below 50 |
+| An ally falls | every ally loses nerve, more if the fallen one outranked it | log: "Snikkit falls — the squad wavers" |
+| A frightening move or debuff lands | the targets lose nerve | log: "the dwarf's war-horn: −10 nerve" |
+| A unit kills a foe | its nerve and its side's rise | log: "Grub kills the spider — the squad rallies" |
+| Nerve drops below the unit's breaking point | the unit flees: out of this fight and the rest of the run, but alive | log: "Nix breaks and flees"; unit greyed out |
+| Every fighter of the squad has fallen or fled, and at least one fled | the run ends as **partial** | retreat report: "the squad broke and ran" |
+| Every fighter has fallen, none fled | **wipe** (as docs/26) | wipe report |
+| Enemies break | they flee; a fight is won when no enemy still fights | log: "the rats scatter" |
+
+## Design
+
+### 1. Nerve
+
+- Every unit has **nerve**, an integer from 0 to 100.
+- **Start of a run:** 100 for every unit; town morale (docs/20) moves it:
+  high morale 100, normal 90, low 75 `PLACEHOLDER`. Fodder starts at 70.
+  Enemies start at 100.
+- Nerve carries over between fights. Winning a fight restores +10, and a
+  beacon restores +30 (both capped at 100) `PLACEHOLDER`.
+
+### 2. Breaking point by rank
+
+A unit flees when its nerve drops **below** its breaking point. The
+breaking point follows the docs/12 behaviour tiers:
+
+| Ranks | Tier | Breaking point `PLACEHOLDER` |
+|---|---|---|
+| Wretch, Rabble (1–2) | B1 | 60 |
+| Grunt, Blooded (3–4) | B2 | 45 |
+| Marked, Seasoned (5–6) | B3 | 35 |
+| Veteran, Elite, Hardened (7–9) | B4 | 25 |
+| Champion (10) | B5 | 15 |
+| Warlord, Overlord (11–12) | B6 | 10 |
+| Dread and above (13–15) | B7 | never breaks |
+
+- **The hero never breaks.** Its own retreat contingency (docs/26 §5)
+  still applies.
+- **Fodder** breaks at 60, like rank 1.
+
+### 3. What costs nerve
+
+| Source | Nerve lost `PLACEHOLDER` |
+|---|---|
+| Taking a hit | health lost × 50 ÷ max health (a hit for 20 % of health costs 10) |
+| An ally falls (same side) | 10 to every ally; 20 if the fallen one outranked the ally |
+| The hero falls below half health | 10 to every squad member |
+| A frightening move (below) | as listed |
+| A fear debuff | 3 every time the unit acts, for 4 actions |
+
+**Frightening moves and debuffs (v1):**
+
+| Who | Move | Effect `PLACEHOLDER` |
+|---|---|---|
+| Berserker (frenzy kit) | **Terrifying blow** | a kill by a Berserker costs every enemy 10 extra |
+| Siegebreaker | **Smash** | each hit costs the target 10 extra |
+| Boss (any enemy in a boss zone) | **Dread** | when the fight starts, every squad unit loses 15 |
+| Dwarf (enemy) | **War-horn** | every 4th action: every squad unit loses 5 instead of an attack |
+| Giant spider (enemy) | **Web of fear** | its hits put the fear debuff on the target |
+
+### 4. What restores nerve
+
+| Source | Nerve gained `PLACEHOLDER` |
+|---|---|
+| The unit kills a foe | +10 |
+| An ally kills a foe | +3 to every ally |
+| A foe breaks and flees | +5 to every unit of the other side |
+| Winning a fight / a beacon | +10 / +30 (§1) |
+
+**Leader kits (docs/14):**
+
+| Kit | Classes | Effect `PLACEHOLDER` |
+|---|---|---|
+| **Steady** | Warchief, Captain | allies lose 25 % less nerve while it stands |
+| **Banner** | Banner-bearer | allies do not break while it stands (nerve still falls); +5 to every ally when it acts |
+| **Rally** | Battle-shaman | when nobody needs healing, gives +15 nerve to the ally with the least instead |
+
+Two leaders don't stack: the strongest effect counts.
+
+### 5. Shaken and breaking
+
+- **Shaken:** below 50 nerve, a unit's power drops by 20 % `PLACEHOLDER`.
+- **Breaking:** below its breaking point, the unit flees at once. It
+  leaves the fight and takes no further part in the run. A fled member
+  comes home alive whatever the outcome (on a wipe it scatters with the
+  town, docs/25 §5). Fled fodder returns to the horde.
+- A fled unit gets the **partial** renown (+3) even when the run succeeds;
+  it keeps the kill renown it earned before fleeing.
+
+### 6. Outcomes (changes docs/26 §4 and §7)
+
+- **A fight is won** when no enemy still fights (all fallen or fled). This
+  replaces docs/12's B1 rule "a pack that lost half flees"; enemy
+  breaking points now do that job, by rank.
+- **The squad breaks:** when every squad member and fodder has fallen or
+  fled, and at least one fled, the run ends as **partial**. The hero
+  retreats with them.
+- **Wipe:** only when every squad member and fodder has **fallen**, none
+  fled.
+- The docs/26 retreat contingencies stay as they are (hero health,
+  squad size).
+
+### 7. Effect on docs/26 note 2
+
+docs/26 note 2 (shielded hero, wipes common) becomes moot. Squads now
+break before they die out, so a failed run usually ends as a retreat. A
+wipe needs high-rank fighters, or a Banner-bearer, holding to the end and
+falling. Targeting stays fodder → members → hero (docs/26 note 1). The
+balance is re-measured with the run probe before approval.
+
+### Data and save
+
+- `data/runs.json`: `nerve` block (start values, breaking points by tier,
+  costs, gains, shaken threshold and penalty, beacon and victory gains),
+  leader kits added to `classKits` (`steady`, `banner`, `rally`).
+- `data/enemies.json`: per enemy an optional `move` (`war-horn`,
+  `web-of-fear`); bosses get Dread by zone.
+- **Save v15:** each run unit gains `nerve`, `fled` and `fear` (actions
+  left); the run log gains `RunUnitBroke` rows. Older saves load with
+  full nerve.
+
+### Edge cases
+
+- **Nerve and health both hit 0 in one hit:** the unit falls (dead
+  beats fled).
+- **Several units break in the same tick:** in act order; each breaking
+  ally costs the others nothing extra (breaking does not cascade, so a
+  fight never collapses in one tick) `PLACEHOLDER`.
+- **The Banner-bearer falls:** its allies can break from the next action
+  on.
+- **Offline:** unchanged; the run pauses (docs/26 §8).
+
+## Open questions
+
+- **OQ-1 (term):** call it **nerve**, so it isn't confused with town morale
+  (docs/20)?
+- **OQ-2 (breaking points):** by behaviour tier as in §2, with the hero
+  never breaking and Dread and above never breaking?
+- **OQ-3 (costs and gains):** the tables in §3 and §4?
+- **OQ-4 (moves and debuffs v1):** Terrifying blow, Smash, Dread,
+  War-horn and Web of fear as the first set?
+- **OQ-5 (leader kits):** Steady, Banner and Rally as in §4?
+- **OQ-6 (fleeing):** a fled unit is out for the rest of the run but
+  always comes home alive, with partial renown?
+- **OQ-7 (outcomes):** a broken squad retreats (partial); a wipe only when
+  everyone fell and nobody fled; fights are won when no enemy still
+  fights?
+- **OQ-8 (docs/26 notes):** with this, drop the docs/26 note 2 options
+  and approve docs/26 notes 1, 3–11 as they are?
+
+## Changelog
+
+- 2026-12-13 — Initial draft (user request: combat morale from moves,
+  debuffs and kills, retreats by rank); OQ-1–OQ-8 opened.
