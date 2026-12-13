@@ -128,12 +128,14 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    1h30 / 2h34 / 3h48 / 5h50 / 6h23, cap at ≈ 7 h. Implementation notes
    1–5 approved. Pacing probe:
    `GT_PACING=1 GT_PACING_ON=1 ./gradlew :sim:test --tests 'dev.goblintown.sim.PacingProbe' -i --rerun`.
-   **RESUME HERE: docs/25 endgame DRAFTED 2026-12-13** — boons (permanent
-   tribe upgrades bought with the hoard: Industry, Storehouses, Masonry,
-   Renown; 40k × 2^(L−1)), horde defence, fodder on runs, migration
-   carries 100 % / wipe 50 %, head start (supply cache + vanguard of 5).
-   OQ-1–8 open; phasing: A boons now, B "stay" migration, C with runs. Then world-gen / run system
-   (combat morale ±10 %, marks, wounds/rest).
+   **docs/25 endgame APPROVED 2026-12-13** (OQ-1–8 yes): boons (tribe-wide,
+   Industry/Storehouses/Masonry/Renown, 40k × 2^(L−1)), horde defence,
+   fodder (runs), migration 100 % / wipe 50 % carry, head start (cache +
+   vanguard 5). **Step A DONE** (boons + horde defence, save v12, 283 tests;
+   notes 1–5 await approval). **RESUME HERE: step B** — "stay" migration
+   (town reset in the same stratum, carry, head start); needs the open
+   points listed in the session-7 report answered first. Then world-gen /
+   run system (combat morale ±10 %, marks, wounds/rest, fodder).
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab and the hall's Recruit goblin/orc/troll
    buttons — ask the user to try them.
@@ -146,7 +148,8 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   only in their own homes); all notes approved; pacing probe added;
   docs/24 balance pass drafted, OQ-1–9 answered, approved and implemented
   (save v11, 272 tests; probe tier 5 at 6h23, cap 60 at ≈ 7 h);
-  implementation notes 1–5 approved; docs/25 endgame drafted.
+  implementation notes 1–5 approved; docs/25 endgame drafted, approved,
+  step A implemented (boons, horde defence, save v12, 283 tests).
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and

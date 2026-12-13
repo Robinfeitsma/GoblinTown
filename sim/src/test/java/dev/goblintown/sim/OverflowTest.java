@@ -103,12 +103,12 @@ class OverflowTest {
 
     // ------------------------------------------------------------ helpers
 
-    private static Building done(String type, int serial) {
+    static Building done(String type, int serial) {
         return new Building(type + "-" + String.format("%06d", serial), type, true, 0);
     }
 
     /** The hero's home, ten mansions (60 slots) and the extras. */
-    private static List<Building> capBuildings(String... extra) {
+    static List<Building> capBuildings(String... extra) {
         List<Building> list = new ArrayList<>();
         list.add(done("heros-burrow", 1));
         int serial = 2;
@@ -128,7 +128,7 @@ class OverflowTest {
     /** {@code members} in total (the hero first, then housed goblins);
      *  with {@code woodFull} the first goblin gathers and wood is at its
      *  cap. 500 food in stock. */
-    private static SimEngine town(int members, List<Building> buildings, boolean woodFull) {
+    static SimEngine town(int members, List<Building> buildings, boolean woodFull) {
         GameState base = TestSupport.foundedTown(TestSupport.SEED).snapshot();
         List<Member> list = new ArrayList<>();
         list.add(base.members().get(0).idled(0).withHome(buildings.get(0).id()).withClasses("mason", "woodcutter"));

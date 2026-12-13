@@ -35,7 +35,8 @@ record TownPanelModel(
         int maintained,
         boolean heroNeedsClasses,
         List<People.ClassDef> heroClasses,
-        String population) {
+        String population,
+        List<BoonRow> boons) {
 
     /** A button: its label, the command it sends, and why it is disabled
      *  (null when enabled). */
@@ -55,6 +56,11 @@ record TownPanelModel(
 
     record TownRow(String id, String name, int step, boolean maintained, String effect, Action upgrade,
                    List<Action> recruits, String note) {
+    }
+
+    /** docs/25: one boon ladder — "Industry 2 · +10 % output" and its
+     *  Buy button. */
+    record BoonRow(String id, String text, Action buy) {
     }
 
     record RoleRow(String role, int workers, int capacity, Action add, Action remove) {
@@ -122,7 +128,40 @@ record TownPanelModel(
                 engine.hungryCount(),
                 engine.defence(), engine.maintainedBuildings().size(), needsClasses,
                 needsClasses ? people.classesOpenTo(hero.species()) : List.of(),
-                population(engine, people));
+                population(engine, people), boons(engine, balance));
+    }
+
+    /** docs/25: a row per boon; Buy is disabled with the reason. */
+    static List<BoonRow> boons(SimEngine engine, Balance balance) {
+        List<BoonRow> rows = new ArrayList<>();
+        for (Balance.BoonDef def : balance.boons().list()) {
+            int level = engine.boonLevel(def.id());
+            int percent = level * def.percentPerLevel();
+            if (def.maxPercent() != null) {
+                percent = Math.min(percent, def.maxPercent());
+            }
+            String name = Character.toUpperCase(def.id().charAt(0)) + def.id().substring(1);
+            String text = name + " " + level + " · " + boonEffect(def.effect(), percent);
+            long cost = balance.boons().costPoints(level + 1);
+            String label = level + 1 > def.maxLevel() ? "At its limit"
+                    : "Buy level " + (level + 1) + " (" + (cost < 0 ? "—" : String.format("%,d", cost)) + " hoard)";
+            rows.add(new BoonRow(def.id(), text,
+                    new Action(label, new Command.BuyBoon(def.id()), engine.boonRefusal(def.id()))));
+        }
+        return rows;
+    }
+
+    private static String boonEffect(String effect, int percent) {
+        if (Balance.BoonDef.PRODUCTION.equals(effect)) {
+            return "+" + percent + " % output";
+        }
+        if (Balance.BoonDef.STORAGE.equals(effect)) {
+            return "+" + percent + " % storage";
+        }
+        if (Balance.BoonDef.BUILDING.equals(effect)) {
+            return "+" + percent + " % building and maintenance";
+        }
+        return "−" + percent + " % joining waits";
     }
 
     /** docs/24: "members 42/60", plus horde and hoard once there are any,

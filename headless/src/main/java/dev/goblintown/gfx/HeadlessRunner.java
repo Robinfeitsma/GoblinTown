@@ -1,6 +1,7 @@
 package dev.goblintown.gfx;
 
 import dev.goblintown.sim.Balance;
+import dev.goblintown.sim.Fixed;
 import dev.goblintown.sim.GameState;
 import dev.goblintown.sim.Member;
 import dev.goblintown.sim.People;
@@ -48,6 +49,7 @@ import java.util.List;
  *   --assign-site <memberId=buildingId>  put one named member on a site
  *   --recruit               recruit one goblin at the hall (food, docs/16)
  *   --recruit-species s     recruit an orc or troll at the hall (needs its home, docs/23)
+ *   --buy-boon id           buy the next level of a boon with the hoard (docs/25)
  *   --hunt id / --unhunt id a gatherer hunts food at half rate, or stops (docs/20)
  *   --retrain id            retrain a long-time hunter as a Forager (docs/20)
  *   --ticks <n>             advance n ticks one-by-one
@@ -139,6 +141,7 @@ final class HeadlessRunner {
                     }
                     case "--recruit" -> steps.add(new Command.Recruit());
                     case "--recruit-species" -> steps.add(new Command.Recruit(next(args, ++i, arg))); // docs/23
+                    case "--buy-boon" -> steps.add(new Command.BuyBoon(next(args, ++i, arg))); // docs/25
                     case "--hunt" -> steps.add(new Command.Hunt(next(args, ++i, arg), true));
                     case "--unhunt" -> steps.add(new Command.Hunt(next(args, ++i, arg), false));
                     case "--retrain" -> steps.add(new Command.Retrain(next(args, ++i, arg)));
@@ -239,6 +242,10 @@ final class HeadlessRunner {
                     + "  hungry " + engine.hungryCount());
             long idle = end.members().stream().filter(Member::idle).count();
             out.println("members " + end.members().size() + "  idle " + idle);
+            if (!end.horde().isEmpty() || end.hoard() != 0 || !end.boons().isEmpty()) { // docs/24, docs/25
+                out.println("horde   " + end.horde() + "  hoard " + Fixed.unitsFloor(end.hoard())
+                        + "  boons " + end.boons());
+            }
             out.println("ticks   " + startTick + " -> " + end.tick());
             out.println("hash    " + SaveCodec.stateHash(end));
             return 0;

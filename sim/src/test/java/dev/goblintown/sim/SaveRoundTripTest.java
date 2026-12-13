@@ -69,7 +69,7 @@ class SaveRoundTripTest {
         SaveCodec.SaveEnvelope envelope = SaveCodec.fromCanonicalJson(
                 SaveCodec.toCanonicalJson(engine.snapshot()));
         assertThat(envelope.version()).isEqualTo(SaveCodec.SAVE_VERSION);
-        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(11); // v9 = docs/20 saturation, hunting, birth clock
+        assertThat(SaveCodec.SAVE_VERSION).isEqualTo(12); // v9 = docs/20 saturation, hunting, birth clock
         assertThat(envelope.savedAtEpochMillis()).isNull();
     }
 

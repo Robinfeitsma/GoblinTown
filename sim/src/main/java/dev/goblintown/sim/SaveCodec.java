@@ -71,8 +71,10 @@ public final class SaveCodec {
      * {@code wandererDue}, {@code horde}, {@code hoard} and
      * {@code birthWaitTicks}; older saves load with none (queues and the
      * birth wait start at load, horde and hoard empty).
+     * v12 (2026-12-13): docs/25 — the optional {@code boons} (boon id →
+     * level); older saves load with none.
      */
-    public static final int SAVE_VERSION = 11;
+    public static final int SAVE_VERSION = 12;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -298,7 +300,7 @@ public final class SaveCodec {
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
                 s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial(),
                 s.recruitDueTick(), s.deserters(), s.highMoraleSince(), s.recruitSpecies(),
-                s.wandererDue(), s.horde(), s.hoard(), s.birthWaitTicks());
+                s.wandererDue(), s.horde(), s.hoard(), s.birthWaitTicks(), s.boons());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

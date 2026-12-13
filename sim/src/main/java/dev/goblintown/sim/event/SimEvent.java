@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.MemberDeserted.class),
         @JsonSubTypes.Type(SimEvent.MemberBorn.class),
         @JsonSubTypes.Type(SimEvent.HordeJoined.class),
+        @JsonSubTypes.Type(SimEvent.BoonBought.class),
         @JsonSubTypes.Type(SimEvent.MembersHungry.class)
 })
 public sealed interface SimEvent {
@@ -89,6 +90,11 @@ public sealed interface SimEvent {
      *  the town: {@code route} is {@link #ROUTE_HOME} (a wanderer),
      *  {@link #ROUTE_HALL} (a recruit) or {@link #ROUTE_BIRTH}. */
     record HordeJoined(long tick, String species, String route) implements SimEvent {
+    }
+
+    /** A boon reached {@code level}, bought with {@code costPoints} hoard
+     *  points (docs/25). Command-time event — not emitted by tickOnce. */
+    record BoonBought(long tick, String boonId, int level, long costPoints) implements SimEvent {
     }
 
     /** A goblin was born at {@code tick} (docs/20: high town morale and

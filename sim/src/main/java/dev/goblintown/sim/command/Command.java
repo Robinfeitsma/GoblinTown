@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
         @JsonSubTypes.Type(Command.AssignWorkers.class),
+        @JsonSubTypes.Type(Command.BuyBoon.class),
         @JsonSubTypes.Type(Command.UnassignWorkers.class),
         @JsonSubTypes.Type(Command.Build.class),
         @JsonSubTypes.Type(Command.CancelSite.class),
@@ -194,6 +195,10 @@ public sealed interface Command {
         public Recruit() {
             this(null);
         }
+    }
+
+    /** Buys the next level of a boon with hoard points (docs/25 §2). */
+    record BuyBoon(String boonId) implements Command {
     }
 
     /** Switches a gatherer to hunting food at a reduced rate, or back

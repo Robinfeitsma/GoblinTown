@@ -286,8 +286,111 @@ public final class Balance {
                         + " <= absenceCapSeconds <= 1 year");
             }
         }
-        return new Balance(raw.resources, raw.roles, raw.foundingSupplies == null
+        Balance balance = new Balance(raw.resources, raw.roles, raw.foundingSupplies == null
                 ? Map.of() : raw.foundingSupplies, raw.offline);
+        balance.boons = raw.boons == null ? Boons.NONE : raw.boons.validated();
+        return balance;
+    }
+
+    private Boons boons = Boons.NONE;
+
+    /** docs/25: the boon ladder table (empty without a boons block). */
+    public Boons boons() {
+        return boons;
+    }
+
+    /** docs/25: one boon ladder. {@code effect} is production, storage,
+     *  building or joining; {@code maxPercent} null = no limit. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record BoonDef(String id, String effect, int percentPerLevel, Integer maxPercent) {
+        public static final String PRODUCTION = "production";
+        public static final String STORAGE = "storage";
+        public static final String BUILDING = "building";
+        public static final String JOINING = "joining";
+
+        /** Highest level whose effect still changes anything. */
+        public int maxLevel() {
+            return maxPercent == null ? Integer.MAX_VALUE : maxPercent / percentPerLevel;
+        }
+    }
+
+    /** docs/25: horde members per +1 defence, species weights (default 1). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record HordeDefence(int membersPerDefence, Map<String, Integer> speciesWeight) {
+        public HordeDefence {
+            speciesWeight = speciesWeight == null ? Map.of() : Map.copyOf(speciesWeight);
+        }
+    }
+
+    /** docs/25: the boons block of economy.json. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Boons(long baseCost, List<BoonDef> list, HordeDefence hordeDefence,
+                        int fodderPerRun, int vanguard, int wipeHoardPercent, int wipeHordeSurvivalPercent) {
+        public static final Boons NONE = new Boons(0, List.of(), null, 0, 0, 0, 0);
+
+        public Boons {
+            list = list == null ? List.of() : List.copyOf(list);
+        }
+
+        Boons validated() {
+            if (baseCost <= 0 && !list.isEmpty()) {
+                throw new IllegalArgumentException("boons: baseCost must be > 0");
+            }
+            java.util.Set<String> ids = new java.util.HashSet<>();
+            java.util.Set<String> effects = new java.util.HashSet<>();
+            for (BoonDef b : list) {
+                requireId(b.id(), "boon");
+                if (!ids.add(b.id())) {
+                    throw new IllegalArgumentException("duplicate boon id: " + b.id());
+                }
+                if (!List.of(BoonDef.PRODUCTION, BoonDef.STORAGE, BoonDef.BUILDING, BoonDef.JOINING)
+                        .contains(b.effect()) || !effects.add(b.effect())) {
+                    throw new IllegalArgumentException("boon " + b.id() + ": unknown or repeated effect " + b.effect());
+                }
+                if (b.percentPerLevel() <= 0 || (b.maxPercent() != null && b.maxPercent() < b.percentPerLevel())) {
+                    throw new IllegalArgumentException("boon " + b.id() + ": bad percents");
+                }
+                if (BoonDef.JOINING.equals(b.effect()) && (b.maxPercent() == null || b.maxPercent() >= 100)) {
+                    throw new IllegalArgumentException("boon " + b.id() + ": joining needs maxPercent < 100");
+                }
+            }
+            if (hordeDefence != null && hordeDefence.membersPerDefence() < 1) {
+                throw new IllegalArgumentException("boons: hordeDefence.membersPerDefence must be ≥ 1");
+            }
+            return this;
+        }
+
+        public BoonDef boon(String id) {
+            for (BoonDef b : list) {
+                if (b.id().equals(id)) {
+                    return b;
+                }
+            }
+            throw new IllegalArgumentException("unknown boon: " + id + " (docs/25)");
+        }
+
+        /** The boon with {@code effect}, or null. */
+        public BoonDef byEffect(String effect) {
+            for (BoonDef b : list) {
+                if (b.effect().equals(effect)) {
+                    return b;
+                }
+            }
+            return null;
+        }
+
+        /** Hoard points level {@code level} costs: baseCost × 2^(level − 1),
+         *  or −1 when it does not fit the hoard (Q32.32). */
+        public long costPoints(int level) {
+            if (level < 1 || level > 62) {
+                return -1;
+            }
+            long cost = baseCost << (level - 1);
+            if ((cost >> (level - 1)) != baseCost || cost > Fixed.unitsFloor(Long.MAX_VALUE)) {
+                return -1;
+            }
+            return cost;
+        }
     }
 
     private static Map<String, Long> validateSupplies(Map<String, Long> supplies,
@@ -325,6 +428,7 @@ public final class Balance {
     /** Raw Jackson shape of economy.json. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Raw {
+        public Boons boons;
         public List<ResourceDef> resources;
         public List<RoleDef> roles;
         public Map<String, Long> foundingSupplies;

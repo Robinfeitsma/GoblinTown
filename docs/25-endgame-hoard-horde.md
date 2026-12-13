@@ -1,6 +1,6 @@
 ---
 title: Endgame — Spending the Hoard and the Horde
-status: draft
+status: approved
 updated: 2026-12-13
 placeholders: true
 supersedes:
@@ -177,23 +177,33 @@ first tick:
 
 ## Open questions
 
-- **OQ-1 (boons are permanent):** boon levels belong to the tribe and
-  survive every wipe and migration?
-- **OQ-2 (boon list):** Industry, Storehouses, Masonry and Renown with the
-  effects in §2? Renown disabled at its 50 % limit?
-- **OQ-3 (cost curve):** 40,000 × 2^(L−1), no level cap?
-- **OQ-4 (horde defence):** +1 defence per 10 horde, orcs ×2, trolls ×4?
-- **OQ-5 (fodder):** up to 10 horde fodder per run; the details go to the
-  run-system doc?
-- **OQ-6 (end of town):** migration carries 100 %, a wipe 50 % of the
-  hoard and a 50 % survival roll per horde member?
-- **OQ-7 (head start):** carried hoard becomes a supply cache up to the
-  starting caps; a vanguard of up to 5 horde members comes along?
-- **OQ-8 (phasing):** implement step A now. Step B ("stay" migration
-  without world generation) next, so the founding-wipe loop closes in
-  play, or wait for world generation?
+Resolved 2026-12-13 (user): OQ-1 boon levels are tribe-wide and survive
+every wipe and migration; OQ-2 Industry, Storehouses, Masonry and Renown
+as in §2, Renown disabled at its 50 % limit; OQ-3 40,000 × 2^(L−1), no
+level cap beyond the hoard's own limit; OQ-4 +1 defence per 10 horde,
+orcs ×2, trolls ×4; OQ-5 up to 10 fodder per run, details in the
+run-system doc; OQ-6 migration carries 100 %, a wipe 50 % of the hoard
+and a 50 % survival roll per horde member; OQ-7 supply cache up to the
+starting caps plus a vanguard of up to 5; OQ-8 step A now, step B next.
+
+## Implementation notes (step A, 2026-12-13)
+
+1. Boon percents multiply with the other bonuses (rank, housing,
+   maintenance, species) inside the one truncation, like those bonuses
+   already do; §2's "add up" means "stack".
+2. Masonry scales each member's build progress and each maintained
+   building's buff (and so the defence and storage bonuses that buff
+   raises).
+3. Renown applies when a countdown starts below the cap; a wait started
+   at the cap (horde growth) is not shortened.
+4. Storehouses scale the whole cap (base plus building bonuses),
+   truncated once.
+5. The CLI gains `--buy-boon id` and prints a `horde … hoard … boons …`
+   line once any of them exist; the report has a row per boon bought.
 
 ## Changelog
 
+- 2026-12-13 — OQ-1–OQ-8 resolved (user); approved; step A implemented
+  (boons, horde defence, save v12); notes 1–5 await approval.
 - 2026-12-13 — Initial draft: boons bought with the hoard, horde defence,
   fodder, migration/wipe carry, head start; OQ-1–OQ-8 opened.

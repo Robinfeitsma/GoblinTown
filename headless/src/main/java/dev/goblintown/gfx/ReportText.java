@@ -102,6 +102,10 @@ final class ReportText {
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
         }
+        if (event instanceof SimEvent.BoonBought boon) { // docs/25
+            return "the " + boon.boonId() + " boon reached level " + boon.level()
+                    + " (" + String.format("%,d", boon.costPoints()) + " hoard)";
+        }
         if (event instanceof SimEvent.HordeJoined horde) { // docs/24
             String who = SimEvent.ROUTE_BIRTH.equals(horde.route()) ? "a newborn " + horde.species()
                     : SimEvent.ROUTE_HALL.equals(horde.route()) ? "a recruited " + horde.species()

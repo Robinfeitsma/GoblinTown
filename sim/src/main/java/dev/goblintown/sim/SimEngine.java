@@ -119,6 +119,8 @@ public final class SimEngine {
     private long hoard;
     /** docs/24: the birth interval fixed when the birth countdown started. */
     private Long birthWaitTicks;
+    /** docs/25: boon id → level bought (tribe layer). */
+    private final Map<String, Integer> boons;
     private final List<Member> deserters;
     /** docs/20 births: first tick of the current high-morale run, or null. */
     private Long highMoraleSince;
@@ -246,6 +248,7 @@ public final class SimEngine {
         this.horde = new LinkedHashMap<>(state.horde());
         this.hoard = state.hoard();
         this.birthWaitTicks = state.birthWaitTicks();
+        this.boons = new LinkedHashMap<>(state.boons());
         this.deserters = new ArrayList<>(state.deserters());
         this.highMoraleSince = state.highMoraleSince();
         if (people.enabled()) {
@@ -288,7 +291,8 @@ public final class SimEngine {
                 new ArrayList<>(buildSites), new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers),
                 nextBuildingSerial, new ArrayList<>(members), nextMemberSerial, recruitDueTick,
                 new ArrayList<>(deserters), highMoraleSince, recruitSpecies,
-                new LinkedHashMap<>(wandererDue), new LinkedHashMap<>(horde), hoard, birthWaitTicks);
+                new LinkedHashMap<>(wandererDue), new LinkedHashMap<>(horde), hoard, birthWaitTicks,
+                new LinkedHashMap<>(boons));
         return command -> {
             try {
                 new SimEngine(balance, buildingsTable, people, probe).execute(command);
@@ -317,7 +321,8 @@ public final class SimEngine {
                 new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial,
                 new ArrayList<>(members), nextMemberSerial, recruitDueTick, new ArrayList<>(deserters),
                 highMoraleSince, recruitSpecies, new LinkedHashMap<>(wandererDue),
-                new LinkedHashMap<>(horde), hoard, birthWaitTicks);
+                new LinkedHashMap<>(horde), hoard, birthWaitTicks,
+                new LinkedHashMap<>(boons));
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -350,6 +355,8 @@ public final class SimEngine {
             chooseHeroClasses(choose.mainClassId(), choose.secondClassId());
         } else if (command instanceof Command.AssignMemberToSite toSite) {
             assignMemberToSite(toSite.memberId(), toSite.buildingId());
+        } else if (command instanceof Command.BuyBoon buy) {
+            buyBoon(buy.boonId());
         } else if (command instanceof Command.Recruit recruit) {
             recruit(recruit.species());
         } else if (command instanceof Command.Hunt hunt) {
@@ -423,7 +430,71 @@ public final class SimEngine {
                 percentPoints += (long) buildingsTable.type(site.type()).defenceValue() * (100 + buff);
             }
         }
-        return (int) (percentPoints / 100);
+        return (int) (percentPoints / 100) + hordeDefence();
+    }
+
+    /** docs/25 §3: +1 per {@code membersPerDefence} horde members, each
+     *  weighted by species (default 1). */
+    public int hordeDefence() {
+        Balance.HordeDefence rule = balance.boons().hordeDefence();
+        if (rule == null || horde.isEmpty()) {
+            return 0;
+        }
+        long weighted = 0;
+        for (Map.Entry<String, Long> e : horde.entrySet()) {
+            weighted += e.getValue() * rule.speciesWeight().getOrDefault(e.getKey(), 1);
+        }
+        return (int) Math.min(Integer.MAX_VALUE, weighted / rule.membersPerDefence());
+    }
+
+    // ------------------------------------------------------------------
+    // docs/25: boons bought with the hoard
+    // ------------------------------------------------------------------
+
+    /** Level bought of {@code boonId}. */
+    public int boonLevel(String boonId) {
+        return boons.getOrDefault(boonId, 0);
+    }
+
+    /** The current percent of the boon with {@code effect} (0 if none). */
+    private int boonPercent(String effect) {
+        Balance.BoonDef def = balance.boons().byEffect(effect);
+        if (def == null) {
+            return 0;
+        }
+        int percent = boonLevel(def.id()) * def.percentPerLevel();
+        return def.maxPercent() == null ? percent : Math.min(percent, def.maxPercent());
+    }
+
+    /** Why the next level of {@code boonId} cannot be bought now, or null. */
+    public String boonRefusal(String boonId) {
+        Balance.BoonDef def = balance.boons().boon(boonId);
+        int next = boonLevel(boonId) + 1;
+        if (next > def.maxLevel()) {
+            return def.id() + " is at its limit (docs/25)";
+        }
+        long cost = balance.boons().costPoints(next);
+        if (cost < 0) {
+            return def.id() + " level " + next + " is beyond any hoard (docs/25)";
+        }
+        if (Fixed.unitsFloor(hoard) < cost) {
+            return "the hoard holds " + Fixed.unitsFloor(hoard) + " of " + cost + " points (docs/25)";
+        }
+        return null;
+    }
+
+    private void buyBoon(String boonId) {
+        String refusal = boonRefusal(boonId);
+        if (refusal != null) {
+            throw new IllegalArgumentException(refusal);
+        }
+        int level = boonLevel(boonId) + 1;
+        long cost = balance.boons().costPoints(level);
+        hoard -= Fixed.fromUnits(cost);
+        boons.put(boonId, level);
+        events.add(new SimEvent.BoonBought(tick, boonId, level, cost));
+        capCache = null; // storehouses
+        recount();       // industry / masonry change rates
     }
 
     /** Housing capacity of complete buildings (docs/09 rev. 2; occupancy
@@ -658,6 +729,10 @@ public final class SimEngine {
     private long memberBuildRate(Member m, boolean helps) {
         long base = helps ? buildingsTable.helperProgressPerTickFixed() : Fixed.ONE;
         int bonus = people.species(m.species()).buildPercent();
+        int masonry = boonPercent(Balance.BoonDef.BUILDING); // docs/25
+        if (masonry != 0) {
+            return mulDiv(base, (100L + bonus) * (100 + masonry), 10_000);
+        }
         return bonus == 0 ? base : base * (100 + bonus) / 100;
     }
 
@@ -765,13 +840,13 @@ public final class SimEngine {
         long cap = effectiveCap(resource.id());
         long amount = stockpile.get(resource.id());
         if (amount >= cap && gainPerTick > 0) {
-            toHoard(resource.id(), Math.multiplyExact(gainPerTick, length));
+            toHoard(resource.id(), saturatingMul(gainPerTick, length));
         }
         if (amount < cap && gainPerTick > 0) {
             long fillOffset = Fixed.ceilDiv(cap - amount, gainPerTick);
             if (fillOffset <= length) {
                 events.add(new SimEvent.StockpileFull(segmentStart + fillOffset, resource.id()));
-                toHoard(resource.id(), amount + Math.multiplyExact(gainPerTick, length) - cap);
+                toHoard(resource.id(), saturatingMul(gainPerTick, length) - (cap - amount));
                 stockpile.put(resource.id(), cap);
             } else {
                 stockpile.put(resource.id(), amount + gainPerTick * length);
@@ -870,7 +945,9 @@ public final class SimEngine {
 
     /** {@code base} ticks slowed by the town's size now (docs/24). */
     private long slowed(long base) {
-        return people.slowedBySize(base, members.size());
+        long wait = people.slowedBySize(base, members.size());
+        int renown = atCap() ? 0 : boonPercent(Balance.BoonDef.JOINING); // docs/25: below the cap only
+        return renown == 0 ? wait : Math.max(1, mulDiv(wait, 100 - renown, 100));
     }
 
     /** Species with a wanderer queue, table order (goblin first). */
@@ -949,7 +1026,14 @@ public final class SimEngine {
      *  resource no store can hold go to the hoard while at the cap. */
     private void toHoard(String resourceId, long overflow) {
         if (overflow > 0 && atCap()) {
-            hoard += overflow * balance.resource(resourceId).hoardPointsPerUnit();
+            long add;
+            try {
+                add = Math.multiplyExact(overflow, balance.resource(resourceId).hoardPointsPerUnit());
+            } catch (ArithmeticException e) {
+                add = Long.MAX_VALUE;
+            }
+            // docs/25: the hoard stops at the largest Q32.32 value
+            hoard = add > Long.MAX_VALUE - hoard ? Long.MAX_VALUE : hoard + add;
         }
     }
 
@@ -1215,10 +1299,21 @@ public final class SimEngine {
         int hunt = isHunter(m) ? people.hunting().ratePercent() : 100; // docs/20 §6
         long percents = (long) effective * housingPercent(m) * hunt * (100 + buffPercent);
         int species = people.species(m.species()).workBonus(m.roleId()); // docs/23 §4
-        if (species == 0) {
+        int industry = boonPercent(Balance.BoonDef.PRODUCTION); // docs/25
+        if (species == 0 && industry == 0) {
             return role.amountPerTickFixed() * percents / 100_000_000;
         }
-        return mulDiv(role.amountPerTickFixed(), percents * (100 + species), 10_000_000_000L);
+        return mulDiv(role.amountPerTickFixed(), percents * (100 + species) * (100 + industry),
+                1_000_000_000_000L);
+    }
+
+    /** {@code a × b} for non-negative values, stopping at Long.MAX_VALUE. */
+    private static long saturatingMul(long a, long b) {
+        try {
+            return Math.multiplyExact(a, b);
+        } catch (ArithmeticException e) {
+            return Long.MAX_VALUE;
+        }
     }
 
     /** {@code a × b / d}, truncated, without overflow (exact integers). */
@@ -1381,7 +1476,9 @@ public final class SimEngine {
             if (!b.underConstruction()) {
                 maintained.add(b.id());
                 int species = people.species(free.get(next).species()).maintenancePercent(); // docs/23
-                maintainedBuff.put(b.id(), maintenancePercent * (100 + species) / 100);
+                int masonry = boonPercent(Balance.BoonDef.BUILDING); // docs/25
+                maintainedBuff.put(b.id(), masonry == 0 ? maintenancePercent * (100 + species) / 100
+                        : maintenancePercent * (100 + species) * (100 + masonry) / 10_000);
                 bestXp = Math.max(bestXp, rules.stepXpPercent(buildingsTable.type(b.type()).stepNumber()));
                 next++;
             }
@@ -2896,6 +2993,10 @@ public final class SimEngine {
                                 type.capacityBonusFixed(bonus.getKey()) * (100 + buff) / 100, Long::sum);
                     }
                 }
+            }
+            int storehouses = boonPercent(Balance.BoonDef.STORAGE); // docs/25
+            if (storehouses != 0) {
+                caps.replaceAll((id, cap) -> mulDiv(cap, 100 + storehouses, 100));
             }
             capCache = caps;
         }

@@ -386,6 +386,7 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                 }
                 break;
             default:
+                sb.append("|boons").append(model.boons().size());
                 for (TownPanelModel.TownRow r : model.town()) {
                     sb.append('|').append(r.id()).append(r.upgrade() != null).append(r.recruits().size())
                             .append(r.note() != null);
@@ -450,6 +451,16 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                 }
                 break;
             default:
+                if (!model.boons().isEmpty()) { // docs/25: the hoard's boons
+                    content.add(label(() -> "Boons (bought with the hoard, kept forever)", textStyle)).left().row();
+                    for (int i = 0; i < model.boons().size(); i++) {
+                        int row = i;
+                        Supplier<TownPanelModel.BoonRow> b = () -> model.boons().get(row);
+                        content.add(label(() -> b.get().text(), dimStyle)).left().row();
+                        content.add(button(() -> b.get().buy())).left().row();
+                    }
+                    content.add().height(8).row();
+                }
                 for (int i = 0; i < model.town().size(); i++) {
                     int row = i;
                     Supplier<TownPanelModel.TownRow> r = () -> model.town().get(row);
