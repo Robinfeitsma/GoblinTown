@@ -1,7 +1,7 @@
 ---
 title: Classes
 status: approved
-updated: 2026-12-12
+updated: 2026-12-13
 placeholders: true
 supersedes:
 ---
@@ -195,6 +195,7 @@ normal rule.
 
 ## Changelog
 
+- 2026-12-13 — docs/27: Warchief and Captain get the Steady leader kit, Banner-bearer Banner, Battle-shaman Rally; Berserker Terrifying blow, Siegebreaker Smash.
 - 2026-12-12 — Forager food brought forward by docs/16 OQ-7 (user-approved).
 - 2026-12-12 — Hero class milestones fixed to the 15-rank ladder (user-approved):
   Champion, Overlord, Mythic — five classes in total (was Champion, Dread from

@@ -261,13 +261,13 @@ squad's town output is lost while it waits).
 - **OQ-11 (offline):** the run has its own clock, advanced only in live
   play, so it pauses offline?
 
-## Implementation notes (2026-12-13, awaiting approval)
+## Implementation notes (2026-12-13, approved 2026-12-13 via docs/27 OQ-8)
 
 1. **Who gets hit:** enemies hit fodder first, then squad members, the
    hero last. §4's "lowest slot" with the hero in slot 1 made the hero
    take every hit, so nearly every run ended as a retreat at 30 % hero
    health.
-2. **Balance consequence (needs a decision):** with the hero shielded,
+2. **Balance consequence (settled by docs/27):** with the hero shielded,
    the default hero retreat rarely fires, and a fallen squad means a wipe
    that destroys the town. Probe, 20 seeds each, squad of rank-3
    non-warrior goblins:
@@ -307,6 +307,9 @@ squad's town output is lost while it waits).
 
 ## Changelog
 
+- 2026-12-13 — implementation notes approved (docs/27 OQ-8); note 2 settled by
+  docs/27 combat morale: squads break and retreat; the B1 "pack flees at
+  half" rule is replaced by enemy breaking points.
 - 2026-12-13 — OQ-11 resolved (pause offline); approved; implemented (save v14);
   implementation notes 1–11 await approval.
 - 2026-12-13 — OQ-1–OQ-10 resolved as proposed (user); OQ-11 in discussion.

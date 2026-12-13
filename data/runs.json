@@ -1,5 +1,5 @@
 {
-  "$comment": "docs/26 run system v1 (user-approved 2026-12-13). All numbers PLACEHOLDER. squadLimit/fodderLimit: units per run besides the hero; rationsPerUnit: food per unit (hero, squad, fodder) paid at launch; depths: layers (boss layer included), width range per layer, enemy rank range, enemies per encounter; zoneWeights: non-boss zone odds; travelSeconds between zones; fightGuardTicks: a fight this long counts as a retreat; loot: units per encounter/room/boss x depth; beaconHealPercent; retreatHeroPercent default; classKits: class -> kit (ranged, weakest, guard, frenzy, heal); warriorRole gets combat weight 100 %, others nonWarriorWeightPercent; moraleCombatPercent: +/- at high/low morale; frenzyPowerPercent; guardDamagePercent; healPowerTimes; renown success/partial, kill renown base and cap.",
+  "$comment": "docs/26 run system v1 (user-approved 2026-12-13). All numbers PLACEHOLDER. squadLimit/fodderLimit: units per run besides the hero; rationsPerUnit: food per unit (hero, squad, fodder) paid at launch; depths: layers (boss layer included), width range per layer, enemy rank range, enemies per encounter; zoneWeights: non-boss zone odds; travelSeconds between zones; fightGuardTicks: a fight this long counts as a retreat; loot: units per encounter/room/boss x depth; beaconHealPercent; retreatHeroPercent default; classKits: class -> kit (ranged, weakest, guard, frenzy, heal); warriorRole gets combat weight 100 %, others nonWarriorWeightPercent; moraleCombatPercent: +/- at high/low morale; frenzyPowerPercent; guardDamagePercent; healPowerTimes; renown success/partial, kill renown base and cap. nerve (docs/27 combat morale, user-approved 2026-12-13, PLACEHOLDER): start values by town morale (fodder, enemies); victoryGain/beaconGain; breakByTier = breaking point per behaviour tier B1..B7 (-1 never); fodderBreak; hitScale = nerve lost per whole health lost (x health lost / max); allyFalls/allyFallsOutranked; heroHalf; fear debuff per action and length; move costs (terrifyingBlow, smash, dread, warHorn every warHornEvery actions); gains (kill, ally kill, a foe breaks); leader kits (steadyPercent less loss, bannerGain, rallyGain); shaken below/power percent; species = steadiness + light rows (dark/dim/daylight/sunlight, per action). leaderKits: class -> steady/banner/rally; classMoves: class -> terrifying-blow/smash.",
   "squadLimit": 6,
   "fodderLimit": 10,
   "rationsPerUnit": 10,
@@ -90,5 +90,125 @@
     "shaman": "heal",
     "warpriest": "heal",
     "battle-shaman": "heal"
+  },
+  "nerve": {
+    "startHigh": 100,
+    "startNormal": 90,
+    "startLow": 75,
+    "startFodder": 70,
+    "startEnemy": 100,
+    "victoryGain": 10,
+    "beaconGain": 30,
+    "breakByTier": [
+      60,
+      45,
+      35,
+      25,
+      15,
+      10,
+      -1
+    ],
+    "fodderBreak": 60,
+    "hitScale": 50,
+    "allyFalls": 10,
+    "allyFallsOutranked": 20,
+    "heroHalf": 10,
+    "fearPerAction": 3,
+    "fearActions": 4,
+    "terrifyingBlow": 10,
+    "smash": 10,
+    "dread": 15,
+    "warHorn": 5,
+    "warHornEvery": 4,
+    "killGain": 10,
+    "allyKillGain": 3,
+    "foeBreaksGain": 5,
+    "steadyPercent": 25,
+    "bannerGain": 5,
+    "rallyGain": 15,
+    "shakenBelow": 50,
+    "shakenPowerPercent": 20,
+    "species": {
+      "goblin": {
+        "side": "deepkin",
+        "steadiness": 5,
+        "light": {
+          "dark": 2,
+          "dim": 1,
+          "daylight": -1,
+          "sunlight": -2
+        }
+      },
+      "orc": {
+        "side": "deepkin",
+        "steadiness": 0,
+        "light": {
+          "dark": 2,
+          "dim": 1,
+          "daylight": -1,
+          "sunlight": -2
+        }
+      },
+      "troll": {
+        "side": "deepkin",
+        "steadiness": -5,
+        "light": {
+          "dark": 2,
+          "dim": 1,
+          "daylight": -2,
+          "sunlight": -4
+        }
+      },
+      "dwarf": {
+        "side": "highfolk",
+        "steadiness": -10,
+        "light": {
+          "dark": -1,
+          "dim": 0,
+          "daylight": 1,
+          "sunlight": 2
+        }
+      },
+      "human": {
+        "side": "highfolk",
+        "steadiness": 0,
+        "light": {
+          "dark": -2,
+          "dim": -1,
+          "daylight": 1,
+          "sunlight": 2
+        }
+      },
+      "elf": {
+        "side": "highfolk",
+        "steadiness": 5,
+        "light": {
+          "dark": -3,
+          "dim": -1,
+          "daylight": 1,
+          "sunlight": 2
+        }
+      },
+      "beast": {
+        "side": "deepkin",
+        "steadiness": 0,
+        "light": {
+          "dark": 2,
+          "dim": 1,
+          "daylight": -1,
+          "sunlight": -2
+        }
+      }
+    }
+  },
+  "leaderKits": {
+    "warchief": "steady",
+    "captain": "steady",
+    "banner-bearer": "banner",
+    "battle-shaman": "rally"
+  },
+  "classMoves": {
+    "berserker": "terrifying-blow",
+    "siegebreaker": "smash"
   }
 }

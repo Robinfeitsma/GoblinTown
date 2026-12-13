@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * The rules of a run in progress (docs/26 run system v1): dungeon
  * generation, the automatic route, deterministic combat, contingencies and
- * loot. Works on a mutable copy of a {@link RunState}; integers only, its
+ * loot, and combat nerve (docs/27). Works on a mutable copy of a {@link RunState}; integers only, its
  * own seeded RNG (H1). Advancing n ticks equals advancing 1 tick n times by
  * construction: {@link #step()} is the only way time moves.
  *
@@ -26,6 +26,7 @@ final class RunSim {
     private final Runs runs;
     private final People people;
     private final Runs.RunsRaw cfg;
+    private final Runs.Nerve nv;
 
     private long rng;
     private final int depth;
@@ -49,6 +50,7 @@ final class RunSim {
         this.runs = runs;
         this.people = people;
         this.cfg = runs.settings();
+        this.nv = cfg.nerve;
         this.rng = s.rng();
         this.depth = s.depth();
         this.clock = s.clock();
@@ -132,13 +134,27 @@ final class RunSim {
                         foes.add(new RunState.Foe(enemyId(runs, r), d.rankMax() + 1));
                     }
                 }
-                zones.add(new RunState.Zone(layer, type, links, foes));
+                zones.add(new RunState.Zone(layer, type, links, foes, zoneLight(runs, type, foes)));
             }
             first = nextFirst;
         }
         long travel = Math.max(1, (long) runs.settings().travelSeconds * Balance.TICKS_PER_SECOND);
         return new RunState(r[0], depth, 0, zones, -1, RunState.PHASE_TRAVEL, travel, 0, squad, List.of(),
                 Map.of(), away, retreatHeroPercent, retreatMinSquad, List.of(), launchTick);
+    }
+
+    /** docs/27 §3a v1: dim where Highfolk hold the zone or at a beacon,
+     *  else dark. */
+    static String zoneLight(Runs runs, String type, List<RunState.Foe> foes) {
+        if (RunState.ZONE_BEACON.equals(type)) {
+            return Runs.LIGHT_DIM;
+        }
+        for (RunState.Foe f : foes) {
+            if (Runs.SIDE_HIGHFOLK.equals(runs.speciesNerve(runs.enemy(f.enemyId()).species()).side())) {
+                return Runs.LIGHT_DIM;
+            }
+        }
+        return Runs.LIGHT_DARK;
     }
 
     private static String zoneType(Runs runs, long[] r) {
@@ -179,6 +195,14 @@ final class RunSim {
     static RunState.Unit unit(Runs runs, String id, String name, String species, String kind, int rank,
                               String kit, Runs.Stats base, int combatPercent, int moralePercent,
                               int markHealth, int markPower, int markAct) {
+        return unit(runs, id, name, species, kind, rank, kit, base, combatPercent, moralePercent, markHealth,
+                markPower, markAct, 100, null, null);
+    }
+
+    /** As above, with the starting nerve, leader kit and move of docs/27. */
+    static RunState.Unit unit(Runs runs, String id, String name, String species, String kind, int rank,
+                              String kit, Runs.Stats base, int combatPercent, int moralePercent,
+                              int markHealth, int markPower, int markAct, int nerve, String leader, String move) {
         Runs.RunsRaw c = runs.settings();
         long health = Math.max(1, (long) base.health() * combatPercent * (100 + markHealth) * moralePercent
                 / 1_000_000L);
@@ -187,7 +211,8 @@ final class RunSim {
                 / 100_000_000L;
         int act = (int) Math.max(1, (long) base.actTicks() * (100 - markAct) / 100);
         boolean back = Runs.KIT_RANGED.equals(kit) || Runs.KIT_HEAL.equals(kit);
-        return new RunState.Unit(id, name, species, kind, rank, kit, back, health, health, power, act, 0, 0);
+        return new RunState.Unit(id, name, species, kind, rank, kit, back, health, health, power, act, 0, 0, nerve,
+                false, 0, 0, leader, move);
     }
 
     /** Combat rank percent: 100 % + (multiplier − 100 %) × weight (docs/12 OQ-6). */
@@ -251,13 +276,16 @@ final class RunSim {
                 long healed = 0;
                 for (int i = 0; i < squad.size(); i++) {
                     RunState.Unit u = squad.get(i);
-                    if (u.alive()) {
+                    if (u.fighting()) {
                         long h = Math.min(u.maxHealth(), u.health() + u.maxHealth() * cfg.beaconHealPercent / 100);
                         healed += h - u.health();
                         squad.set(i, u.withHealth(h));
                     }
                 }
                 log.add(new SimEvent.RunBeaconRest(clock, zone, healed));
+                for (int i = 0; i < squad.size(); i++) {
+                    gain(squad, i, nv.beaconGain); // docs/27 §1
+                }
                 startTravel();
                 break;
             default:
@@ -271,8 +299,8 @@ final class RunSim {
             RunState.Foe f = z.foes().get(k);
             Runs.Enemy e = runs.enemy(f.enemyId());
             int pct = combatPercent(people.rank(f.rank()).multiplier(), 100);
-            foes.add(unit(runs, "foe-" + (k + 1), e.name(), e.id(), RunState.KIND_ENEMY, f.rank(), null,
-                    e.stats(), pct, 100, 0, 0, 0));
+            foes.add(unit(runs, "foe-" + (k + 1), e.name(), e.species(), RunState.KIND_ENEMY, f.rank(), null,
+                    e.stats(), pct, 100, 0, 0, 0, nv.startEnemy, null, e.move()));
         }
         for (int i = 0; i < squad.size(); i++) {
             squad.set(i, squad.get(i).withNextAct(clock + squad.get(i).actTicks()));
@@ -282,45 +310,68 @@ final class RunSim {
         }
         phase = RunState.PHASE_FIGHT;
         fightStart = clock;
+        if (RunState.ZONE_BOSS.equals(z.type()) && nv.dread > 0) { // docs/27 §3: Dread
+            log.add(new SimEvent.RunNerveMove(clock, foes.isEmpty() ? "boss" : foes.get(0).id(),
+                    foes.isEmpty() ? "the boss" : foes.get(0).name(), Runs.MOVE_DREAD, nv.dread));
+            for (int i = 0; i < squad.size(); i++) {
+                lose(squad, i, nv.dread);
+            }
+            checkBreaks(squad, foes);
+        }
     }
 
     private void fightTick() {
         for (int i = 0; i < squad.size(); i++) {
             act(squad, i, foes);
+            checkBreaks(squad, foes);
+            checkBreaks(foes, squad);
         }
         for (int i = 0; i < foes.size(); i++) {
             act(foes, i, squad);
+            checkBreaks(squad, foes);
+            checkBreaks(foes, squad);
         }
-        // end checks: wipe, won, retreat contingencies, the fight guard
-        boolean anyStands = false;
+        // end checks: the squad gone, won, retreat contingencies, the guard
+        boolean anyFights = false;
+        boolean anyFled = false;
         int membersStanding = 0;
         RunState.Unit hero = null;
         for (RunState.Unit u : squad) {
             if (RunState.KIND_HERO.equals(u.kind())) {
                 hero = u;
-            } else if (u.alive()) {
-                anyStands = true;
+                continue;
+            }
+            anyFled |= u.fled();
+            if (u.fighting()) {
+                anyFights = true;
                 if (RunState.KIND_MEMBER.equals(u.kind())) {
                     membersStanding++;
                 }
             }
         }
-        if (!anyStands) {
-            outcome = WIPE; // the hero auto-retreats (docs/04)
+        if (!anyFights) {
+            // docs/27 §6: a broken squad retreats; a wipe only when all fell
+            outcome = anyFled ? PARTIAL : WIPE;
             return;
         }
-        int dead = 0;
+        int fighting = 0;
+        int fled = 0;
         for (RunState.Unit f : foes) {
-            if (!f.alive()) {
-                dead++;
+            if (f.fighting()) {
+                fighting++;
+            } else if (f.fled()) {
+                fled++;
             }
         }
-        if (dead * 2 >= foes.size()) { // B1: a pack that lost half flees (docs/12)
-            log.add(new SimEvent.RunFightWon(clock, zone, foes.size() - dead));
+        if (fighting == 0) { // docs/27 §6: won when no enemy still fights
+            log.add(new SimEvent.RunFightWon(clock, zone, fled));
             RunState.Zone z = zones.get(zone);
             boolean boss = RunState.ZONE_BOSS.equals(z.type());
             findLoot(cfg.loot.getOrDefault(boss ? RunState.ZONE_BOSS : RunState.ZONE_ENCOUNTER, 0));
             foes.clear();
+            for (int i = 0; i < squad.size(); i++) {
+                gain(squad, i, nv.victoryGain); // docs/27 §1
+            }
             if (boss) {
                 outcome = SUCCESS;
             } else {
@@ -342,20 +393,51 @@ final class RunSim {
         }
     }
 
-    /** One unit's action if it is due now (docs/26 §4). */
+    /** One unit's action if it is due now (docs/26 §4, docs/27). */
     private void act(List<RunState.Unit> side, int index, List<RunState.Unit> other) {
         RunState.Unit u = side.get(index);
-        if (!u.alive() || u.nextAct() != clock) {
+        if (!u.fighting() || u.nextAct() != clock) {
             return;
         }
-        side.set(index, u.withNextAct(clock + u.actTicks()));
+        side.set(index, u.withNextAct(clock + u.actTicks()).withActions(u.actions() + 1));
+        // docs/27: the fear debuff and the zone's light act first; a unit
+        // they break flees on this action instead of acting
         u = side.get(index);
+        if (u.fear() > 0) {
+            side.set(index, u.withFear(u.fear() - 1));
+            lose(side, index, nv.fearPerAction);
+        }
+        int light = runs.speciesNerve(u.species()).light(zones.get(zone).light());
+        if (light > 0) {
+            gain(side, index, light);
+        } else {
+            lose(side, index, -light);
+        }
+        checkBreaks(side, other);
+        u = side.get(index);
+        if (!u.fighting()) {
+            return;
+        }
+        if (Runs.LEADER_BANNER.equals(u.leader())) { // docs/27 §4
+            for (int i = 0; i < side.size(); i++) {
+                if (i != index) {
+                    gain(side, i, nv.bannerGain);
+                }
+            }
+        }
+        if (Runs.MOVE_WAR_HORN.equals(u.move()) && u.actions() % nv.warHornEvery == 0) {
+            log.add(new SimEvent.RunNerveMove(clock, u.id(), u.name(), Runs.MOVE_WAR_HORN, nv.warHorn));
+            for (int i = 0; i < other.size(); i++) {
+                lose(other, i, nv.warHorn);
+            }
+            return; // instead of an attack
+        }
         boolean front = !u.back() || !anyFront(side);
         if (Runs.KIT_HEAL.equals(u.kit())) {
             int patient = -1;
             for (int i = 0; i < side.size(); i++) {
                 RunState.Unit a = side.get(i);
-                if (a.alive() && a.health() * 2 < a.maxHealth()
+                if (a.fighting() && a.health() * 2 < a.maxHealth()
                         && (patient < 0 || a.health() * side.get(patient).maxHealth()
                         < side.get(patient).health() * a.maxHealth())) {
                     patient = i;
@@ -366,6 +448,20 @@ final class RunSim {
                 side.set(patient, a.withHealth(Math.min(a.maxHealth(), a.health() + u.power() * cfg.healPowerTimes)));
                 return;
             }
+            if (Runs.LEADER_RALLY.equals(u.leader())) { // docs/27 §4: rally instead
+                int low = -1;
+                for (int i = 0; i < side.size(); i++) {
+                    RunState.Unit a = side.get(i);
+                    if (i != index && a.fighting() && a.nerve() < 100
+                            && (low < 0 || a.nerve() < side.get(low).nerve())) {
+                        low = i;
+                    }
+                }
+                if (low >= 0) {
+                    gain(side, low, nv.rallyGain);
+                    return;
+                }
+            }
         }
         if (!front && !Runs.KIT_RANGED.equals(u.kit())) {
             return; // the back row waits for the front to fall
@@ -375,7 +471,7 @@ final class RunSim {
         int guard = -1;
         for (int i : targetOrder(other)) {
             RunState.Unit t = other.get(i);
-            if (!t.alive() || (t.back() && !otherFrontEmpty)) {
+            if (!t.fighting() || (t.back() && !otherFrontEmpty)) {
                 continue; // only the front row can be hit (or the back, once the front fell)
             }
             if (guard < 0 && Runs.KIT_GUARD.equals(t.kit())) {
@@ -393,17 +489,130 @@ final class RunSim {
         }
         RunState.Unit t = other.get(target);
         long damage = u.power();
+        if (u.nerve() < nv.shakenBelow && damage > 0) { // docs/27 §5: shaken
+            damage = Math.max(1, damage * (100 - nv.shakenPowerPercent) / 100);
+        }
         if (Runs.KIT_GUARD.equals(t.kit()) && damage > 0) {
             damage = Math.max(1, damage * cfg.guardDamagePercent / 100);
         }
         long left = Math.max(0, t.health() - damage);
         other.set(target, t.withHealth(left));
+        // docs/27 §3: the hit costs nerve by the share of health lost
+        lose(other, target, (int) ((t.health() - left) * nv.hitScale / t.maxHealth()));
+        if (Runs.MOVE_SMASH.equals(u.move())) {
+            lose(other, target, nv.smash);
+        }
+        if (Runs.MOVE_WEB_OF_FEAR.equals(u.move()) && left > 0) {
+            other.set(target, other.get(target).withFear(nv.fearActions));
+        }
+        if (RunState.KIND_HERO.equals(t.kind()) && t.health() * 2 >= t.maxHealth() && left * 2 < t.maxHealth()) {
+            for (int i = 0; i < other.size(); i++) { // the hero falls below half
+                if (i != target) {
+                    lose(other, i, nv.heroHalf);
+                }
+            }
+        }
         if (left == 0) {
             log.add(new SimEvent.RunUnitFell(clock, t.id(), t.name(), t.kind()));
+            for (int i = 0; i < other.size(); i++) { // an ally falls
+                if (i != target) {
+                    lose(other, i, t.rank() > other.get(i).rank() ? nv.allyFallsOutranked : nv.allyFalls);
+                }
+            }
+            gain(side, index, nv.killGain);
+            for (int i = 0; i < side.size(); i++) {
+                if (i != index) {
+                    gain(side, i, nv.allyKillGain);
+                }
+            }
+            if (Runs.MOVE_TERRIFYING_BLOW.equals(u.move())) {
+                log.add(new SimEvent.RunNerveMove(clock, u.id(), u.name(), Runs.MOVE_TERRIFYING_BLOW,
+                        nv.terrifyingBlow));
+                for (int i = 0; i < other.size(); i++) {
+                    lose(other, i, nv.terrifyingBlow);
+                }
+            }
             if ((RunState.KIND_MEMBER.equals(u.kind()) || RunState.KIND_HERO.equals(u.kind()))
                     && t.rank() >= u.rank()) {
                 long gain = Math.min(cfg.renown.killCap(), (long) cfg.renown.killBase() << Math.min(30, t.rank() - u.rank()));
                 side.set(index, side.get(index).withRenown(side.get(index).renown() + gain));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // nerve (docs/27)
+    // ------------------------------------------------------------------
+
+    /** Nerve lost by a fighting unit; a standing Steady leader on its side
+     *  takes a share off (two leaders don't stack). */
+    private void lose(List<RunState.Unit> side, int i, int amount) {
+        RunState.Unit u = side.get(i);
+        if (amount <= 0 || !u.fighting()) {
+            return;
+        }
+        if (hasLeader(side, Runs.LEADER_STEADY)) {
+            amount = amount * (100 - nv.steadyPercent) / 100;
+        }
+        side.set(i, u.withNerve(Math.max(0, u.nerve() - amount)));
+    }
+
+    private void gain(List<RunState.Unit> side, int i, int amount) {
+        RunState.Unit u = side.get(i);
+        if (amount <= 0 || !u.fighting()) {
+            return;
+        }
+        side.set(i, u.withNerve(Math.min(100, u.nerve() + amount)));
+    }
+
+    private static boolean hasLeader(List<RunState.Unit> side, String leader) {
+        for (RunState.Unit u : side) {
+            if (u.fighting() && leader.equals(u.leader())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The unit's breaking point (docs/27 §2, §3a), or −1 when it never
+     *  breaks: the hero, and the top behaviour tier. */
+    private int breakingPoint(RunState.Unit u) {
+        return breakingPoint(runs, people, u);
+    }
+
+    static int breakingPoint(Runs runs, People people, RunState.Unit u) {
+        if (RunState.KIND_HERO.equals(u.kind())) {
+            return -1;
+        }
+        int base;
+        if (RunState.KIND_FODDER.equals(u.kind())) {
+            base = runs.nerve().fodderBreak;
+        } else {
+            String tier = people.rank(u.rank()).behaviour(); // "B1".."B7"
+            base = runs.nerve().breakByTier.get(Integer.parseInt(tier.substring(1)) - 1);
+        }
+        if (base < 0) {
+            return -1;
+        }
+        return Math.max(0, base + runs.speciesNerve(u.species()).steadiness());
+    }
+
+    /** Units of {@code side} below their breaking point flee, in act order
+     *  (no cascade: breaking costs allies nothing); the other side takes
+     *  heart. A standing Banner holds them. */
+    private void checkBreaks(List<RunState.Unit> side, List<RunState.Unit> other) {
+        if (hasLeader(side, Runs.LEADER_BANNER)) {
+            return;
+        }
+        for (int i = 0; i < side.size(); i++) {
+            RunState.Unit u = side.get(i);
+            int point = breakingPoint(u);
+            if (u.fighting() && point >= 0 && u.nerve() < point) {
+                side.set(i, u.asFled());
+                log.add(new SimEvent.RunUnitBroke(clock, u.id(), u.name(), u.kind()));
+                for (int j = 0; j < other.size(); j++) {
+                    gain(other, j, nv.foeBreaksGain);
+                }
             }
         }
     }
@@ -426,7 +635,7 @@ final class RunSim {
     /** True while a front-row unit of {@code side} stands. */
     private static boolean anyFront(List<RunState.Unit> side) {
         for (RunState.Unit u : side) {
-            if (u.alive() && !u.back()) {
+            if (u.fighting() && !u.back()) {
                 return true;
             }
         }

@@ -222,6 +222,12 @@ public final class People {
         for (String cls : runs.classKits().keySet()) {
             classDef(cls); // known classes only
         }
+        for (String cls : runs.nerveClasses()) {
+            classDef(cls); // docs/27 leader kits and moves: known classes only
+        }
+        for (String sp : species.keySet()) {
+            runs.speciesNerve(sp); // docs/27 §3a: every species has a nerve row
+        }
         return this;
     }
 

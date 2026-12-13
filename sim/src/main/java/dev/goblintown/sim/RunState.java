@@ -72,8 +72,10 @@ public record RunState(
         log = log == null ? List.of() : List.copyOf(new ArrayList<>(log));
     }
 
-    /** One zone of the dungeon (docs/26 §2). */
-    public record Zone(int layer, String type, List<Integer> links, List<Foe> foes) {
+    /** One zone of the dungeon (docs/26 §2); {@code light} is a docs/15
+     *  light level (docs/27 §3a: dark, or dim where Highfolk hold it or at a
+     *  beacon). */
+    public record Zone(int layer, String type, List<Integer> links, List<Foe> foes, String light) {
         public Zone {
             links = links == null ? List.of() : List.copyOf(links);
             foes = foes == null ? List.of() : List.copyOf(foes);
@@ -85,34 +87,69 @@ public record RunState(
     }
 
     /**
-     * A fighting unit (docs/26 §3–§4). Stats are fixed when it is made;
-     * {@code health} changes.
+     * A fighting unit (docs/26 §3–§4, docs/27). Stats are fixed when it is
+     * made; {@code health}, {@code nerve} and the flags change.
      *
      * @param id      member id, {@code fodder-n} or {@code foe-n}
+     * @param species a species id with a nerve row (docs/27 §3a)
      * @param kind    hero / member / fodder / enemy
      * @param kit     docs/26 §4 kit, or null (baseline)
      * @param back    stands in the back row
      * @param nextAct clock tick of its next action
      * @param renown  kill renown earned this run (docs/12)
+     * @param nerve   combat morale 0–100 (docs/27)
+     * @param fled    broke and fled: out of the run, alive
+     * @param fear    actions left of the fear debuff
+     * @param actions actions taken this run (war-horn rhythm)
+     * @param leader  docs/27 §4 leader kit, or null
+     * @param move    docs/27 §3 frightening move, or null
      */
     public record Unit(String id, String name, String species, String kind, int rank, String kit,
                        boolean back, long health, long maxHealth, long power, int actTicks, long nextAct,
-                       long renown) {
+                       long renown, int nerve, boolean fled, int fear, int actions, String leader, String move) {
 
         public boolean alive() {
             return health > 0;
         }
 
+        /** Alive and still in the fight (not fled). */
+        public boolean fighting() {
+            return health > 0 && !fled;
+        }
+
         public Unit withHealth(long h) {
-            return new Unit(id, name, species, kind, rank, kit, back, h, maxHealth, power, actTicks, nextAct, renown);
+            return new Unit(id, name, species, kind, rank, kit, back, h, maxHealth, power, actTicks, nextAct, renown,
+                    nerve, fled, fear, actions, leader, move);
         }
 
         public Unit withNextAct(long t) {
-            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, t, renown);
+            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, t, renown,
+                    nerve, fled, fear, actions, leader, move);
         }
 
         public Unit withRenown(long r) {
-            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, nextAct, r);
+            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, nextAct, r,
+                    nerve, fled, fear, actions, leader, move);
+        }
+
+        public Unit withNerve(int n) {
+            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, nextAct,
+                    renown, n, fled, fear, actions, leader, move);
+        }
+
+        public Unit asFled() {
+            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, nextAct,
+                    renown, nerve, true, fear, actions, leader, move);
+        }
+
+        public Unit withFear(int f) {
+            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, nextAct,
+                    renown, nerve, fled, f, actions, leader, move);
+        }
+
+        public Unit withActions(int a) {
+            return new Unit(id, name, species, kind, rank, kit, back, health, maxHealth, power, actTicks, nextAct,
+                    renown, nerve, fled, fear, a, leader, move);
         }
     }
 }

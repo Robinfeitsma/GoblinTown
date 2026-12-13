@@ -1,6 +1,6 @@
 ---
 title: Combat Morale — Nerve, Breaking and Rank
-status: draft
+status: approved
 updated: 2026-12-13
 placeholders: true
 supersedes:
@@ -217,6 +217,9 @@ balance is re-measured with the run probe before approval.
 
 ## Open questions
 
+Resolved 2026-12-13 (user): OQ-1–OQ-11 as proposed (OQ-11: torches wait
+for the gear doc; OQ-8: docs/26 notes approved, note 2 settled here).
+
 - **OQ-1 (term):** call it **nerve**, so it isn't confused with town morale
   (docs/20)?
 - **OQ-2 (breaking points):** by behaviour tier as in §2, with the hero
@@ -239,8 +242,54 @@ balance is re-measured with the run probe before approval.
 - **OQ-8 (docs/26 notes):** with this, drop the docs/26 note 2 options
   and approve docs/26 notes 1, 3–11 as they are?
 
+## Implementation notes (2026-12-13, awaiting approval)
+
+1. **Where the species rows live:** in `data/runs.json` (`nerve.species`),
+   not `personnel.json`: dwarves, humans and elves are not recruitable
+   species yet. Cave rats and giant spiders share a `beast` row; each
+   enemy in `enemies.json` names its row with `species`.
+2. **Leader kits and moves are their own tables** (`leaderKits`,
+   `classMoves`), so a Battle-shaman keeps its heal kit and adds Rally.
+   Terrifying blow belongs to the Berserker class, not to every frenzy
+   kit.
+3. **Rally** goes to the ally (not the shaman itself) with the least
+   nerve, only when nobody needs healing; when everyone is at 100 the
+   shaman attacks.
+4. **Banner** also holds the bearer itself; its +5 goes to the others.
+   **Steady** cuts every nerve loss, light and fear included.
+5. **Log rows:** only breaking (`RunUnitBroke`) and the side-wide moves
+   (Dread, War-horn, Terrifying blow). The flavour lines of the table
+   ("the squad wavers", "the dark steadies…") are not logged, so the log
+   stays readable; the run panel shows each unit's nerve, the
+   shaken/afraid/fled tags and the zone's light.
+6. **Order:** fear and light apply at the start of a unit's action; if
+   they break it, it flees instead of acting. After every action, breaks
+   are checked for both sides (squad first). "The hero falls below half"
+   costs every other unit of the squad, fodder included.
+7. **"At least one fled" counts the whole run:** a member who fled in an
+   earlier fight turns a later total loss into a retreat.
+8. **Starting nerve with town morale off** (old tables): the normal value
+   (90).
+9. **Save v15:** a v14 run loads with full nerve, dark zones, dim beacons
+   and no leader kits or moves.
+10. **Probe** (20 seeds each, rank-3 non-warrior goblins, hero retreat at
+    30 %; was: docs/26 note 2):
+
+    | Depth | Squad 1 | Squad 3 | Squad 6 |
+    |---|---|---|---|
+    | 1 | 5 retreats, 15 wipes | 14 successes, 6 retreats | 20 successes |
+    | 2 | 5 retreats, 15 wipes | 1 success, 15 retreats, 4 wipes | 14 successes, 6 retreats |
+    | 3 | 5 retreats, 15 wipes | 17 retreats, 3 wipes | 2 successes, 18 retreats |
+    | 4 | 4 retreats, 16 wipes | 15 retreats, 5 wipes | 18 retreats, 2 wipes |
+    | 5 | 4 retreats, 16 wipes | 17 retreats, 3 wipes | 20 retreats |
+
+    A lone squad member still usually dies before it breaks (one or two
+    hits); bigger squads mostly break and come home.
+
 ## Changelog
 
+- 2026-12-13 — OQ-1–OQ-11 resolved as proposed; approved; implemented (save
+  v15); implementation notes 1–10 await approval.
 - 2026-12-13 — Initial draft (user request: combat morale from moves,
   debuffs and kills, retreats by rank); OQ-1–OQ-8 opened.
 - 2026-12-13 — §3a species steadiness and light (user request: darkness

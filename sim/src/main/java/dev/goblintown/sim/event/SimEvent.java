@@ -36,6 +36,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.RunUnitFell.class),
         @JsonSubTypes.Type(SimEvent.RunLootFound.class),
         @JsonSubTypes.Type(SimEvent.RunBeaconRest.class),
+        @JsonSubTypes.Type(SimEvent.RunUnitBroke.class),
+        @JsonSubTypes.Type(SimEvent.RunNerveMove.class),
         @JsonSubTypes.Type(SimEvent.MembersHungry.class)
 })
 public sealed interface SimEvent {
@@ -149,6 +151,16 @@ public sealed interface SimEvent {
 
     /** The squad rested at a beacon (docs/04): {@code healed} health points. */
     record RunBeaconRest(long tick, int zone, long healed) implements SimEvent {
+    }
+
+    /** Run log: a unit's nerve fell below its breaking point; it fled
+     *  (docs/27 §5). */
+    record RunUnitBroke(long tick, String unitId, String name, String kind) implements SimEvent {
+    }
+
+    /** Run log: a frightening move struck a whole side (docs/27 §3:
+     *  dread, war-horn, terrifying blow); {@code nerve} lost by each. */
+    record RunNerveMove(long tick, String unitId, String name, String move, int nerve) implements SimEvent {
     }
 
     /** The tribe gave up its town and re-founded in the same stratum

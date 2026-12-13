@@ -25,6 +25,30 @@ public final class Runs {
     public static final String KIT_HEAL = "heal";
     private static final List<String> KITS = List.of(KIT_RANGED, KIT_WEAKEST, KIT_GUARD, KIT_FRENZY, KIT_HEAL);
 
+    /** Leader kits of docs/27 §4. */
+    public static final String LEADER_STEADY = "steady";
+    public static final String LEADER_BANNER = "banner";
+    public static final String LEADER_RALLY = "rally";
+    private static final List<String> LEADERS = List.of(LEADER_STEADY, LEADER_BANNER, LEADER_RALLY);
+
+    /** Frightening moves and debuffs of docs/27 §3. */
+    public static final String MOVE_TERRIFYING_BLOW = "terrifying-blow";
+    public static final String MOVE_SMASH = "smash";
+    public static final String MOVE_WAR_HORN = "war-horn";
+    public static final String MOVE_WEB_OF_FEAR = "web-of-fear";
+    /** Not a unit move: the boss zone's fear at the start of its fight. */
+    public static final String MOVE_DREAD = "dread";
+    private static final List<String> MOVES = List.of(MOVE_TERRIFYING_BLOW, MOVE_SMASH, MOVE_WAR_HORN,
+            MOVE_WEB_OF_FEAR);
+
+    /** The four light levels of docs/15. */
+    public static final String LIGHT_DARK = "dark";
+    public static final String LIGHT_DIM = "dim";
+    public static final List<String> LIGHTS = List.of(LIGHT_DARK, LIGHT_DIM, "daylight", "sunlight");
+
+    public static final String SIDE_DEEPKIN = "deepkin";
+    public static final String SIDE_HIGHFOLK = "highfolk";
+
     /** Base combat stats at rank multiplier 100 % (docs/26 §3). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Stats(int health, int power, int actTicks) {
@@ -43,7 +67,8 @@ public final class Runs {
 
     /** An enemy species (docs/26 §3) and its share of encounters. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Enemy(String id, String name, int health, int power, int actTicks, int weight) {
+    public record Enemy(String id, String name, int health, int power, int actTicks, int weight, String species,
+                        String move) {
         public Stats stats() {
             return new Stats(health, power, actTicks);
         }
@@ -57,6 +82,49 @@ public final class Runs {
     /** Renown from runs (docs/12 sources table). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Renown(int success, int partial, int killBase, int killCap) {
+    }
+
+    /** A species' nerve row (docs/27 §3a): side, steadiness (added to the
+     *  breaking point) and nerve per action by light level. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SpeciesNerve(String side, int steadiness, Map<String, Integer> light) {
+        public int light(String level) {
+            return light == null ? 0 : light.getOrDefault(level, 0);
+        }
+    }
+
+    /** The nerve block of runs.json (docs/27). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static final class Nerve {
+        public int startHigh;
+        public int startNormal;
+        public int startLow;
+        public int startFodder;
+        public int startEnemy;
+        public int victoryGain;
+        public int beaconGain;
+        public List<Integer> breakByTier;
+        public int fodderBreak;
+        public int hitScale;
+        public int allyFalls;
+        public int allyFallsOutranked;
+        public int heroHalf;
+        public int fearPerAction;
+        public int fearActions;
+        public int terrifyingBlow;
+        public int smash;
+        public int dread;
+        public int warHorn;
+        public int warHornEvery;
+        public int killGain;
+        public int allyKillGain;
+        public int foeBreaksGain;
+        public int steadyPercent;
+        public int bannerGain;
+        public int rallyGain;
+        public int shakenBelow;
+        public int shakenPowerPercent;
+        public Map<String, SpeciesNerve> species;
     }
 
     /** Raw shape of runs.json. */
@@ -80,6 +148,9 @@ public final class Runs {
         public int healPowerTimes;
         public Renown renown;
         public Map<String, String> classKits;
+        public Nerve nerve;
+        public Map<String, String> leaderKits;
+        public Map<String, String> classMoves;
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -159,6 +230,7 @@ public final class Runs {
                 }
             }
         }
+        validateNerve();
         if (enemies.isEmpty()) {
             throw new IllegalArgumentException("enemies: the list is empty");
         }
@@ -167,12 +239,94 @@ public final class Runs {
             if (e.weight() < 0) {
                 throw new IllegalArgumentException("enemy " + e.id() + ": negative weight");
             }
+            speciesNerve(e.species()); // docs/27: every enemy has a nerve row
+            if (e.move() != null && !MOVES.contains(e.move())) {
+                throw new IllegalArgumentException("enemy " + e.id() + ": unknown move " + e.move());
+            }
         }
         for (Mark m : marks) {
             if (m.healthPercent() < 0 || m.powerPercent() < 0 || m.actPercent() < 0 || m.actPercent() >= 100) {
                 throw new IllegalArgumentException("mark " + m.id() + ": bad percents");
             }
         }
+    }
+
+    private void validateNerve() {
+        Nerve n = raw.nerve;
+        if (n == null || n.species == null || n.breakByTier == null || n.breakByTier.size() != 7) {
+            throw new IllegalArgumentException("runs: the nerve block needs species rows and 7 breaking points");
+        }
+        for (int v : List.of(n.startHigh, n.startNormal, n.startLow, n.startFodder, n.startEnemy)) {
+            if (v < 0 || v > 100) {
+                throw new IllegalArgumentException("runs: nerve start values are 0–100");
+            }
+        }
+        if (n.fearActions < 0 || n.warHornEvery < 1 || n.steadyPercent < 0 || n.steadyPercent > 100
+                || n.shakenPowerPercent < 0 || n.shakenPowerPercent > 100 || n.hitScale < 0) {
+            throw new IllegalArgumentException("runs: nerve settings out of range");
+        }
+        for (Map.Entry<String, SpeciesNerve> e : n.species.entrySet()) {
+            String side = e.getValue().side();
+            if (!SIDE_DEEPKIN.equals(side) && !SIDE_HIGHFOLK.equals(side)) {
+                throw new IllegalArgumentException("nerve " + e.getKey() + ": side deepkin or highfolk");
+            }
+            if (e.getValue().light() != null) {
+                for (String l : e.getValue().light().keySet()) {
+                    if (!LIGHTS.contains(l)) {
+                        throw new IllegalArgumentException("nerve " + e.getKey() + ": unknown light " + l);
+                    }
+                }
+            }
+        }
+        if (raw.leaderKits != null) {
+            for (String k : raw.leaderKits.values()) {
+                if (!LEADERS.contains(k)) {
+                    throw new IllegalArgumentException("runs: unknown leader kit " + k);
+                }
+            }
+        }
+        if (raw.classMoves != null) {
+            for (String m : raw.classMoves.values()) {
+                if (!MOVES.contains(m)) {
+                    throw new IllegalArgumentException("runs: unknown move " + m);
+                }
+            }
+        }
+    }
+
+    public Nerve nerve() {
+        return raw.nerve;
+    }
+
+    /** The nerve row of a species (docs/27 §3a). */
+    public SpeciesNerve speciesNerve(String species) {
+        SpeciesNerve n = raw.nerve.species.get(species);
+        if (n == null) {
+            throw new IllegalArgumentException("no nerve row for species " + species + " (docs/27)");
+        }
+        return n;
+    }
+
+    /** The leader kit of a class (docs/27 §4), or null. */
+    public String leaderOf(String classId) {
+        return classId == null || raw.leaderKits == null ? null : raw.leaderKits.get(classId);
+    }
+
+    /** The frightening move of a class (docs/27 §3), or null. */
+    public String moveOf(String classId) {
+        return classId == null || raw.classMoves == null ? null : raw.classMoves.get(classId);
+    }
+
+    /** Classes named by the leader and move tables. */
+    public java.util.Set<String> nerveClasses() {
+        java.util.Set<String> ids = new java.util.TreeSet<>();
+        if (raw.leaderKits != null) {
+            ids.addAll(raw.leaderKits.keySet());
+        }
+        if (raw.classMoves != null) {
+            ids.addAll(raw.classMoves.keySet());
+        }
+        return ids;
     }
 
     public boolean enabled() {

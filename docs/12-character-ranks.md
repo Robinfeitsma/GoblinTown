@@ -257,6 +257,7 @@ weighting, renown trickle from work). New:
 
 ## Changelog
 
+- 2026-12-13 — docs/27: behaviour tiers set combat breaking points (B1 60 … B6 10, B7 never); in runs the B1 "flees when its pack is broken" rule is replaced by those breaking points.
 - 2026-12-13 — docs/26: promotions now draw a mark from `data/marks.json` (v1 pool: Tough, Fierce, Quick); kill renown goes to the unit landing the killing blow (docs/26 OQ-8).
 - 2026-12-12 — **Approved** (OQ-8, OQ-9 resolved); revision 1 archived.
   User plans further refinements in a later revision.

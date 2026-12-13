@@ -77,8 +77,11 @@ public final class SaveCodec {
      * member list; older saves load with nobody scattered.
      * v14 (2026-12-13): docs/26 — the optional {@code run} (a run out of
      * town, with its own clock); older saves load with none.
+     * v15 (2026-12-13): docs/27 — run units gain nerve, fled, fear,
+     * actions, leader and move; zones gain their light. A v14 run loads
+     * with full nerve, dark zones and dim beacons.
      */
-    public static final int SAVE_VERSION = 14;
+    public static final int SAVE_VERSION = 15;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -219,6 +222,19 @@ public final class SaveCodec {
                         (com.fasterxml.jackson.databind.node.ObjectNode) m;
                 member.put("saturation", Member.FULL);
                 member.put("lineSaturation", Member.FULL);
+            }
+        }
+        if (version < 15 && upgraded.hasNonNull("run")) { // docs/27: full nerve, light by zone type
+            com.fasterxml.jackson.databind.node.ObjectNode run =
+                    (com.fasterxml.jackson.databind.node.ObjectNode) upgraded.get("run");
+            for (String side : java.util.List.of("squad", "foes")) {
+                for (com.fasterxml.jackson.databind.JsonNode u : run.withArray(side)) {
+                    ((com.fasterxml.jackson.databind.node.ObjectNode) u).put("nerve", 100);
+                }
+            }
+            for (com.fasterxml.jackson.databind.JsonNode z : run.withArray("zones")) {
+                ((com.fasterxml.jackson.databind.node.ObjectNode) z).put("light",
+                        RunState.ZONE_BEACON.equals(z.path("type").asText()) ? Runs.LIGHT_DIM : Runs.LIGHT_DARK);
             }
         }
         try {

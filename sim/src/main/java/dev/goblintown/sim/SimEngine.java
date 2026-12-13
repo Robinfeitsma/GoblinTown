@@ -1157,7 +1157,7 @@ public final class SimEngine {
         int fodderPercent = RunSim.combatPercent(people.rank(1).multiplier(), 100);
         for (int i = 1; i <= c.fodder(); i++) {
             squad.add(RunSim.unit(runs, "fodder-" + i, "fodder", Personnel.GOBLIN, RunState.KIND_FODDER, 1,
-                    null, goblin, fodderPercent, 100, 0, 0, 0));
+                    null, goblin, fodderPercent, 100, 0, 0, 0, cfg.nerve.startFodder, null, null));
         }
         if (c.fodder() > 0) {
             long left = fodderAvailable - c.fodder();
@@ -1188,12 +1188,15 @@ public final class SimEngine {
         int pct = RunSim.combatPercent(people.rank(m.rank()).multiplier(),
                 warrior ? 100 : cfg.nonWarriorWeightPercent);
         int morale = 100;
+        int nerve = cfg.nerve.startNormal; // docs/27 §1: town morale sets the starting nerve
         if (moraleActive()) {
             int points = moraleOf(m, townMorale());
             if (points >= people.morale().highFrom()) {
                 morale += cfg.moraleCombatPercent;
+                nerve = cfg.nerve.startHigh;
             } else if (points < people.morale().lowBelow()) {
                 morale -= cfg.moraleCombatPercent;
+                nerve = cfg.nerve.startLow;
             }
         }
         int mh = 0;
@@ -1206,7 +1209,8 @@ public final class SimEngine {
             ma += mark.actPercent();
         }
         return RunSim.unit(runs, m.id(), m.name(), m.species(), kind, m.rank(), runs.kitOf(m.classId()),
-                people.species(m.species()).combat(), pct, morale, mh, mp, Math.min(90, ma));
+                people.species(m.species()).combat(), pct, morale, mh, mp, Math.min(90, ma), nerve,
+                runs.leaderOf(m.classId()), runs.moveOf(m.classId()));
     }
 
     /**
@@ -1259,7 +1263,9 @@ public final class SimEngine {
                 events.add(new SimEvent.MemberDied(tick, m.id(), m.name(), "run"));
                 continue;
             }
-            long gain = base + (u == null ? 0 : u.renown());
+            // docs/27 §5: a unit that fled gets the partial renown, plus its kills
+            long gain = (u != null && u.fled() ? Math.min(base, cfg.renown.partial()) : base)
+                    + (u == null ? 0 : u.renown());
             insertById(gain == 0 ? m : m.withRenown(m.renown() + Fixed.fromUnits(gain)));
         }
         if (fodderAlive > 0) {

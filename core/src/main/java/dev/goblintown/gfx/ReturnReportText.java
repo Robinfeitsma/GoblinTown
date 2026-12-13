@@ -160,6 +160,12 @@ final class ReturnReportText {
         if (event instanceof SimEvent.RunLootFound found) {
             return "found " + found.units() + " units of loot";
         }
+        if (event instanceof SimEvent.RunUnitBroke broke) { // docs/27
+            return broke.name() + " breaks and flees";
+        }
+        if (event instanceof SimEvent.RunNerveMove fear) {
+            return fear.name() + ": " + fear.move().replace('-', ' ') + " (−" + fear.nerve() + " nerve)";
+        }
         if (event instanceof SimEvent.RunBeaconRest rest) {
             return "rested at a beacon (+" + rest.healed() + " health)";
         }

@@ -1,5 +1,5 @@
 {
-  "$comment": "docs/26 run system v1 (user-approved 2026-12-13). All numbers PLACEHOLDER. Enemy species base stats at rank multiplier 100 % (combat weight 100 %); weight = share in encounters of the upper stratum (docs/13: dwarves regular there).",
+  "$comment": "docs/26 run system v1 (user-approved 2026-12-13). All numbers PLACEHOLDER. Enemy species base stats at rank multiplier 100 % (combat weight 100 %); weight = share in encounters of the upper stratum (docs/13: dwarves regular there). species: the nerve row in runs.json (docs/27); move: war-horn / web-of-fear.",
   "enemies": [
     {
       "id": "cave-rat",
@@ -7,7 +7,8 @@
       "health": 8,
       "power": 2,
       "actTicks": 45,
-      "weight": 4
+      "weight": 4,
+      "species": "beast"
     },
     {
       "id": "giant-spider",
@@ -15,7 +16,9 @@
       "health": 18,
       "power": 5,
       "actTicks": 60,
-      "weight": 3
+      "weight": 3,
+      "species": "beast",
+      "move": "web-of-fear"
     },
     {
       "id": "rival-goblin",
@@ -23,7 +26,8 @@
       "health": 20,
       "power": 4,
       "actTicks": 60,
-      "weight": 3
+      "weight": 3,
+      "species": "goblin"
     },
     {
       "id": "dwarf",
@@ -31,7 +35,9 @@
       "health": 45,
       "power": 6,
       "actTicks": 75,
-      "weight": 2
+      "weight": 2,
+      "species": "dwarf",
+      "move": "war-horn"
     }
   ]
 }

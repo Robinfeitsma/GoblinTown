@@ -58,17 +58,19 @@ record RunPanelModel(boolean running, List<Pick> picks, long fodderMax, TownPane
                     new TownPanelModel.Action("Launch depth " + depth, launch, refusal), null, List.of(), List.of());
         }
         String zone = run.zone() < 0 ? "on the way in"
-                : "zone " + run.zone() + " (" + run.zones().get(run.zone()).type() + ", layer "
+                : "zone " + run.zone() + " (" + run.zones().get(run.zone()).type() + ", "
+                + run.zones().get(run.zone()).light() + ", layer "
                 + (run.zones().get(run.zone()).layer() + 1) + " of "
                 + (run.zones().get(run.zones().size() - 1).layer() + 1) + ")";
         String header = "Depth " + run.depth() + " · " + TownPanelModel.duration(run.clock()) + " · " + zone
                 + " · " + run.phase() + " · loot " + run.loot().values().stream().mapToLong(Long::longValue).sum();
         List<String> units = new ArrayList<>();
+        int shaken = people.runs().nerve().shakenBelow;
         for (RunState.Unit u : run.squad()) {
-            units.add(unitLine(u));
+            units.add(unitLine(u, shaken));
         }
         for (RunState.Unit u : run.foes()) {
-            units.add("  vs " + unitLine(u));
+            units.add("  vs " + unitLine(u, shaken));
         }
         List<String> log = new ArrayList<>();
         List<SimEvent> rows = run.log();
@@ -78,8 +80,12 @@ record RunPanelModel(boolean running, List<Pick> picks, long fodderMax, TownPane
         return new RunPanelModel(true, List.of(), 0, null, header, units, log);
     }
 
-    private static String unitLine(RunState.Unit u) {
-        return u.name() + (u.kit() == null ? "" : " [" + u.kit() + "]") + "  "
-                + (u.alive() ? u.health() + "/" + u.maxHealth() : "fallen");
+    private static String unitLine(RunState.Unit u, int shakenBelow) {
+        String state = !u.alive() ? "fallen"
+                : u.health() + "/" + u.maxHealth() + "  nerve " + u.nerve()
+                + (u.fled() ? "  fled" : u.nerve() < shakenBelow ? "  shaken" : "")
+                + (u.fear() > 0 ? "  afraid" : "");
+        return u.name() + (u.kit() == null ? "" : " [" + u.kit() + "]")
+                + (u.leader() == null ? "" : " [" + u.leader() + "]") + "  " + state;
     }
 }

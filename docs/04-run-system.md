@@ -121,6 +121,7 @@ checkpoint exactly (Q4 resolution in `03-idle-loop.md`).
 
 ## Changelog
 
+- 2026-12-13 — docs/27: combat morale (nerve); a broken squad retreats, a wipe only when every fighter fell.
 - 2026-12-13 — v1 slice specified and implemented by docs/26 (approved): squad + fodder, generated dungeon by depth, auto-combat, retreat contingencies, resource loot, deaths, wipe.
 - 2026-12-13 — Follower slot cap set in docs/23 §6 (user-approved): by hero rank, 1 at Marked, +1 per 2 ranks; lands with the run system.
 - 2026-12-12 — Term rename (user-approved, docs/12 OQ-2): "high-rank follower" → "earned follower"; rules unchanged.

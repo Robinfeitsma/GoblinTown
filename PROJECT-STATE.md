@@ -139,12 +139,14 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    pause offline; RunSim with its own clock, away roster, auto-route,
    front/back rows, five kits, retreat, resource loot, deaths, wipe via
    refound(wipe), marks on promotion, R-key run panel, save v14; 327
-   tests). Notes 1–11 await approval; note 2 needs a balance decision
-   (shielded hero → wipes common). Probe: `GT_RUNPROBE=1 ./gradlew
+   tests; notes approved via docs/27 OQ-8). Probe: `GT_RUNPROBE=1 ./gradlew
    :sim:test --tests 'dev.goblintown.sim.RunSmokeProbe' -i --rerun`.
-   **RESUME HERE: docs/27 combat morale (nerve) DRAFTED 2026-12-13** (user
-   request: moves, debuffs and kills cost morale, retreats by rank);
-   §3a species steadiness + light (user); OQ-1–11 open; OQ-8 folds docs/26 note 2 into it. Then world generation / strata
+   **docs/27 combat morale (nerve) APPROVED and implemented 2026-12-13**
+   (breaking points by tier + species steadiness, light drift per
+   species, hits/falls/moves/debuffs/kills, leader kits, shaken, broken
+   squad retreats, wipe only when all fell; save v15; 336 tests). Notes
+   1–10 await approval.
+   **RESUME HERE:** docs/27 notes, then world generation / strata
    (moving up needs extra conditions, user), gear doc, followers.
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab, the hall's Recruit goblin/orc/troll
@@ -162,8 +164,9 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   implementation notes 1–5 approved; docs/25 endgame drafted, approved,
   step A implemented (boons, horde defence, save v12, 283 tests); step B
   stay migration implemented (save v13); docs/26 run system v1 drafted,
-  approved (runs pause offline) and implemented (save v14, 327 tests).
-
+  approved (runs pause offline) and implemented (save v14, 327 tests).; docs/26 implemented (save v14);
+  docs/27 combat morale drafted (with species light/steadiness), approved
+  and implemented (save v15, 336 tests).
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
   morale, leader-group food order, hunting/retrain) and docs/21 personnel

@@ -1,7 +1,7 @@
 ---
 title: Natural Forces
 status: approved
-updated: 2026-12-12
+updated: 2026-12-13
 placeholders: true
 supersedes:
 ---
@@ -240,6 +240,7 @@ part of the per-character saved state and follow its determinism rules.
 
 ## Changelog
 
+- 2026-12-13 — docs/27 approved and implemented: light moves combat nerve in runs, per species (runs.json `nerve.species`).
 - 2026-12-13 — docs/27 (draft) proposes light also moving combat nerve in runs, per species.
 - 2026-12-12 — Direct binding by the hero's matching class (docs/17, user-approved).
 - 2026-12-12 — **Approved**; docs/14, docs/13 and the glossary updated per OQ-6.

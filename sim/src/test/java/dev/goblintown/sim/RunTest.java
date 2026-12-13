@@ -117,7 +117,8 @@ class RunTest {
 
     @Test
     void aWipeDestroysTheTownAndTheHeroWalksOn() {
-        SimEngine e = withHoard(town(5, 8, null), 1_000);
+        // docs/27 §7: a wipe needs someone who holds; a lone Banner-bearer never breaks
+        SimEngine e = withHoard(withClass(town(5, 8, null), "m-000002", "goblin", "banner-bearer", 1), 1_000);
         e.execute(new Command.LaunchRun(5, List.of("m-000002"), 0, 0, null));
         e.finishRunNow();
         GameState s = e.snapshot();
@@ -187,6 +188,116 @@ class RunTest {
             hashes[run] = SaveCodec.stateHash(e.snapshot());
         }
         assertThat(hashes[1]).isEqualTo(hashes[0]);
+    }
+
+    // ------------------------------------------------------------ docs/27 nerve
+
+    @Test
+    void breakingPointsFollowRankTierAndSpecies() {
+        People people = TestSupport.people();
+        Runs runs = people.runs();
+        Runs.Stats s = people.species("goblin").combat();
+        // B2 45 + goblin +5; B5 15 + orc 0; B1 60 + troll −5; fodder 60 + 5; B7 and the hero never
+        assertThat(RunSim.breakingPoint(runs, people, unit(runs, s, "goblin", "member", 3))).isEqualTo(50);
+        assertThat(RunSim.breakingPoint(runs, people, unit(runs, s, "orc", "member", 10))).isEqualTo(15);
+        assertThat(RunSim.breakingPoint(runs, people, unit(runs, s, "troll", "member", 1))).isEqualTo(55);
+        assertThat(RunSim.breakingPoint(runs, people, unit(runs, s, "goblin", "fodder", 1))).isEqualTo(65);
+        assertThat(RunSim.breakingPoint(runs, people, unit(runs, s, "dwarf", "enemy", 4))).isEqualTo(35);
+        assertThat(RunSim.breakingPoint(runs, people, unit(runs, s, "goblin", "member", 13))).isEqualTo(-1);
+        assertThat(RunSim.breakingPoint(runs, people, unit(runs, s, "goblin", "hero", 1))).isEqualTo(-1);
+    }
+
+    @Test
+    void darknessSteadiesDeepkinAndLightSteadiesHighfolk() {
+        Runs runs = TestSupport.people().runs();
+        assertThat(runs.speciesNerve("goblin").light("dark")).isEqualTo(2);
+        assertThat(runs.speciesNerve("goblin").light("sunlight")).isEqualTo(-2);
+        assertThat(runs.speciesNerve("troll").light("sunlight")).isEqualTo(-4);
+        assertThat(runs.speciesNerve("human").light("dark")).isEqualTo(-2);
+        assertThat(runs.speciesNerve("dwarf").light("dark")).isEqualTo(-1);
+        // zone light (docs/27 §3a v1): dim where Highfolk hold it or at a beacon
+        assertThat(RunSim.zoneLight(runs, "encounter", List.of(new RunState.Foe("cave-rat", 1)))).isEqualTo("dark");
+        assertThat(RunSim.zoneLight(runs, "encounter",
+                List.of(new RunState.Foe("cave-rat", 1), new RunState.Foe("dwarf", 1)))).isEqualTo("dim");
+        assertThat(RunSim.zoneLight(runs, "beacon", List.of())).isEqualTo("dim");
+        assertThat(RunSim.zoneLight(runs, "room", List.of())).isEqualTo("dark");
+    }
+
+    @Test
+    void aBrokenSquadRetreatsAndTheFledComeHomeWithPartialRenown() {
+        int found = 0;
+        for (long seed = 1; seed <= 30 && found < 3; seed++) {
+            SimEngine e = reseed(town(5, 0, null), seed);
+            e.execute(new Command.LaunchRun(4, SQUAD, 0, 0, null));
+            List<String> fled = new ArrayList<>();
+            while (e.run() != null) {
+                for (RunState.Unit u : e.snapshot().run().squad()) {
+                    if (u.fled() && !fled.contains(u.id())) {
+                        fled.add(u.id());
+                    }
+                }
+                e.advanceRun(1);
+            }
+            if (fled.isEmpty()) {
+                continue;
+            }
+            found++;
+            GameState s = e.snapshot();
+            assertThat(last(s, SimEvent.RunEnded.class).outcome()).isNotEqualTo("wipe");
+            for (String id : fled) {
+                Member m = s.members().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
+                assertThat(m.renown()).as(id).isGreaterThanOrEqualTo(Fixed.fromUnits(3));
+            }
+        }
+        assertThat(found).as("seeds with a broken squad member").isGreaterThan(0);
+    }
+
+    @Test
+    void aV14RunLoadsWithFullNerveAndLitBeacons() throws Exception {
+        SimEngine a = town(5, 0, null);
+        a.execute(new Command.LaunchRun(2, SQUAD, 0, null, null));
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        com.fasterxml.jackson.databind.node.ObjectNode root = (com.fasterxml.jackson.databind.node.ObjectNode)
+                mapper.readTree(SaveCodec.toCanonicalJson(a.snapshot()));
+        root.put("version", 14);
+        com.fasterxml.jackson.databind.node.ObjectNode run =
+                (com.fasterxml.jackson.databind.node.ObjectNode) root.get("state").get("run");
+        for (com.fasterxml.jackson.databind.JsonNode u : run.withArray("squad")) {
+            ((com.fasterxml.jackson.databind.node.ObjectNode) u).remove(List.of("nerve", "fled", "fear", "actions",
+                    "leader", "move"));
+        }
+        for (com.fasterxml.jackson.databind.JsonNode z : run.withArray("zones")) {
+            ((com.fasterxml.jackson.databind.node.ObjectNode) z).remove("light");
+        }
+        RunState loaded = SaveCodec.fromCanonicalJson(mapper.writeValueAsString(root)).state().run();
+        assertThat(loaded.squad()).allSatisfy(u -> assertThat(u.nerve()).isEqualTo(100));
+        assertThat(loaded.zones()).allSatisfy(z -> assertThat(z.light())
+                .isEqualTo("beacon".equals(z.type()) ? "dim" : "dark"));
+    }
+
+    private static RunState.Unit unit(Runs runs, Runs.Stats s, String species, String kind, int rank) {
+        return RunSim.unit(runs, "x", "x", species, kind, rank, null, s, 100, 100, 0, 0, 0);
+    }
+
+    private static SimEngine reseed(SimEngine e, long seed) {
+        GameState s = e.snapshot();
+        GameState t = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(), s.roleLevel(), seed,
+                s.events(), s.buildings(), s.builderAssignments(), s.helperAssignments(), s.nextBuildingSerial(),
+                s.members(), s.nextMemberSerial(), null, null, null, null, null, s.horde(), 0L, null);
+        return new SimEngine(TestSupport.balance(), TestSupport.buildings(), TestSupport.people(), t);
+    }
+
+    private static SimEngine withClass(SimEngine e, String id, String species, String classId, int rank) {
+        GameState s = e.snapshot();
+        List<Member> list = new ArrayList<>();
+        for (Member m : s.members()) {
+            list.add(!m.id().equals(id) ? m : new Member(m.id(), m.name(), species, classId, null, rank, 0L,
+                    List.of(), null, null, null, m.homeId(), m.alignment(), null, 0L, false));
+        }
+        GameState t = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(), s.roleLevel(),
+                s.rngState(), s.events(), s.buildings(), s.builderAssignments(), s.helperAssignments(),
+                s.nextBuildingSerial(), list, s.nextMemberSerial(), null, null, null, null, null, s.horde(), 0L, null);
+        return new SimEngine(TestSupport.balance(), TestSupport.buildings(), TestSupport.people(), t);
     }
 
     // ------------------------------------------------------------ helpers
