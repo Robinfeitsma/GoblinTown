@@ -243,12 +243,30 @@ are kept.
 |---|---|---|
 | U0 | **Settlements taken** (§4), so the gate is found | user: several towns and several raids before the gate (always on) |
 | U1 | **The gate is taken** (§4b) | the way up is a place you must hold; recommended |
-| U2 | **Climb toll**: hoard ≥ 20 000 × target stratum points, paid on leaving | the hoard has a purpose beyond boons |
+| U2 | **Ascent Camp** built (below), the toll as a building | user, 2026-12-13 |
 | U3 | **Horde**: at least 10 × target stratum in the horde | the tribe needs numbers to hold a harder stratum |
 | U4 | **Hero rank** ≥ target stratum + 2 | the hero must have grown |
 | U5 | **Conquest**: N rival sites of the stratum beaten | needs the sites layer (later); not v1 |
 
-Proposal: **U1 + U2**. U1 ties the climb to runs, U2 gives the hoard a
+**Toll = a building (user, 2026-12-13).** U2 is not a hoard payment. It
+is the **Ascent Camp**: a unique building the town must complete before
+migrating up. It is the climbing gear, ropes, lifts and supply train for
+the next stratum. Its cost is paid in refined goods (docs/29), so a town
+must refine before it can climb. It falls with the town at the founding,
+so every climb pays it again.
+
+| Climb to | Needs tier | Ascent Camp cost `PLACEHOLDER` (docs/29 goods) | Progress |
+|---|---|---|---|
+| 2 | 5 | metal 40, leather 20, wood 400 | 20 000 |
+| 3 | 5 | metal 80, leather 40, tools 10 | 30 000 |
+| 4 | 5 | metal 120, tools 25, glowstone 10 | 40 000 |
+| 5 | 5 | metal 180, tools 40, glowstone 25 | 50 000 |
+| 6 | 5 | metal 250, tools 60, glowstone 40, leather 60 | 60 000 |
+
+Build order: it can be built once the gate is **taken**.
+
+Up therefore needs **U0 + U1 + U2**. The old U2 (a hoard toll) is
+dropped. Earlier proposal: **U1 + U2**. U1 ties the climb to runs, U2 gives the hoard a
 sink. The Migrate panel lists every condition with a check mark.
 
 ### 6. Seeds and state
@@ -327,9 +345,11 @@ gameplay may need more focus to carry this. OQ-8, OQ-9, OQ-10 yes.
 
 Still open:
 
-- **OQ-4b:** besides U0 (settlements → gate found) and U1 (gate taken),
-  add U2 (the climb toll) or nothing more?
-- **OQ-11 (order of work):** write the **materials and refining** doc
+- ~~OQ-4b~~ answered (user, 2026-12-13): the toll is **a specific
+  building**, the Ascent Camp (§5, U2).
+- ~~OQ-11~~ answered (user): write materials and refining now
+  ([docs/29](29-materials-refining.md)).
+- **OQ-11 (was):** write the **materials and refining** doc
   (raw and refined goods, refining buildings, stratum richness) first,
   then implement docs/28 and that doc together? Or implement docs/28 now
   with food, wood and stone loot and add the goods later?
@@ -366,3 +386,6 @@ The original questions:
   high), no flat town output; §4 settlements, with the gate hidden until
   enough are taken; every founding reseeds; deeper strata later as
   endgame. OQ-4b and OQ-11 opened.
+- 2026-12-13 — OQ-4b: the toll is a building, the Ascent Camp, paid in
+  refined goods (user); OQ-11: the materials and refining doc comes now
+  (docs/29).
