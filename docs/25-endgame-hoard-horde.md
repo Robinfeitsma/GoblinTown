@@ -201,7 +201,28 @@ starting caps plus a vanguard of up to 5; OQ-8 step A now, step B next.
 5. The CLI gains `--buy-boon id` and prints a `horde … hoard … boons …`
    line once any of them exist; the report has a row per boon bought.
 
+## Step B — "stay" migration (open, 2026-12-13)
+
+User, 2026-12-13: step B is the **stay** form of migration (docs/05):
+the tribe gives up its town and re-founds in the same stratum. Moving
+**up** a stratum will need extra conditions on top of this; those come
+with world generation, in a later doc.
+
+Proposed, awaiting the user:
+
+- **B-1 (town members):** a migration kills no one (docs/16's 50 % roll
+  is for wipes). Every member scatters and comes back first, into free
+  home slots of the new town, keeping rank and class.
+- **B-2 (what resets):** buildings, stores, roles and their levels, tier,
+  deserters and countdowns reset. The hero keeps class, rank, renown and
+  marks. Boons stay; the event log and the game clock carry on.
+- **B-3 (when):** from town tier 5, with a confirmation.
+- **B-4 (scope):** step B also builds docs/16's scattered pool, so a wipe
+  can use it later.
+
 ## Changelog
+- 2026-12-13 — Step B scoped to the stay migration (user); moving up needs
+  extra conditions, later. B-1–B-4 proposed.
 
 - 2026-12-13 — OQ-1–OQ-8 resolved (user); approved; step A implemented
   (boons, horde defence, save v12); notes 1–5 await approval.
