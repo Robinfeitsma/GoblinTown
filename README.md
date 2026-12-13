@@ -38,6 +38,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/22-town-tiers.md`](docs/22-town-tiers.md) | approved | Town tiers 2–5: hall steps (costs, requirements), unlocks per tier (house, mansion, step-3 workplaces and stores), tier + building gating, pacing targets |
 | [`docs/23-orcs-trolls-recruitment.md`](docs/23-orcs-trolls-recruitment.md) | approved | Orc and troll homes (draw wanderers, enable hall recruitment ×3/×8), species production bonuses, war-boss/warband rename, run follower slots by hero rank |
 | [`docs/24-balance-pass.md`](docs/24-balance-pass.md) | approved | Balance pass: pacing probe results, hour-scale tier targets, town-wide joining slowdown by size, member cap 60, overflow into the horde (members) and hoard (material); endgame next |
+| [`docs/25-endgame-hoard-horde.md`](docs/25-endgame-hoard-horde.md) | draft | Endgame: boons bought with the hoard (permanent tribe upgrades), horde defence, fodder troops on runs, migration/wipe carry and the next founding's head start (vanguard, supply cache) |
 
 ### Archive
 

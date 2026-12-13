@@ -215,6 +215,7 @@ the town's whole production, about 40 k an hour.
 
 ## Changelog
 
+- 2026-12-13 — Implementation notes 1–5 approved (user).
 - 2026-12-13 — OQ-7–OQ-9 resolved (user); approved; implemented (save
   v11). Clarified that a wanderer countdown stops when no slot is free;
   probe results recorded.
