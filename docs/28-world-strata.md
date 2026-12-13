@@ -1,19 +1,22 @@
 ---
-title: World Generation v1 — Strata, the Passage Up and Moving Between Strata
+title: World Generation v1 — Strata, Gates and Moving Between Strata
 status: draft
 updated: 2026-12-13
 placeholders: true
 supersedes:
 ---
 
-# World Generation v1 — Strata, the Passage Up and Moving Between Strata
+# World Generation v1 — Strata, Gates and Moving Between Strata
 
 ## Summary
 
 The tribe lives in one **stratum** at a time, starting in the lowest one.
 Version 1 adds an authored ladder of six strata. Each has its own seed,
 enemy mix, run difficulty and loot, and the stratum shapes every run's
-dungeon. Migration (docs/25 step B, today "stay" only) gains **up** and
+dungeon. The way up is a physical place: every stratum has a **gate**, a
+fortified city or lair built over the shaft, stair or root-way to the next
+stratum. The tribe wears its garrison down with gate raids and takes the
+gate. Migration (docs/25 step B, today "stay" only) gains **up** and
 **down**. Moving up needs extra conditions on top of the stay rules; this
 doc proposes a set for the user to choose from. The surface, NG+, endless
 depths, the town map and conquest of settlements stay out of scope.
@@ -34,7 +37,9 @@ depths, the town map and conquest of settlements stay out of scope.
 |---|---|---|
 | The game starts | the tribe is in stratum 1 with a fresh seed | town panel: "Stratum 1 — the Floor" |
 | The player launches a run | the dungeon uses the stratum's enemy mix, rank offset and loot | run panel shows "Stratum 2 · depth 3"; harder foes higher up |
-| A run wins the stratum's **gatekeeper** fight (§4) | the passage up is found | run report: "the passage up is found"; Migrate offers "up" |
+| The player launches a **gate raid** (§4) | a run against the stratum's gate; every defender killed lowers its garrison | run report: "Gnarltooth's garrison: 31 → 24" |
+| The garrison regrows over time (also offline) | garrison +N per hour up to full | town panel: gate line "garrison 24 / 40" |
+| A gate raid kills the last defenders | the gate is **taken**: the way up is open | run report: "Gnarltooth falls — the way up is open"; Migrate offers "up" |
 | The player migrates **up** with every condition met | town reset as stay migration; stratum +1, new seed | founding report: "the tribe climbs to stratum 3 — Blind Warrens" |
 | The player migrates **down** | town reset; stratum −1, new seed | "the tribe descends to stratum 1" |
 | An up condition is missing | migration up refused | Migrate panel: a checklist with the missing items |
@@ -110,14 +115,71 @@ New enemies (base stats at rank 100 %, `PLACEHOLDER`):
 
 Human and elf zones are dim (docs/27 §3a: Highfolk carry light).
 
-### 4. The gatekeeper and the passage up
+### 4. The gate: a place, not a boss (user, 2026-12-13)
 
-- A stratum's **gatekeeper** is the boss of a depth-5 run in that stratum.
-  Winning it marks the **passage up** as found for this stratum.
-- The passage stays found through a wipe. The tribe stays in the stratum
-  and knows the way (OQ-6). Moving to another stratum clears it.
-- Stratum 6's passage leads to the surface. It is found and shown, but
-  moving up from 6 waits for the surface doc.
+Every stratum has one **gate**: a fortified site that sits on the
+physical way up (a shaft, stair, root-way or bridge). Its people hold
+the way. Names and themes are `PLACEHOLDER`:
+
+| Stratum | Gate | Held by | The way up |
+|---|---|---|---|
+| 1 the Floor | the Brood Shaft | giant spiders (a lair, the Brood Mother) | a web-choked shaft |
+| 2 Elder Halls | the Warded Door | elderthing wardens (beast row in v1) | a sealed ruin stair |
+| 3 Blind Warrens | Gnarltooth | a rival goblin city | a tunnel city over a chimney |
+| 4 Ore Veins | Ironmaw | an orc stronghold | a mine lift |
+| 5 Root Caverns | the Rootbridge | a troll toll-hold | a bridge into the root-ways |
+| 6 the Threshold | Stonegate | a dwarf hold with human traders | the great stair to the surface |
+
+**Garrison.** A gate has a garrison of defenders, counted in heads:
+
+| Stratum | Garrison (full) | Defender ranks | Regrowth |
+|---|---|---|---|
+| 1 | 20 | 3–4 | 2 per hour |
+| 2 | 25 | 4–5 | 2 per hour |
+| 3 | 30 | 5–6 | 3 per hour |
+| 4 | 35 | 6–7 | 3 per hour |
+| 5 | 40 | 7–8 | 4 per hour |
+| 6 | 45 | 8–9 | 4 per hour |
+
+All `PLACEHOLDER`. Ranks get the §2 offset on top. Regrowth is a
+closed form in town ticks, so it runs offline too and stays catch-up
+exact.
+
+**Gate raid.** A run with the target **gate** instead of a depth:
+
+- The dungeon is the approach: depth-5 layers, with the boss layer
+  replaced by **the gate**.
+- At the gate the squad fights the defenders in **waves** of up to 6
+  `PLACEHOLDER`, drawn from the garrison, until the garrison is gone or
+  the squad breaks, retreats or falls.
+- Every defender **killed** lowers the garrison for good. A defender that
+  **breaks** (docs/27) flees back inside and still counts.
+- The gate's own lights make its zone **dim** when Highfolk hold it.
+
+**Outcomes:**
+
+- **The gate falls** (garrison reaches 0): the run is a success, the gate
+  is **taken** and the way up is open. Run loot ×3 `PLACEHOLDER` (the
+  gate's stores).
+- **Retreat or break:** partial, as docs/26/27. The garrison keeps its
+  losses and regrows from there.
+- **Wipe:** as docs/26 §7.
+
+**After the gate is taken:**
+
+- The way up stays open; nothing regrows. A wipe keeps it: the tribe
+  re-founds in the same stratum and knows the way (OQ-6).
+- Moving to another stratum leaves the gate behind. A revisited stratum
+  has a new seed and a full garrison (OQ-7).
+- Gate survivors join when the holders are orcs or trolls: 25 % of the
+  defenders that broke join the tribe, ranks kept, under docs/13's
+  conquest route (OQ-9).
+- Stratum 6's Stonegate opens the great stair. Moving up from 6 waits
+  for the surface doc.
+
+This is docs/05 V2's "large settlement" in its first, map-less form:
+raids weaken it, and the last raid takes it. Expansion of the warren
+toward the site comes with the town map.
 
 ### 5. Moving between strata (OQ-4, OQ-5)
 
@@ -136,7 +198,7 @@ are kept.
 
 | Id | Condition | Why |
 |---|---|---|
-| U1 | **Passage found** (§4): the gatekeeper beaten in this stratum | the climb is earned in a run; recommended |
+| U1 | **The gate is taken** (§4) | the way up is a place you must hold; recommended |
 | U2 | **Climb toll**: hoard ≥ 20 000 × target stratum points, paid on leaving | the hoard has a purpose beyond boons |
 | U3 | **Horde**: at least 10 × target stratum in the horde | the tribe needs numbers to hold a harder stratum |
 | U4 | **Hero rank** ≥ target stratum + 2 | the hero must have grown |
@@ -150,7 +212,8 @@ sink. The Migrate panel lists every condition with a check mark.
 - `GameState.world` holds:
   - `stratum` (1–6);
   - `seed` (drawn from the sim RNG at each founding);
-  - `passageFound` (boolean);
+  - `gate` (garrison left, the town tick of its last count, taken
+    true/false);
   - `visited` (the strata reached so far, for reports and later
     revisit costs).
 - A run's dungeon seed mixes the stratum seed with the sim RNG, so the
@@ -162,16 +225,21 @@ sink. The Migrate panel lists every condition with a check mark.
 
 - **Town panel:** the stratum line, and Migrate with up, stay and down
   plus the condition checklist.
-- **Run panel:** "Stratum n · depth d". After the gatekeeper is won:
-  "Passage up found".
-- **CLI:** `--migrate stay|up|down` (bare `--migrate` = stay); the status
-  line shows the stratum.
+- **Run panel:** "Stratum n · depth d", and a **Gate** choice beside depths
+  1–5 that shows the garrison and "taken" once it falls.
+- **Town panel:** the gate line, "Gnarltooth — garrison 24 / 40, +3 per
+  hour".
+- **CLI:** `--migrate stay|up|down` (bare `--migrate` = stay) and
+  `--launch-run gate,squad=…`; the status line shows the stratum and the
+  garrison.
 
 ### Data
 
 - `data/strata.json`: strata (number, band, name, rank offset, loot
-  percent, output percent, enemy weights), the up conditions picked in
-  OQ-4 with their numbers, and the gatekeeper depth.
+  percent, output percent, enemy weights), the gate per stratum (name,
+  holder enemies, garrison, defender ranks, regrowth, wave size, loot
+  times, join percent), and the up conditions picked in OQ-4 with their
+  numbers.
 - `data/enemies.json`: the four new enemies. Their per-stratum weights
   move to strata.json; the old `weight` stays as a fallback.
 
@@ -181,11 +249,15 @@ sink. The Migrate panel lists every condition with a check mark.
 - **A run out:** migration refused, as today.
 - **Down from stratum 1 / up from stratum 6:** refused ("no stratum below",
   "the surface waits").
-- **A wipe:** same stratum, same seed, passage kept (OQ-6).
+- **A wipe:** same stratum, same seed; a taken gate stays taken, and an
+  untaken garrison keeps its losses (OQ-6).
+- **A gate raid while the gate is taken:** refused ("the gate is
+  already yours").
+- **Regrowth at full:** stays at full; the count is capped.
 - **Revisiting a stratum:** a new seed (docs/05 V4). No revisit discount
   in v1 (OQ-7).
-- **Rank caps:** stratum 6 depth 5 bosses are rank 12, so the docs/26
-  validation (boss ≤ 15) holds.
+- **Rank caps:** stratum 6 depth-5 bosses are rank 12 and its gate
+  defenders ranks 13–14, so ranks stay ≤ 15.
 
 ## Out of scope
 
@@ -204,9 +276,13 @@ V2), natural creatures (docs/15), and revisit costs.
 - **OQ-4 (up conditions):** which of U1–U4 (proposal U1 + U2), and their
   numbers?
 - **OQ-5 (down):** down needs only the stay conditions?
-- **OQ-6 (passage):** found by a depth-5 run win, kept through a wipe,
-  cleared by moving?
+- **OQ-6 (gates):** a gate per stratum as in §4, with a garrison worn
+  down by gate raids, regrowth over time (also offline), defenders in
+  waves, taken when the garrison reaches 0, and kept through a wipe?
 - **OQ-7 (revisits):** a new seed and no discount in v1?
+- **OQ-9 (gate survivors):** 25 % of the broken orc or troll defenders
+  join the tribe when their gate falls?
+- **OQ-10 (gate names and holders):** the six gates in §4?
 - **OQ-8 (enemies):** the four new enemies and the stratum weight table in
   §3?
 
@@ -214,3 +290,6 @@ V2), natural creatures (docs/15), and revisit costs.
 
 - 2026-12-13 — Initial draft (user: continue with the world generation
   doc; moving up needs extra conditions); OQ-1–OQ-8 opened.
+- 2026-12-13 — The gatekeeper boss becomes a **gate**: a fortified place
+  over the physical way up, with a garrison worn down by gate raids (user);
+  §4 rewritten, U1 = the gate is taken; OQ-6 reworded, OQ-9–OQ-10 opened.
