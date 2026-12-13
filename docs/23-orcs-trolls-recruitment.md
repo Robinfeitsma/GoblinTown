@@ -187,7 +187,7 @@ members. docs/09 OQ-5 (no count limit on basic buildings) stays.
 - **Wipe:** species homes go with the town; scattered orcs and trolls
   return through free slots their species may use.
 
-### Implementation notes (2026-12-13, await approval)
+### Implementation notes (approved 2026-12-13)
 
 Landed 2026-12-13 (save v10, 262 tests green). Choices the doc did not fix:
 
@@ -252,6 +252,7 @@ Tarnok, Wumbrol.
 
 ## Changelog
 
+- 2026-12-13 — Implementation notes 1, 3–8 approved (note 2 as revised).
 - 2026-12-13 — User: orcs and trolls cannot live in goblin homes; troll
   2-slot rule dropped; homeless orcs/trolls wait for a slot of their own
   species (note 2 revised).
