@@ -243,6 +243,7 @@ Implementation notes (step B, 2026-12-13):
 
 ## Changelog
 
+- 2026-12-13 — Step B implementation notes 1–6 approved (user).
 - 2026-12-13 — Step A notes 1–5 and B-1–B-4 approved (user); step B
   implemented (save v13); step B notes 1–6 await approval.
 - 2026-12-13 — Step B scoped to the stay migration (user); moving up needs

@@ -133,10 +133,13 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    fodder (runs), migration 100 % / wipe 50 % carry, head start (cache +
    vanguard 5). **Step A DONE** (boons + horde defence, save v12; notes
    approved). **Step B DONE** (stay migration from tier 5, scattered pool,
-   supply cache, vanguard; save v13; notes 1–6 await approval). Moving
+   supply cache, vanguard; save v13; notes 1–6 approved). Moving
    *up* a stratum needs extra conditions (user) — with world generation.
-   **RESUME HERE:** next is world-gen / run system (combat morale ±10 %,
-   marks, wounds/rest, fodder, the wipe carry of docs/25 §5).
+   **RESUME HERE: docs/26 run system v1 DRAFTED 2026-12-13** — squad ≤ 6
+   + fodder ≤ 10, depth 1–5 generated dungeon, auto-route, front/back
+   rows, five class kits, retreat contingencies, resource loot, deaths,
+   wipe via the migration reset, run clock advanced only live (pauses
+   offline), save v14. OQ-1–11 open. Then world generation.
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab, the hall's Recruit goblin/orc/troll
    buttons, the members/horde/hoard line, the boon rows and the Migrate
@@ -152,7 +155,7 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   (save v11, 272 tests; probe tier 5 at 6h23, cap 60 at ≈ 7 h);
   implementation notes 1–5 approved; docs/25 endgame drafted, approved,
   step A implemented (boons, horde defence, save v12, 283 tests); step B
-  stay migration implemented (save v13).
+  stay migration implemented (save v13); docs/26 run system v1 drafted.
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
