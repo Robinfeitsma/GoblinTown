@@ -73,7 +73,9 @@ class RanksTest {
         assertThat(s.members().get(2).rank()).isEqualTo(1);       // idle: no renown
         assertThat(s.members().get(2).renown()).isZero();
         assertThat(s.events()).filteredOn(e -> e instanceof SimEvent.CharacterPromoted)
-                .containsExactly(new SimEvent.CharacterPromoted(crossing, "m-000002", "G1", 2, "Rabble"));
+                .containsExactly(new SimEvent.CharacterPromoted(crossing, "m-000002", "G1", 2, "Rabble", "quick"));
+        // docs/26 §6: each promotion draws one mark from the pool (seeded)
+        assertThat(s.members().get(1).marks()).containsExactly("quick");
         // from the next tick on it gathers at Rabble's 92 % (wood is full
         // after 10 h: measure on a copy with an empty stockpile)
         Map<String, Long> empty = new java.util.LinkedHashMap<>(s.stockpile());

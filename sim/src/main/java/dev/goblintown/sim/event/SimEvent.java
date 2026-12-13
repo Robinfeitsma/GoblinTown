@@ -27,6 +27,15 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.HordeJoined.class),
         @JsonSubTypes.Type(SimEvent.BoonBought.class),
         @JsonSubTypes.Type(SimEvent.TownMigrated.class),
+        @JsonSubTypes.Type(SimEvent.RunLaunched.class),
+        @JsonSubTypes.Type(SimEvent.RunEnded.class),
+        @JsonSubTypes.Type(SimEvent.MemberDied.class),
+        @JsonSubTypes.Type(SimEvent.TownWiped.class),
+        @JsonSubTypes.Type(SimEvent.RunZoneEntered.class),
+        @JsonSubTypes.Type(SimEvent.RunFightWon.class),
+        @JsonSubTypes.Type(SimEvent.RunUnitFell.class),
+        @JsonSubTypes.Type(SimEvent.RunLootFound.class),
+        @JsonSubTypes.Type(SimEvent.RunBeaconRest.class),
         @JsonSubTypes.Type(SimEvent.MembersHungry.class)
 })
 public sealed interface SimEvent {
@@ -78,8 +87,12 @@ public sealed interface SimEvent {
     /** A member's renown reached the next rank's threshold at {@code tick}
      *  (docs/12: the town-work trickle promotes at the crossing tick, also
      *  offline). Marks arrive with the run system. */
-    record CharacterPromoted(long tick, String memberId, String name, int rank, String rankName)
-            implements SimEvent {
+    record CharacterPromoted(long tick, String memberId, String name, int rank, String rankName,
+                             String mark) implements SimEvent {
+        /** Without a mark (no mark pool, docs/12 before docs/26). */
+        public CharacterPromoted(long tick, String memberId, String name, int rank, String rankName) {
+            this(tick, memberId, name, rank, rankName, null);
+        }
     }
 
     /** A member's hourly desertion roll hit at {@code tick} (docs/17): it
@@ -91,6 +104,51 @@ public sealed interface SimEvent {
      *  the town: {@code route} is {@link #ROUTE_HOME} (a wanderer),
      *  {@link #ROUTE_HALL} (a recruit) or {@link #ROUTE_BIRTH}. */
     record HordeJoined(long tick, String species, String route) implements SimEvent {
+    }
+
+    // ---------------------------------------------------------------
+    // docs/26 runs. Town-timeline events (command-time, live play only):
+    // ---------------------------------------------------------------
+
+    /** A run left the town: hero, {@code squad} members, {@code fodder}. */
+    record RunLaunched(long tick, int depth, int squad, int fodder) implements SimEvent {
+    }
+
+    /** A run came to its end: {@code outcome} success / partial / wipe;
+     *  {@code lootUnits} delivered (0 unless success), {@code died}
+     *  members lost, {@code fodderLost} horde members lost. */
+    record RunEnded(long tick, String outcome, long lootUnits, int died, int fodderLost) implements SimEvent {
+    }
+
+    /** A member died (docs/16): {@code cause} run (fell in a run) or wipe
+     *  (killed off screen when the town fell). */
+    record MemberDied(long tick, String memberId, String name, String cause) implements SimEvent {
+    }
+
+    /** A failed run destroyed the town (docs/02 L4, docs/26 §7). */
+    record TownWiped(long tick, int killed, int scattered, long cacheUnits, int vanguard) implements SimEvent {
+    }
+
+    // Run-log events (tick = the run's own clock; kept in the run state):
+
+    /** The run entered zone {@code zone} of type {@code type}. */
+    record RunZoneEntered(long tick, int zone, String zoneType, int foes) implements SimEvent {
+    }
+
+    /** The squad won the fight in {@code zone}; {@code fled} enemies ran. */
+    record RunFightWon(long tick, int zone, int fled) implements SimEvent {
+    }
+
+    /** A unit fell: {@code kind} hero / member / fodder / enemy. */
+    record RunUnitFell(long tick, String unitId, String name, String kind) implements SimEvent {
+    }
+
+    /** Loot was found: {@code units} whole units, carried until success. */
+    record RunLootFound(long tick, int zone, long units) implements SimEvent {
+    }
+
+    /** The squad rested at a beacon (docs/04): {@code healed} health points. */
+    record RunBeaconRest(long tick, int zone, long healed) implements SimEvent {
     }
 
     /** The tribe gave up its town and re-founded in the same stratum

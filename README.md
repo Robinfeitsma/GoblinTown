@@ -39,7 +39,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/23-orcs-trolls-recruitment.md`](docs/23-orcs-trolls-recruitment.md) | approved | Orc and troll homes (draw wanderers, enable hall recruitment ×3/×8), species production bonuses, war-boss/warband rename, run follower slots by hero rank |
 | [`docs/24-balance-pass.md`](docs/24-balance-pass.md) | approved | Balance pass: pacing probe results, hour-scale tier targets, town-wide joining slowdown by size, member cap 60, overflow into the horde (members) and hoard (material); endgame next |
 | [`docs/25-endgame-hoard-horde.md`](docs/25-endgame-hoard-horde.md) | approved | Endgame: boons bought with the hoard (permanent tribe upgrades), horde defence, fodder troops on runs, migration/wipe carry and the next founding's head start (vanguard, supply cache) |
-| [`docs/26-run-system-v1.md`](docs/26-run-system-v1.md) | draft | Run system v1: squad + fodder, generated dungeon by depth, deterministic auto-combat with front/back rows and five class kits, retreat contingencies, loot, deaths, wipe via the migration reset; run clock pauses offline |
+| [`docs/26-run-system-v1.md`](docs/26-run-system-v1.md) | approved | Run system v1: squad + fodder, generated dungeon by depth, deterministic auto-combat with front/back rows and five class kits, retreat contingencies, loot, deaths, wipe via the migration reset; run clock pauses offline |
 
 ### Archive
 

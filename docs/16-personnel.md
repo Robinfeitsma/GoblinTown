@@ -322,6 +322,7 @@ did not fix:
 
 ## Changelog
 
+- 2026-12-13 — docs/26: members can die in runs (`MemberDied`); the wipe's off-screen death roll is implemented (`boons.wipeDeathPercent`).
 - 2026-12-13 — The scattered pool is implemented with the stay migration (docs/25 step B): a migration kills no one; scattered members return through the wanderer queue before new wanderers, and wait in the pool at the member cap.
 - 2026-12-13 — Wanderers now come one at a time per species, town-wide, slowed by town size, and the town caps at 60 members (docs/24 §3–§4, approved). The per-slot 3-min draw described here is the *base* wait of that queue.
 - 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.

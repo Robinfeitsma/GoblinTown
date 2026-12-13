@@ -69,7 +69,8 @@ public class GoblinTownGame extends Game {
         balance = Balance.fromJson(table("/economy.json"));
         buildings = Buildings.fromJson(table("/buildings.json"), balance);
         people = People.fromJson(table("/personnel.json"), table("/classes.json"),
-                table("/names.json"), table("/ranks.json"), balance, buildings);
+                table("/names.json"), table("/ranks.json"), balance, buildings)
+                .withRuns(table("/runs.json"), table("/enemies.json"), table("/marks.json"));
         Path savePath = savePathOverride != null ? savePathOverride
                 : Gdx.files.external(SAVE_FILE).file().toPath();
         session = GameSession.open(balance, buildings, people, savePath, System::currentTimeMillis,

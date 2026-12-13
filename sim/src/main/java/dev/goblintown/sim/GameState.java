@@ -72,6 +72,7 @@ import java.util.Map;
  * @param scattered          members scattered by a migration (docs/16 wipe
  *                           rules, docs/25 B-1), in scatter order; they
  *                           return first into free home slots
+ * @param run                the run out of town (docs/26), or {@code null}
  */
 public record GameState(
         long tick,
@@ -96,7 +97,8 @@ public record GameState(
         long hoard,
         Long birthWaitTicks,
         Map<String, Integer> boons,
-        List<Member> scattered) {
+        List<Member> scattered,
+        RunState run) {
 
     public GameState {
         boons = boons == null ? new LinkedHashMap<>() : boons;
@@ -106,6 +108,22 @@ public record GameState(
         // pre-v5 shapes and hand-built test states may omit helpers
         helperAssignments = helperAssignments == null ? new LinkedHashMap<>() : helperAssignments;
         deserters = deserters == null ? List.of() : List.copyOf(deserters);
+    }
+
+    /** Pre-docs/26 shape: no run out. */
+    public GameState(long tick, Map<String, Long> stockpile, Map<String, Integer> assignments,
+                     Map<String, Long> roleXp, Map<String, Integer> roleLevel, long rngState,
+                     List<SimEvent> events, List<Building> buildings,
+                     Map<String, Integer> builderAssignments,
+                     Map<String, Integer> helperAssignments, long nextBuildingSerial,
+                     List<Member> members, long nextMemberSerial, Long recruitDueTick,
+                     List<Member> deserters, Long highMoraleSince, String recruitSpecies,
+                     Map<String, Long> wandererDue, Map<String, Long> horde, long hoard,
+                     Long birthWaitTicks, Map<String, Integer> boons, List<Member> scattered) {
+        this(tick, stockpile, assignments, roleXp, roleLevel, rngState, events, buildings,
+                builderAssignments, helperAssignments, nextBuildingSerial, members, nextMemberSerial,
+                recruitDueTick, deserters, highMoraleSince, recruitSpecies, wandererDue, horde, hoard,
+                birthWaitTicks, boons, scattered, null);
     }
 
     /** Pre-docs/25-step-B shape: nobody scattered. */
@@ -223,6 +241,6 @@ public record GameState(
                 nextBuildingSerial, members == null ? null : new ArrayList<>(members),
                 nextMemberSerial, recruitDueTick, deserters, highMoraleSince, recruitSpecies,
                 new LinkedHashMap<>(wandererDue), new LinkedHashMap<>(horde), hoard, birthWaitTicks,
-                new LinkedHashMap<>(boons), new ArrayList<>(scattered));
+                new LinkedHashMap<>(boons), new ArrayList<>(scattered), run);
     }
 }

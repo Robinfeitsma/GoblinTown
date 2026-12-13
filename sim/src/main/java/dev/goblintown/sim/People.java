@@ -105,7 +105,14 @@ public final class People {
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record SpeciesDef(List<String> roles, int joinMultiplier,
-                             Map<String, Integer> workPercent, int buildPercent, int maintenancePercent) {
+                             Map<String, Integer> workPercent, int buildPercent, int maintenancePercent,
+                             Runs.Stats combat) {
+
+        public SpeciesDef(List<String> roles, int joinMultiplier, Map<String, Integer> workPercent,
+                          int buildPercent, int maintenancePercent) {
+            this(roles, joinMultiplier, workPercent, buildPercent, maintenancePercent, null);
+        }
+
         public SpeciesDef {
             roles = roles == null ? List.of() : List.copyOf(roles);
             workPercent = workPercent == null ? Map.of() : Map.copyOf(workPercent);
@@ -201,6 +208,28 @@ public final class People {
     }
 
     /** Role-only tables (synthetic tests): no joining, no rolls. */
+    private Runs runs = Runs.none();
+
+    /** docs/26: attaches the run tables (runs, enemies, marks); returns
+     *  this. Load-time only, like the other tables. */
+    public People withRuns(InputStream runsJson, InputStream enemiesJson, InputStream marksJson) {
+        this.runs = Runs.fromJson(runsJson, enemiesJson, marksJson);
+        for (Map.Entry<String, SpeciesDef> e : species.entrySet()) {
+            if (e.getValue().combat() == null) {
+                throw new IllegalArgumentException("species " + e.getKey() + ": no combat stats (docs/26)");
+            }
+        }
+        for (String cls : runs.classKits().keySet()) {
+            classDef(cls); // known classes only
+        }
+        return this;
+    }
+
+    /** docs/26: the run tables, or {@link Runs#none()}. */
+    public Runs runs() {
+        return runs;
+    }
+
     public static People none() {
         return new People(false, null, null, null, Map.of(), Map.of(), 0, List.of(), Map.of(), null);
     }

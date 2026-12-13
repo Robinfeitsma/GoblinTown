@@ -101,7 +101,7 @@ class HeadlessRunnerTest {
 
     private static People people(Balance balance, Buildings buildings) {
         return People.fromJson(table("/personnel.json"), table("/classes.json"), table("/names.json"), table("/ranks.json"),
-                balance, buildings);
+                balance, buildings).withRuns(table("/runs.json"), table("/enemies.json"), table("/marks.json"));
     }
 
     private static String[] args(String[] head, String... tail) {

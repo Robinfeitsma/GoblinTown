@@ -51,7 +51,7 @@ final class TownHudView implements com.badlogic.gdx.Screen {
     enum Tab { BUILD, SITES, TOWN }
 
     /** Which panel the right half shows (docs/21: one at a time). */
-    enum Mode { CONSTRUCTION, PERSONNEL }
+    enum Mode { CONSTRUCTION, PERSONNEL, RUN }
 
     enum PersonnelTab { MEMBERS, DESERTERS }
 
@@ -87,6 +87,12 @@ final class TownHudView implements com.badlogic.gdx.Screen {
     private PersonnelPanelModel.Filter filter = PersonnelPanelModel.Filter.ALL;
     private String expandedId;
     private PersonnelPanelModel personnel;
+    /** docs/26 run panel: the model and the player's launch choices. */
+    private RunPanelModel runModel;
+    private int runDepth = 1;
+    private final java.util.Set<String> runPicked = new java.util.TreeSet<>();
+    private int runFodder;
+    private int runRetreat = 30;
     private String structure = "";
     private float sinceRefresh = REFRESH_SECONDS;
     private float messageLeft;
@@ -187,6 +193,14 @@ final class TownHudView implements com.badlogic.gdx.Screen {
             }
         });
         top.add(people).padLeft(4);
+        TextButton runs = new TextButton("Run (R)", buttonStyle);
+        runs.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                toggle(Mode.RUN);
+            }
+        });
+        top.add(runs).padLeft(4);
         stage.addActor(top);
         syncSpeed();
 
@@ -219,6 +233,10 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                 }
                 if (keycode == Input.Keys.P) {
                     toggle(Mode.PERSONNEL);
+                    return true;
+                }
+                if (keycode == Input.Keys.R) {
+                    toggle(Mode.RUN);
                     return true;
                 }
                 if (keycode == Input.Keys.SPACE) {
@@ -256,6 +274,14 @@ final class TownHudView implements com.badlogic.gdx.Screen {
             for (Tab t : Tab.values()) {
                 tabs.add(choice(TownPanelModel.name(t.name().toLowerCase()), () -> tab == t, () -> tab = t))
                         .width(90).padRight(4);
+            }
+            return;
+        }
+        if (mode == Mode.RUN) { // docs/26: depth choice
+            tabs.add(new Label("depth", dimStyle)).padRight(4);
+            for (int d = 1; d <= 5; d++) {
+                int depth = d;
+                tabs.add(choice(String.valueOf(d), () -> runDepth == depth, () -> runDepth = depth)).width(32).padRight(2);
             }
             return;
         }
@@ -334,6 +360,9 @@ final class TownHudView implements com.badlogic.gdx.Screen {
      *  and enabled states in place. */
     private void refresh(boolean force) {
         model = TownPanelModel.of(session.engine(), balance, buildings, people);
+        if (mode == Mode.RUN) {
+            runModel = RunPanelModel.of(session.engine(), people, runDepth, runPicked, runFodder, runRetreat);
+        }
         if (mode == Mode.PERSONNEL) {
             personnel = PersonnelPanelModel.of(session.engine(), balance, buildings, people, sort, filter,
                     expandedId);
@@ -356,6 +385,14 @@ final class TownHudView implements com.badlogic.gdx.Screen {
     }
 
     private String structureKey() {
+        if (mode == Mode.RUN) {
+            StringBuilder sb = new StringBuilder("R").append(runModel.running()).append(runModel.units().size())
+                    .append(':').append(runModel.log().size());
+            for (RunPanelModel.Pick p : runModel.picks()) {
+                sb.append('|').append(p.id());
+            }
+            return sb.toString();
+        }
         if (mode == Mode.PERSONNEL) {
             StringBuilder sb = new StringBuilder("P").append(personnelTab).append(sort).append(filter)
                     .append(expandedId);
@@ -405,6 +442,11 @@ final class TownHudView implements com.badlogic.gdx.Screen {
         strip.clearChildren();
         if (mode == Mode.PERSONNEL) {
             rebuildPersonnel();
+            rebuildStrip();
+            return;
+        }
+        if (mode == Mode.RUN) {
+            rebuildRun();
             rebuildStrip();
             return;
         }
@@ -521,6 +563,80 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                 }
         }
         rebuildStrip();
+    }
+
+    /** docs/26 minimal run panel: choices and Launch, or the run's state,
+     *  units and log with Skip to end. */
+    private void rebuildRun() {
+        if (!runModel.running()) {
+            content.add(label(() -> "Squad (the hero always goes)", textStyle)).left().row();
+            for (int i = 0; i < runModel.picks().size(); i++) {
+                int row = i;
+                Supplier<RunPanelModel.Pick> p = () -> runModel.picks().get(row);
+                TextButton pick = new TextButton(p.get().text(), buttonStyle);
+                pick.addListener(new ChangeListener() {
+                    @Override
+                    public void changed(ChangeEvent event, Actor actor) {
+                        String id = p.get().id();
+                        if (!runPicked.remove(id)) {
+                            runPicked.add(id);
+                        }
+                        refresh(false);
+                    }
+                });
+                updaters.add(() -> {
+                    pick.setProgrammaticChangeEvents(false);
+                    pick.setChecked(p.get().picked());
+                    pick.setText((p.get().picked() ? "[x] " : "[ ] ") + p.get().text());
+                });
+                content.add(pick).left().row();
+            }
+            Table knobs = new Table();
+            knobs.add(label(() -> "fodder " + runFodder + " / " + runModel.fodderMax() + "   ", textStyle));
+            knobs.add(stepper("-", () -> runFodder = Math.max(0, runFodder - 1)));
+            knobs.add(stepper("+", () -> runFodder = runFodder + 1)).padRight(12);
+            knobs.add(label(() -> "retreat below " + runRetreat + " % hero health   ", textStyle));
+            knobs.add(stepper("-", () -> runRetreat = Math.max(0, runRetreat - 10)));
+            knobs.add(stepper("+", () -> runRetreat = Math.min(100, runRetreat + 10)));
+            content.add(knobs).left().padTop(6).row();
+            content.add(button(() -> runModel.launch())).left().padTop(6).row();
+            content.add(label(() -> runModel.launch() == null || runModel.launch().refusal() == null ? ""
+                    : runModel.launch().refusal(), dimStyle)).left().row();
+            return;
+        }
+        content.add(label(() -> runModel.header() == null ? "" : runModel.header(), textStyle)).left().row();
+        for (int i = 0; i < runModel.units().size(); i++) {
+            int row = i;
+            content.add(label(() -> row < runModel.units().size() ? runModel.units().get(row) : "", dimStyle))
+                    .left().row();
+        }
+        content.add().height(6).row();
+        for (int i = 0; i < runModel.log().size(); i++) {
+            int row = i;
+            content.add(label(() -> row < runModel.log().size() ? runModel.log().get(row) : "", dimStyle))
+                    .left().row();
+        }
+        TextButton skip = new TextButton("Skip to end", buttonStyle);
+        skip.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                session.finishRun();
+                refresh(true);
+            }
+        });
+        content.add(skip).left().padTop(6).row();
+    }
+
+    private TextButton stepper(String text, Runnable change) {
+        TextButton b = new TextButton(text, buttonStyle);
+        b.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                change.run();
+                refresh(false);
+            }
+        });
+        return b;
     }
 
     /** docs/21 layout: one line per member (click to expand), warnings in

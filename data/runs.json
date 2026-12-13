@@ -1,0 +1,94 @@
+{
+  "$comment": "docs/26 run system v1 (user-approved 2026-12-13). All numbers PLACEHOLDER. squadLimit/fodderLimit: units per run besides the hero; rationsPerUnit: food per unit (hero, squad, fodder) paid at launch; depths: layers (boss layer included), width range per layer, enemy rank range, enemies per encounter; zoneWeights: non-boss zone odds; travelSeconds between zones; fightGuardTicks: a fight this long counts as a retreat; loot: units per encounter/room/boss x depth; beaconHealPercent; retreatHeroPercent default; classKits: class -> kit (ranged, weakest, guard, frenzy, heal); warriorRole gets combat weight 100 %, others nonWarriorWeightPercent; moraleCombatPercent: +/- at high/low morale; frenzyPowerPercent; guardDamagePercent; healPowerTimes; renown success/partial, kill renown base and cap.",
+  "squadLimit": 6,
+  "fodderLimit": 10,
+  "rationsPerUnit": 10,
+  "depths": [
+    {
+      "depth": 1,
+      "layers": 4,
+      "widthMin": 2,
+      "widthMax": 2,
+      "rankMin": 1,
+      "rankMax": 2,
+      "foesMin": 2,
+      "foesMax": 3
+    },
+    {
+      "depth": 2,
+      "layers": 5,
+      "widthMin": 2,
+      "widthMax": 3,
+      "rankMin": 2,
+      "rankMax": 3,
+      "foesMin": 3,
+      "foesMax": 4
+    },
+    {
+      "depth": 3,
+      "layers": 6,
+      "widthMin": 2,
+      "widthMax": 3,
+      "rankMin": 3,
+      "rankMax": 4,
+      "foesMin": 3,
+      "foesMax": 5
+    },
+    {
+      "depth": 4,
+      "layers": 7,
+      "widthMin": 3,
+      "widthMax": 3,
+      "rankMin": 4,
+      "rankMax": 5,
+      "foesMin": 4,
+      "foesMax": 6
+    },
+    {
+      "depth": 5,
+      "layers": 8,
+      "widthMin": 3,
+      "widthMax": 4,
+      "rankMin": 5,
+      "rankMax": 6,
+      "foesMin": 5,
+      "foesMax": 7
+    }
+  ],
+  "zoneWeights": {
+    "encounter": 60,
+    "room": 25,
+    "beacon": 15
+  },
+  "travelSeconds": 30,
+  "fightGuardTicks": 3600,
+  "loot": {
+    "encounter": 20,
+    "room": 60,
+    "boss": 300
+  },
+  "beaconHealPercent": 50,
+  "retreatHeroPercent": 30,
+  "warriorRole": "warrior",
+  "nonWarriorWeightPercent": 50,
+  "moraleCombatPercent": 10,
+  "frenzyPowerPercent": 50,
+  "guardDamagePercent": 75,
+  "healPowerTimes": 2,
+  "renown": {
+    "success": 10,
+    "partial": 3,
+    "killBase": 2,
+    "killCap": 64
+  },
+  "classKits": {
+    "slinger": "ranged",
+    "skirmisher": "weakest",
+    "shieldbearer": "guard",
+    "berserker": "frenzy",
+    "bonesetter": "heal",
+    "shaman": "heal",
+    "warpriest": "heal",
+    "battle-shaman": "heal"
+  }
+}

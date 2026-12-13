@@ -187,6 +187,11 @@ final class GameSession {
         return speed;
     }
 
+    /** docs/26: skip the run to its end (presentation only, H9). */
+    void finishRun() {
+        engine.finishRunNow();
+    }
+
     /** Runs one player command (docs/18: every button is one command);
      *  returns the sim's refusal message, or null when it was accepted. */
     String execute(dev.goblintown.sim.command.Command command) {
@@ -202,6 +207,7 @@ final class GameSession {
         long left = ticks;
         if (left <= PER_TICK_LIMIT) {
             engine.tick((int) left);
+            engine.advanceRun(left); // docs/26 §8: the run moves in live play only
             return;
         }
         while (left > 0) {

@@ -1,6 +1,6 @@
 ---
 title: Run System v1 — Dungeons, Squads and Auto-Combat
-status: draft
+status: approved
 updated: 2026-12-13
 placeholders: true
 supersedes:
@@ -233,8 +233,9 @@ doc.
 
 ## Open questions
 
-Resolved 2026-12-13 (user): OQ-1–OQ-10 as proposed. OQ-11 is being
-clarified (does pausing runs offline hurt the idle loop?).
+Resolved 2026-12-13 (user): OQ-1–OQ-10 as proposed; OQ-11 the run pauses
+offline (option A: the town keeps catching up; only the run waits, and the
+squad's town output is lost while it waits).
 
 - **OQ-1 (v1 scope):** sim, CLI and a minimal text run panel now; gear,
   followers, shrines, hazards, hand-drawn routes and the isometric dungeon
@@ -260,8 +261,54 @@ clarified (does pausing runs offline hurt the idle loop?).
 - **OQ-11 (offline):** the run has its own clock, advanced only in live
   play, so it pauses offline?
 
+## Implementation notes (2026-12-13, awaiting approval)
+
+1. **Who gets hit:** enemies hit fodder first, then squad members, the
+   hero last. §4's "lowest slot" with the hero in slot 1 made the hero
+   take every hit, so nearly every run ended as a retreat at 30 % hero
+   health.
+2. **Balance consequence (needs a decision):** with the hero shielded,
+   the default hero retreat rarely fires, and a fallen squad means a wipe
+   that destroys the town. Probe, 20 seeds each, squad of rank-3
+   non-warrior goblins:
+
+   | Depth | Squad 1 | Squad 3 | Squad 6 |
+   |---|---|---|---|
+   | 1 | 20 wipes | 18 successes, 2 wipes | 20 successes |
+   | 2 | 20 wipes | 5 successes, 15 wipes | 19 successes, 1 wipe |
+   | 3 | 20 wipes | 20 wipes | 9 successes, 11 wipes |
+   | 4–5 | 20 wipes | 20 wipes | 20 wipes |
+
+   With the hero hit first instead, the same table was nearly all
+   retreats (no wipes, at most 14/20 successes at depth 1).
+3. **Away roster:** the hero and the squad leave the town's member list
+   for the run (no work, no eating, no desertion, no orders). Their homes,
+   the member cap and the size factor still count them.
+4. **Live play:** the game advances the run with each live frame; a
+   stall that the game catches up like an absence does not move it. In
+   the CLI, `--ticks` moves a run (live play), `--catch-up` does not;
+   `--run-to-end` skips to the end.
+5. **Fodder** comes from the goblin horde, rank 1 with combat weight
+   100 % (8 health, 1 power).
+6. **The hero at 0 health** ends the run as a retreat (the hero never
+   dies).
+7. **Berserker "ignores retreat"** has no effect in v1: a retreat ends the
+   whole run.
+8. **Wipe numbers in data:** the docs/16 off-screen death chance is
+   `economy.json boons.wipeDeathPercent` (50). On a wipe the hero gets
+   only its kill renown.
+9. **Marks:** a promotion's report row names its mark; marks only change
+   run stats. Promotions at run end use the town's promotion rule (one
+   rank per threshold crossed).
+10. **Run panel:** squad picks show class ids; members away on a run do
+    not appear on the personnel screen until they return.
+11. **Loot split:** three seeded weights share each find between food,
+    wood and stone.
+
 ## Changelog
 
+- 2026-12-13 — OQ-11 resolved (pause offline); approved; implemented (save v14);
+  implementation notes 1–11 await approval.
 - 2026-12-13 — OQ-1–OQ-10 resolved as proposed (user); OQ-11 in discussion.
 - 2026-12-13 — Initial draft: v1 slice of docs/04 (squad, generated
   dungeon by depth, deterministic auto-combat, retreat contingencies,

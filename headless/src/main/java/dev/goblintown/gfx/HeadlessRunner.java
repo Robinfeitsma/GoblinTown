@@ -51,6 +51,9 @@ import java.util.List;
  *   --recruit-species s     recruit an orc or troll at the hall (needs its home, docs/23)
  *   --buy-boon id           buy the next level of a boon with the hoard (docs/25)
  *   --migrate               give up the town, re-found in the same stratum (docs/25 step B)
+ *   --launch-run spec       depth=1,squad=m-000002+m-000003,fodder=0,retreat=30,min=0 (docs/26);
+ *                           --ticks also moves the run (live play), --catch-up does not
+ *   --run-to-end            skip the run to its end (docs/26)
  *   --hunt id / --unhunt id a gatherer hunts food at half rate, or stops (docs/20)
  *   --retrain id            retrain a long-time hunter as a Forager (docs/20)
  *   --ticks <n>             advance n ticks one-by-one
@@ -142,6 +145,8 @@ final class HeadlessRunner {
                     }
                     case "--recruit" -> steps.add(new Command.Recruit());
                     case "--recruit-species" -> steps.add(new Command.Recruit(next(args, ++i, arg))); // docs/23
+                    case "--launch-run" -> steps.add(launchRun(next(args, ++i, arg))); // docs/26
+                    case "--run-to-end" -> steps.add(RunToEnd.INSTANCE); // docs/26
                     case "--migrate" -> steps.add(new Command.Migrate()); // docs/25 step B
                     case "--buy-boon" -> steps.add(new Command.BuyBoon(next(args, ++i, arg))); // docs/25
                     case "--hunt" -> steps.add(new Command.Hunt(next(args, ++i, arg), true));
@@ -177,7 +182,10 @@ final class HeadlessRunner {
                     Files.newInputStream(buildingsPath.resolveSibling("classes.json")),
                     Files.newInputStream(buildingsPath.resolveSibling("names.json")),
                     Files.newInputStream(buildingsPath.resolveSibling("ranks.json")),
-                    balance, buildings);
+                    balance, buildings).withRuns(
+                    Files.newInputStream(buildingsPath.resolveSibling("runs.json")),
+                    Files.newInputStream(buildingsPath.resolveSibling("enemies.json")),
+                    Files.newInputStream(buildingsPath.resolveSibling("marks.json")));
             SimEngine engine;
             if (loadPath != null) {
                 engine = new SimEngine(balance, buildings, people,
@@ -191,6 +199,8 @@ final class HeadlessRunner {
             for (Object step : steps) {
                 if (step instanceof Command command) {
                     engine.execute(command);
+                } else if (step == RunToEnd.INSTANCE) {
+                    engine.finishRunNow();
                 } else if (step == ReportMark.INSTANCE) {
                     reportStart = engine.snapshot();
                 } else {
@@ -205,6 +215,7 @@ final class HeadlessRunner {
                                 batch.ticks(), (System.nanoTime() - t0) / 1e6);
                     } else {
                         engine.tick(batch.ticks());
+                        engine.advanceRun(batch.ticks()); // live play moves the run (docs/26 §8)
                         out.printf("ticks    %d (per-tick, %.1f ms)%n",
                                 batch.ticks(), (System.nanoTime() - t0) / 1e6);
                     }
@@ -247,6 +258,18 @@ final class HeadlessRunner {
             if (!end.horde().isEmpty() || end.hoard() != 0 || !end.boons().isEmpty()) { // docs/24, docs/25
                 out.println("horde   " + end.horde() + "  hoard " + Fixed.unitsFloor(end.hoard())
                         + "  boons " + end.boons());
+            }
+            if (end.run() != null) { // docs/26: a run is out (paused unless played live)
+                dev.goblintown.sim.RunState r = end.run();
+                long standing = r.squad().stream().filter(dev.goblintown.sim.RunState.Unit::alive).count();
+                out.println("run     depth " + r.depth() + "  clock " + r.clock() + "  zone " + r.zone()
+                        + "  " + r.phase() + "  standing " + standing + "/" + r.squad().size()
+                        + "  loot " + r.loot());
+                if (timeline) {
+                    for (dev.goblintown.sim.event.SimEvent e : r.log()) {
+                        out.println("runlog  " + e);
+                    }
+                }
             }
             out.println("ticks   " + startTick + " -> " + end.tick());
             out.println("hash    " + SaveCodec.stateHash(end));
@@ -309,6 +332,32 @@ final class HeadlessRunner {
     private enum ReportMark { INSTANCE }
 
     /** An ordered CLI step: advance some ticks, per-tick or closed-form. */
+    /** docs/26: {@code depth=1,squad=m-000002+m-000003,fodder=2,retreat=30,min=0}. */
+    private static Command.LaunchRun launchRun(String spec) {
+        int depth = 1;
+        List<String> squad = new ArrayList<>();
+        int fodder = 0;
+        Integer retreat = null;
+        Integer min = null;
+        for (String part : spec.split(",")) {
+            String[] kv = part.split("=", 2);
+            if (kv.length != 2) {
+                throw new IllegalArgumentException("--launch-run: expected key=value, got " + part);
+            }
+            switch (kv[0]) {
+                case "depth" -> depth = Integer.parseInt(kv[1]);
+                case "squad" -> squad.addAll(List.of(kv[1].split("\\+")));
+                case "fodder" -> fodder = Integer.parseInt(kv[1]);
+                case "retreat" -> retreat = Integer.parseInt(kv[1]);
+                case "min" -> min = Integer.parseInt(kv[1]);
+                default -> throw new IllegalArgumentException("--launch-run: unknown key " + kv[0]);
+            }
+        }
+        return new Command.LaunchRun(depth, squad, fodder, retreat, min);
+    }
+
+    private enum RunToEnd { INSTANCE }
+
     private record TickBatch(int ticks, boolean catchUp) {
     }
 

@@ -75,8 +75,10 @@ public final class SaveCodec {
      * level); older saves load with none.
      * v13 (2026-12-13): docs/25 step B — the optional {@code scattered}
      * member list; older saves load with nobody scattered.
+     * v14 (2026-12-13): docs/26 — the optional {@code run} (a run out of
+     * town, with its own clock); older saves load with none.
      */
-    public static final int SAVE_VERSION = 13;
+    public static final int SAVE_VERSION = 14;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -303,7 +305,7 @@ public final class SaveCodec {
                 s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial(),
                 s.recruitDueTick(), s.deserters(), s.highMoraleSince(), s.recruitSpecies(),
                 s.wandererDue(), s.horde(), s.hoard(), s.birthWaitTicks(), s.boons(),
-                s.scattered());
+                s.scattered(), s.run());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

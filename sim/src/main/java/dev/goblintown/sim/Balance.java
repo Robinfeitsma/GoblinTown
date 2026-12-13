@@ -326,8 +326,8 @@ public final class Balance {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Boons(long baseCost, List<BoonDef> list, HordeDefence hordeDefence,
                         int fodderPerRun, int vanguard, int wipeHoardPercent, int wipeHordeSurvivalPercent,
-                        Integer migrationMinTier) {
-        public static final Boons NONE = new Boons(0, List.of(), null, 0, 0, 0, 0, null);
+                        Integer migrationMinTier, int wipeDeathPercent) {
+        public static final Boons NONE = new Boons(0, List.of(), null, 0, 0, 0, 0, null, 0);
 
         public Boons {
             list = list == null ? List.of() : List.copyOf(list);

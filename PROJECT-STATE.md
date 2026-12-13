@@ -135,15 +135,19 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    approved). **Step B DONE** (stay migration from tier 5, scattered pool,
    supply cache, vanguard; save v13; notes 1–6 approved). Moving
    *up* a stratum needs extra conditions (user) — with world generation.
-   **RESUME HERE: docs/26 run system v1 DRAFTED 2026-12-13** — squad ≤ 6
-   + fodder ≤ 10, depth 1–5 generated dungeon, auto-route, front/back
-   rows, five class kits, retreat contingencies, resource loot, deaths,
-   wipe via the migration reset, run clock advanced only live (pauses
-   offline), save v14. OQ-1–11 open. Then world generation.
+   **docs/26 run system v1 APPROVED and implemented 2026-12-13** (runs
+   pause offline; RunSim with its own clock, away roster, auto-route,
+   front/back rows, five kits, retreat, resource loot, deaths, wipe via
+   refound(wipe), marks on promotion, R-key run panel, save v14; 327
+   tests). Notes 1–11 await approval; note 2 needs a balance decision
+   (shielded hero → wipes common). Probe: `GT_RUNPROBE=1 ./gradlew
+   :sim:test --tests 'dev.goblintown.sim.RunSmokeProbe' -i --rerun`.
+   **RESUME HERE:** settle note 2, then world generation / strata
+   (moving up needs extra conditions, user), gear doc, followers.
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab, the hall's Recruit goblin/orc/troll
-   buttons, the members/horde/hoard line, the boon rows and the Migrate
-   button — ask the user to try them.
+   buttons, the members/horde/hoard line, the boon rows, the Migrate
+   button and the run panel (R) — ask the user to try them.
 
 ## Session log (one line per session, newest first)
 
@@ -155,7 +159,8 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   (save v11, 272 tests; probe tier 5 at 6h23, cap 60 at ≈ 7 h);
   implementation notes 1–5 approved; docs/25 endgame drafted, approved,
   step A implemented (boons, horde defence, save v12, 283 tests); step B
-  stay migration implemented (save v13); docs/26 run system v1 drafted.
+  stay migration implemented (save v13); docs/26 run system v1 drafted,
+  approved (runs pause offline) and implemented (save v14, 327 tests).
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and

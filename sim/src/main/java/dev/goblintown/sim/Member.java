@@ -121,6 +121,12 @@ public record Member(
                 saturation, lineSaturation, hunting, huntedTicks);
     }
 
+    public Member withMarks(List<String> newMarks) {
+        return new Member(id, name, species, classId, secondClassId, rank, renown, newMarks,
+                roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,
+                saturation, lineSaturation, hunting, huntedTicks);
+    }
+
     public Member withRank(int newRank) {
         return new Member(id, name, species, classId, secondClassId, newRank, renown, marks,
                 roleId, siteId, siteTask, homeId, alignment, leaderId, jobSinceTick, hero,

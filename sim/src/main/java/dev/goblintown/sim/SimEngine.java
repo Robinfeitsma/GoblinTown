@@ -123,6 +123,9 @@ public final class SimEngine {
     private final Map<String, Integer> boons;
     /** docs/25 B-1: members scattered by a migration, in scatter order. */
     private final List<Member> scattered;
+    /** docs/26: the run out of town, or null; advanced only by
+     *  {@link #advanceRun(long)} (live play), never by tick or catch-up. */
+    private RunSim run;
     private final List<Member> deserters;
     /** docs/20 births: first tick of the current high-morale run, or null. */
     private Long highMoraleSince;
@@ -252,6 +255,7 @@ public final class SimEngine {
         this.birthWaitTicks = state.birthWaitTicks();
         this.boons = new LinkedHashMap<>(state.boons());
         this.scattered = new ArrayList<>(state.scattered());
+        this.run = state.run() == null ? null : new RunSim(people.runs(), people, state.run());
         this.deserters = new ArrayList<>(state.deserters());
         this.highMoraleSince = state.highMoraleSince();
         if (people.enabled()) {
@@ -295,7 +299,8 @@ public final class SimEngine {
                 nextBuildingSerial, new ArrayList<>(members), nextMemberSerial, recruitDueTick,
                 new ArrayList<>(deserters), highMoraleSince, recruitSpecies,
                 new LinkedHashMap<>(wandererDue), new LinkedHashMap<>(horde), hoard, birthWaitTicks,
-                new LinkedHashMap<>(boons), new ArrayList<>(scattered));
+                new LinkedHashMap<>(boons), new ArrayList<>(scattered),
+                run == null ? null : run.toState());
         return command -> {
             try {
                 new SimEngine(balance, buildingsTable, people, probe).execute(command);
@@ -325,7 +330,8 @@ public final class SimEngine {
                 new ArrayList<>(members), nextMemberSerial, recruitDueTick, new ArrayList<>(deserters),
                 highMoraleSince, recruitSpecies, new LinkedHashMap<>(wandererDue),
                 new LinkedHashMap<>(horde), hoard, birthWaitTicks,
-                new LinkedHashMap<>(boons), new ArrayList<>(scattered));
+                new LinkedHashMap<>(boons), new ArrayList<>(scattered),
+                run == null ? null : run.toState());
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -360,6 +366,8 @@ public final class SimEngine {
             assignMemberToSite(toSite.memberId(), toSite.buildingId());
         } else if (command instanceof Command.Migrate) {
             migrate();
+        } else if (command instanceof Command.LaunchRun launch) {
+            launchRun(launch);
         } else if (command instanceof Command.BuyBoon buy) {
             buyBoon(buy.boonId());
         } else if (command instanceof Command.Recruit recruit) {
@@ -954,12 +962,17 @@ public final class SimEngine {
 
     /** True when the town holds the member cap: arrivals go to the horde. */
     private boolean atCap() {
-        return people.enabled() && members.size() >= people.memberCap();
+        return people.enabled() && townSize() >= people.memberCap();
+    }
+
+    /** Members of the town, those away on a run included (docs/26). */
+    private int townSize() {
+        return members.size() + (run == null ? 0 : run.away().size());
     }
 
     /** {@code base} ticks slowed by the town's size now (docs/24). */
     private long slowed(long base) {
-        long wait = people.slowedBySize(base, members.size());
+        long wait = people.slowedBySize(base, townSize());
         int renown = atCap() ? 0 : boonPercent(Balance.BoonDef.JOINING); // docs/25: below the cap only
         return renown == 0 ? wait : Math.max(1, mulDiv(wait, 100 - renown, 100));
     }
@@ -1063,7 +1076,221 @@ public final class SimEngine {
         if (townTier() < minTier) {
             return "migration needs town tier " + minTier + " (docs/25 B-3)";
         }
+        if (run != null) {
+            return "a run is out (docs/26)";
+        }
         return null;
+    }
+
+    // ------------------------------------------------------------------
+    // docs/26: runs
+    // ------------------------------------------------------------------
+
+    /** The run out of town, or null (a snapshot for the UI). */
+    public RunState run() {
+        return run == null ? null : run.toState();
+    }
+
+    private void launchRun(Command.LaunchRun c) {
+        Runs runs = people.runs();
+        if (!people.enabled() || !runs.enabled()) {
+            throw new IllegalArgumentException("runs need the run tables (docs/26)");
+        }
+        if (run != null) {
+            throw new IllegalArgumentException("a run is already out (docs/26)");
+        }
+        Runs.RunsRaw cfg = runs.settings();
+        runs.depth(c.depth()); // refuses an unknown depth
+        if (c.squad().isEmpty() || c.squad().size() > cfg.squadLimit) {
+            throw new IllegalArgumentException("a run needs 1–" + cfg.squadLimit + " squad members (docs/26 §1)");
+        }
+        if (new java.util.HashSet<>(c.squad()).size() != c.squad().size()) {
+            throw new IllegalArgumentException("a member can go only once");
+        }
+        long fodderAvailable = horde.getOrDefault(Personnel.GOBLIN, 0L);
+        if (c.fodder() < 0 || c.fodder() > cfg.fodderLimit || c.fodder() > fodderAvailable) {
+            throw new IllegalArgumentException("fodder: 0–" + Math.min(cfg.fodderLimit, fodderAvailable)
+                    + " goblins from the horde (docs/25 §4)");
+        }
+        Member hero = null;
+        for (Member m : members) {
+            if (m.hero()) {
+                hero = m;
+            }
+        }
+        if (hero == null || hero.digging()) {
+            throw new IllegalArgumentException("the hero is digging its home (docs/26)");
+        }
+        List<Member> going = new ArrayList<>();
+        for (String id : c.squad()) {
+            Member m = members.get(memberIndex(id));
+            if (m.hero()) {
+                throw new IllegalArgumentException("the hero always goes; pick squad members (docs/26 §1)");
+            }
+            if (m.digging()) {
+                throw new IllegalArgumentException(m.name() + " is digging its home (docs/26 §1)");
+            }
+            going.add(m);
+        }
+        going.sort(Comparator.comparing(Member::id));
+        int units = 1 + going.size() + c.fodder();
+        long rations = Fixed.fromUnits((long) cfg.rationsPerUnit * units);
+        if (stockpile.get(foodId()) < rations) {
+            throw new IllegalArgumentException("rations: " + cfg.rationsPerUnit * units + " food needed (docs/26 §1)");
+        }
+        int retreatHero = c.retreatHeroPercent() == null ? cfg.retreatHeroPercent : c.retreatHeroPercent();
+        int retreatSquad = c.retreatMinSquad() == null ? 0 : c.retreatMinSquad();
+        if (retreatHero < 0 || retreatHero > 100 || retreatSquad < 0) {
+            throw new IllegalArgumentException("retreat: hero 0–100 %, squad ≥ 0");
+        }
+        stockpile.put(foodId(), stockpile.get(foodId()) - rations);
+        // units: hero, members (id order), fodder (docs/26 §4 act order)
+        List<RunState.Unit> squad = new ArrayList<>();
+        List<Member> away = new ArrayList<>();
+        squad.add(memberUnit(hero, RunState.KIND_HERO));
+        away.add(hero.idled(tick));
+        for (Member m : going) {
+            squad.add(memberUnit(m, RunState.KIND_MEMBER));
+            away.add(m.idled(tick));
+        }
+        Runs.Stats goblin = people.species(Personnel.GOBLIN).combat();
+        int fodderPercent = RunSim.combatPercent(people.rank(1).multiplier(), 100);
+        for (int i = 1; i <= c.fodder(); i++) {
+            squad.add(RunSim.unit(runs, "fodder-" + i, "fodder", Personnel.GOBLIN, RunState.KIND_FODDER, 1,
+                    null, goblin, fodderPercent, 100, 0, 0, 0));
+        }
+        if (c.fodder() > 0) {
+            long left = fodderAvailable - c.fodder();
+            if (left == 0) {
+                horde.remove(Personnel.GOBLIN);
+            } else {
+                horde.put(Personnel.GOBLIN, left);
+            }
+        }
+        // the hero and the squad leave the town
+        java.util.Set<String> leaving = new java.util.HashSet<>();
+        for (Member m : away) {
+            leaving.add(m.id());
+        }
+        members.removeIf(m -> leaving.contains(m.id()));
+        run = new RunSim(runs, people, RunSim.launch(runs, nextRandom(), c.depth(), squad, away,
+                retreatHero, retreatSquad, tick));
+        events.add(new SimEvent.RunLaunched(tick, c.depth(), going.size(), c.fodder()));
+        recount();
+    }
+
+    /** A member's run unit (docs/26 §3): species base, combat rank percent
+     *  (warrior classes 100 %, others the table's weight), marks, morale. */
+    private RunState.Unit memberUnit(Member m, String kind) {
+        Runs runs = people.runs();
+        Runs.RunsRaw cfg = runs.settings();
+        boolean warrior = m.classId() != null && cfg.warriorRole.equals(people.classDef(m.classId()).role());
+        int pct = RunSim.combatPercent(people.rank(m.rank()).multiplier(),
+                warrior ? 100 : cfg.nonWarriorWeightPercent);
+        int morale = 100;
+        if (moraleActive()) {
+            int points = moraleOf(m, townMorale());
+            if (points >= people.morale().highFrom()) {
+                morale += cfg.moraleCombatPercent;
+            } else if (points < people.morale().lowBelow()) {
+                morale -= cfg.moraleCombatPercent;
+            }
+        }
+        int mh = 0;
+        int mp = 0;
+        int ma = 0;
+        for (String id : m.marks()) {
+            Runs.Mark mark = runs.mark(id);
+            mh += mark.healthPercent();
+            mp += mark.powerPercent();
+            ma += mark.actPercent();
+        }
+        return RunSim.unit(runs, m.id(), m.name(), m.species(), kind, m.rank(), runs.kitOf(m.classId()),
+                people.species(m.species()).combat(), pct, morale, mh, mp, Math.min(90, ma));
+    }
+
+    /**
+     * Advances the run by {@code ticks} of its own clock (docs/26 §8): live
+     * play only — the game loop calls it beside {@link #tick(int)}; offline
+     * catch-up never does, so runs pause offline (docs/03 Q4). When the run
+     * ends its result applies at the current town tick.
+     */
+    public void advanceRun(long ticks) {
+        for (long i = 0; i < ticks && run != null; i++) {
+            run.step();
+            if (run.outcome() != null) {
+                finishRun();
+            }
+        }
+    }
+
+    /** Advances the run until it ends (skip to end). Bounded: every fight
+     *  ends by its guard, every travel by its length. */
+    public void finishRunNow() {
+        while (run != null) {
+            advanceRun(Balance.TICKS_PER_SECOND * 60L);
+        }
+    }
+
+    private void finishRun() {
+        RunSim done = run;
+        String outcome = done.outcome();
+        run = null;
+        Runs.RunsRaw cfg = people.runs().settings();
+        long base = RunSim.SUCCESS.equals(outcome) ? cfg.renown.success()
+                : RunSim.PARTIAL.equals(outcome) ? cfg.renown.partial() : 0;
+        Map<String, RunState.Unit> units = new HashMap<>();
+        int fodderSent = 0;
+        int fodderAlive = 0;
+        for (RunState.Unit u : done.squad()) {
+            units.put(u.id(), u);
+            if (RunState.KIND_FODDER.equals(u.kind())) {
+                fodderSent++;
+                if (u.alive()) {
+                    fodderAlive++;
+                }
+            }
+        }
+        int died = 0;
+        for (Member m : done.away()) {
+            RunState.Unit u = units.get(m.id());
+            if (!m.hero() && (u == null || !u.alive())) {
+                died++;
+                events.add(new SimEvent.MemberDied(tick, m.id(), m.name(), "run"));
+                continue;
+            }
+            long gain = base + (u == null ? 0 : u.renown());
+            insertById(gain == 0 ? m : m.withRenown(m.renown() + Fixed.fromUnits(gain)));
+        }
+        if (fodderAlive > 0) {
+            horde.merge(Personnel.GOBLIN, (long) fodderAlive, Long::sum);
+        }
+        long delivered = 0;
+        if (RunSim.SUCCESS.equals(outcome)) {
+            for (Map.Entry<String, Long> e : done.loot().entrySet()) {
+                if (!balance.hasResource(e.getKey()) || e.getValue() <= 0) {
+                    continue;
+                }
+                long add = Fixed.fromUnits(e.getValue());
+                long room = Math.max(0, effectiveCap(e.getKey()) - stockpile.get(e.getKey()));
+                stockpile.put(e.getKey(), stockpile.get(e.getKey()) + Math.min(add, room));
+                toHoard(e.getKey(), add - Math.min(add, room)); // docs/24: overflow at the cap
+                delivered += e.getValue();
+            }
+        }
+        events.add(new SimEvent.RunEnded(tick, outcome, delivered, died, fodderSent - fodderAlive));
+        for (int i = 0; i < buildSites.size(); i++) {
+            refreshVacancies(i, tick); // the homes of the fallen fall free
+        }
+        if (RunSim.WIPE.equals(outcome)) {
+            refound(true); // docs/26 §7: the town falls
+        } else {
+            settleHomeless(tick);
+            promotions(tick);
+            relocate(tick);
+        }
+        recount();
+        syncQueues(tick);
     }
 
     /** Members scattered by migrations, waiting to return (docs/25 B-1). */
@@ -1076,17 +1303,49 @@ public final class SimEngine {
         if (refusal != null) {
             throw new IllegalArgumentException(refusal);
         }
-        // B-1: nobody dies; everyone but the hero scatters (keeps rank,
-        // class, renown, marks); B-2: the hero keeps itself, loses job/home
+        refound(false);
+    }
+
+    /**
+     * Ends the town and founds the next one (docs/25 §5–§6): a migration
+     * (B-1: nobody dies, everyone scatters) or, with {@code wipe}, the fall
+     * of the town after a failed run (docs/26 §7: the docs/16 off-screen
+     * death roll, half the hoard, a survival roll per horde member).
+     */
+    private void refound(boolean wipe) {
+        Balance.Boons rules = balance.boons();
+        // everyone but the hero scatters (keeps rank, class, renown, marks)
+        // or, on a wipe, may be killed off screen; the hero loses job/home
         Member hero = null;
         int scatteredNow = 0;
+        int killed = 0;
+        List<SimEvent> deaths = new ArrayList<>();
         for (Member m : members) {
             Member free = m.idled(tick).withHome(null).withLeader(null).withSaturation(Member.FULL);
             if (m.hero()) {
                 hero = free;
+            } else if (wipe && roll(100) < rules.wipeDeathPercent()) {
+                killed++;
+                deaths.add(new SimEvent.MemberDied(tick, m.id(), m.name(), "wipe"));
             } else {
                 scattered.add(free);
                 scatteredNow++;
+            }
+        }
+        if (wipe) {
+            hoard = mulDiv(hoard, rules.wipeHoardPercent(), 100);
+            for (String species : new ArrayList<>(horde.keySet())) {
+                long survivors = 0;
+                for (long i = 0; i < horde.get(species); i++) {
+                    if (roll(100) < rules.wipeHordeSurvivalPercent()) {
+                        survivors++;
+                    }
+                }
+                if (survivors == 0) {
+                    horde.remove(species);
+                } else {
+                    horde.put(species, survivors);
+                }
             }
         }
         deserters.clear();
@@ -1144,7 +1403,9 @@ public final class SimEngine {
                 horde.put(species, available);
             }
         }
-        events.add(new SimEvent.TownMigrated(tick, scatteredNow, cacheUnits, vanguard));
+        events.addAll(deaths);
+        events.add(wipe ? new SimEvent.TownWiped(tick, killed, scatteredNow, cacheUnits, vanguard)
+                : new SimEvent.TownMigrated(tick, scatteredNow, cacheUnits, vanguard));
         for (Member m : arrived) {
             events.add(joined(tick, m, SimEvent.ROUTE_VANGUARD));
         }
@@ -1360,6 +1621,13 @@ public final class SimEngine {
         for (Member m : members) {
             if (buildingId.equals(m.homeId())) {
                 n++;
+            }
+        }
+        if (run != null) { // docs/26: homes of members on a run stay theirs
+            for (Member m : run.away()) {
+                if (buildingId.equals(m.homeId())) {
+                    n++;
+                }
             }
         }
         return n;
@@ -1814,6 +2082,18 @@ public final class SimEngine {
         }
     }
 
+    /** A mark from the pool that {@code m} does not hold yet, or null
+     *  (no pool, or every mark held; docs/12). */
+    private String drawMark(Member m) {
+        List<String> open = new ArrayList<>();
+        for (Runs.Mark mark : people.runs().marks()) {
+            if (!m.marks().contains(mark.id())) {
+                open.add(mark.id());
+            }
+        }
+        return open.isEmpty() ? null : open.get(roll(open.size()));
+    }
+
     private boolean promotable(Member m) {
         return m.rank() < people.rankCap(m.hero())
                 && m.renown() >= Fixed.fromUnits(people.rank(m.rank() + 1).renown());
@@ -1831,9 +2111,15 @@ public final class SimEngine {
             Member m = members.get(i);
             while (promotable(m)) {
                 m = m.withRank(m.rank() + 1);
+                String mark = drawMark(m); // docs/26 §6, docs/12: one mark per promotion
+                if (mark != null) {
+                    List<String> marks = new ArrayList<>(m.marks());
+                    marks.add(mark);
+                    m = m.withMarks(marks);
+                }
                 members.set(i, m);
                 events.add(new SimEvent.CharacterPromoted(atTick, m.id(), m.name(), m.rank(),
-                        people.rank(m.rank()).name()));
+                        people.rank(m.rank()).name(), mark));
                 changed = true;
             }
         }
@@ -2742,6 +3028,13 @@ public final class SimEngine {
         for (int i = 0; i < members.size(); i++) {
             if (members.get(i).id().equals(memberId)) {
                 return i;
+            }
+        }
+        if (run != null) {
+            for (Member m : run.away()) {
+                if (m.id().equals(memberId)) {
+                    throw new IllegalArgumentException(m.name() + " is away on a run (docs/26)");
+                }
             }
         }
         throw new IllegalArgumentException("no such member: " + memberId);

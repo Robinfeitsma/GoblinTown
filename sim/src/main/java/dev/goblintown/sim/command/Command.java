@@ -17,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(Command.AssignWorkers.class),
         @JsonSubTypes.Type(Command.BuyBoon.class),
         @JsonSubTypes.Type(Command.Migrate.class),
+        @JsonSubTypes.Type(Command.LaunchRun.class),
         @JsonSubTypes.Type(Command.UnassignWorkers.class),
         @JsonSubTypes.Type(Command.Build.class),
         @JsonSubTypes.Type(Command.CancelSite.class),
@@ -195,6 +196,18 @@ public sealed interface Command {
         /** A goblin recruit. */
         public Recruit() {
             this(null);
+        }
+    }
+
+    /** Launches a run (docs/26): the hero, the {@code squad} members (ids),
+     *  {@code fodder} goblins from the horde, a dungeon of {@code depth};
+     *  retreat when the hero's health falls below {@code retreatHeroPercent}
+     *  (null = the table's default, 0 = off) or fewer than
+     *  {@code retreatMinSquad} squad members stand (null or 0 = off). */
+    record LaunchRun(int depth, java.util.List<String> squad, int fodder, Integer retreatHeroPercent,
+                     Integer retreatMinSquad) implements Command {
+        public LaunchRun {
+            squad = squad == null ? java.util.List.of() : java.util.List.copyOf(squad);
         }
     }
 

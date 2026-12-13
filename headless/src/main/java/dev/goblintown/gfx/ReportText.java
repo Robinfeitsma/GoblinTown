@@ -102,6 +102,39 @@ final class ReportText {
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
         }
+        if (event instanceof SimEvent.RunLaunched launched) { // docs/26
+            return "a run left for a depth-" + launched.depth() + " dungeon: the hero, " + launched.squad()
+                    + " in the squad" + (launched.fodder() > 0 ? ", " + launched.fodder() + " fodder" : "");
+        }
+        if (event instanceof SimEvent.RunEnded ended) {
+            String how = "success".equals(ended.outcome()) ? "the run succeeded: " + ended.lootUnits() + " units of loot"
+                    : "partial".equals(ended.outcome()) ? "the run retreated: the loot is lost"
+                    : "the run was wiped out";
+            return how + (ended.died() > 0 ? ", " + ended.died() + " fell" : "")
+                    + (ended.fodderLost() > 0 ? ", " + ended.fodderLost() + " fodder lost" : "");
+        }
+        if (event instanceof SimEvent.MemberDied died) {
+            return died.name() + ("wipe".equals(died.cause()) ? " was killed when the town fell" : " fell in the run");
+        }
+        if (event instanceof SimEvent.TownWiped wiped) {
+            return "the town fell: " + wiped.killed() + " killed, " + wiped.scattered() + " scattered, "
+                    + wiped.cacheUnits() + " units from the hoard, " + wiped.vanguard() + " in the vanguard";
+        }
+        if (event instanceof SimEvent.RunZoneEntered z) {
+            return "entered zone " + z.zone() + " (" + z.zoneType() + (z.foes() > 0 ? ", " + z.foes() + " foes" : "") + ")";
+        }
+        if (event instanceof SimEvent.RunFightWon won) {
+            return "won the fight in zone " + won.zone() + (won.fled() > 0 ? " (" + won.fled() + " fled)" : "");
+        }
+        if (event instanceof SimEvent.RunUnitFell fell) {
+            return fell.name() + " fell";
+        }
+        if (event instanceof SimEvent.RunLootFound found) {
+            return "found " + found.units() + " units of loot";
+        }
+        if (event instanceof SimEvent.RunBeaconRest rest) {
+            return "rested at a beacon (+" + rest.healed() + " health)";
+        }
         if (event instanceof SimEvent.TownMigrated moved) { // docs/25 step B
             return "the tribe gave up its town and re-founded: " + moved.scattered() + " scattered, "
                     + moved.cacheUnits() + " units from the hoard, " + moved.vanguard() + " in the vanguard";
@@ -128,7 +161,8 @@ final class ReportText {
                     : " with " + deserted.followers() + " of its warband"); // docs/23 §5
         }
         if (event instanceof SimEvent.CharacterPromoted promoted) {
-            return promoted.name() + " rose to " + promoted.rankName(); // docs/12; marks later
+            return promoted.name() + " rose to " + promoted.rankName()
+                    + (promoted.mark() == null ? "" : " (mark: " + promoted.mark() + ")"); // docs/12, docs/26 §6
         }
         if (event instanceof SimEvent.MemberJoined joined) {
             return joined.name() + (joined.species() == null ? "" : " the " + joined.species()) // docs/23

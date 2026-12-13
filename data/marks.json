@@ -1,0 +1,26 @@
+{
+  "$comment": "docs/26 run system v1 (user-approved 2026-12-13). All numbers PLACEHOLDER. docs/12 marks, v1 pool: one drawn per promotion, never the same twice; percents apply in runs only (actPercent shortens the act time).",
+  "marks": [
+    {
+      "id": "tough",
+      "name": "Tough",
+      "healthPercent": 5,
+      "powerPercent": 0,
+      "actPercent": 0
+    },
+    {
+      "id": "fierce",
+      "name": "Fierce",
+      "healthPercent": 0,
+      "powerPercent": 5,
+      "actPercent": 0
+    },
+    {
+      "id": "quick",
+      "name": "Quick",
+      "healthPercent": 0,
+      "powerPercent": 0,
+      "actPercent": 5
+    }
+  ]
+}
