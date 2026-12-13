@@ -1,6 +1,6 @@
 ---
 title: Project State (session-to-session continuity)
-updated: 2026-12-12
+updated: 2026-12-13
 status: living document
 ---
 
@@ -114,18 +114,19 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    gating; 243 tests green); notes 1–4 approved; pacing of tiers 3–5
    misses OQ-4 (whole ladder ≈ 5 h): deferred to a balance pass that
    bounds population and workplaces (user choice a).
-3. **RESUME HERE (next session):** draft the **recruitment follow-ups**
-   doc (docs/23, from `docs/templates/`): orcs and trolls and their
-   buildings, population limits (bounded burrows/workplaces — prerequisite
-   for the tier-pacing balance pass), the follower limit for runs. The
-   user agreed it comes next but has not yet said "draft it": offer it
-   first. Walk through open questions, get approval, then implement.
+3. **RESUME HERE:** docs/23 recruitment & population limits DRAFTED
+   2026-12-13 (orc longhouse, troll lair, town room, home-slot population
+   cap, run follower limit). Walk the user through OQ-1–OQ-9, get
+   approval, then implement (save v10).
 4. Then the balance pass (tier pacing, docs/22 OQ-4), then world-gen /
    run system (combat morale ±10 %, marks, wounds/rest).
 5. Untested on a real display: the personnel screen (P key) and the new
    tier buildings in the Build tab — ask the user to try them.
 
 ## Session log (one line per session, newest first)
+
+- 2026-12-13 (session 7): docs/23 recruitment & population limits drafted
+  (OQ-1–OQ-9 open).
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and

@@ -36,6 +36,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/20-morale.md`](docs/20-morale.md) | approved | Per-member saturation and morale, food upkeep from the chief's burrow (leader groups eat first), combat ±10 % by band, births at high average morale, hunting + retrain as Forager |
 | [`docs/21-personnel-screen.md`](docs/21-personnel-screen.md) | approved | Named member list: rank, class, job, home, loyalty and leader, warnings; assign / unassign by member; deserters tab |
 | [`docs/22-town-tiers.md`](docs/22-town-tiers.md) | approved | Town tiers 2–5: hall steps (costs, requirements), unlocks per tier (house, mansion, step-3 workplaces and stores), tier + building gating, pacing targets |
+| [`docs/23-recruitment-population.md`](docs/23-recruitment-population.md) | draft | Orc longhouse / troll lair recruitment (×3/×8), town room bounding homes and workplaces, population cap by home slots, run follower limit |
 
 ### Archive
 
