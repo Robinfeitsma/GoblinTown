@@ -14,7 +14,10 @@ Every unit in a run gets a combat-morale value, **nerve**, that falls when
 the unit is hurt, when allies fall around it, and when frightening moves,
 debuffs or kills hit its side. When a unit's nerve drops below its
 **breaking point** it flees the fight. The breaking point depends on rank:
-a Wretch breaks early, a Champion almost never. Enemies follow the same
+a Wretch breaks early, a Champion almost never. Species matter too: each
+species has its own steadiness and its own feel for **light**. Darkness
+steadies Deepkin and unsettles Highfolk; light does the reverse. Enemies
+follow the same
 rules, replacing docs/12's flat "a pack that lost half flees". A squad
 whose last fighters flee instead of dying **retreats** (partial), so the
 town is only wiped when the squad fights to the last and falls. That makes
@@ -26,7 +29,9 @@ wipes rare and legible, and it settles docs/26 note 2.
   [Character Ranks](12-character-ranks.md) (behaviour tiers B1–B7) ·
   [Classes](14-classes.md) (leader kits: Warchief, Banner-bearer,
   Battle-shaman, Captain)
-- Related: [Morale](20-morale.md) (town morale; it sets the starting
+- Related: [Natural Forces](15-natural-forces.md) (light levels, Deepkin
+  vs Highfolk) · [Species & Factions](13-species-factions.md) ·
+  [Morale](20-morale.md) (town morale; it sets the starting
   nerve) · [Run System](04-run-system.md) (outcome ladder)
 
 ## Player-facing behavior
@@ -41,6 +46,8 @@ wipes rare and legible, and it settles docs/26 note 2.
 | Every fighter of the squad has fallen or fled, and at least one fled | the run ends as **partial** | retreat report: "the squad broke and ran" |
 | Every fighter has fallen, none fled | **wipe** (as docs/26) | wipe report |
 | Enemies break | they flee; a fight is won when no enemy still fights | log: "the rats scatter" |
+| The squad fights in a dark zone | Deepkin gain nerve each action, Highfolk lose it | zone line shows the light; log: "the dark steadies the goblins" |
+| The squad fights in a lit zone | the reverse | log: "the torchlight unnerves the trolls" |
 
 ## Design
 
@@ -71,6 +78,41 @@ breaking point follows the docs/12 behaviour tiers:
 - **The hero never breaks.** Its own retreat contingency (docs/26 §5)
   still applies.
 - **Fodder** breaks at 60, like rank 1.
+- The unit's **species steadiness** (§3a) is added to this number.
+
+### 3a. Species: steadiness and light
+
+Every species gets two nerve attributes in `data/personnel.json`
+(`species.*.nerve`):
+
+- **Steadiness:** added to the breaking point from §2 (negative = steadier).
+- **Light:** nerve gained or lost **each time the unit acts**, by the light
+  level of the zone. The four light levels are the docs/15 ones.
+
+The defaults come from the side (docs/15): Deepkin are steadied by
+darkness and shaken by light; Highfolk are the mirror image. Single
+species deviate from their side. All numbers are `PLACEHOLDER`:
+
+| Species | Side | Steadiness | dark | dim | daylight | sunlight |
+|---|---|---|---|---|---|---|
+| Goblin | Deepkin | +5 (jumpy) | +2 | +1 | −1 | −2 |
+| Orc | Deepkin | 0 | +2 | +1 | −1 | −2 |
+| Troll | Deepkin | −5 (stolid) | +2 | +1 | −2 | −4 (sun-dread) |
+| Dwarf | Highfolk | −10 (stubborn) | −1 (holds are dark) | 0 | +1 | +2 |
+| Human | Highfolk | 0 | −2 | −1 | +1 | +2 |
+| Elf | Highfolk | +5 | −3 | −1 | +1 | +2 |
+
+Enemies use their species' row; beasts get a row in `data/enemies.json`
+(cave rat and giant spider: steadiness 0, the Deepkin light row).
+
+**Zone light in runs (v1):** runs go down, so every zone is **dark** or
+**dim**. A zone is **dim** when any Highfolk foe holds it (they carry
+light) or it is a beacon (fire); otherwise it is **dark**. Daylight and
+sunlight arrive with surface runs. The run panel shows each zone's light.
+
+So a goblin squad fighting rats in the dark slowly gains nerve, while
+dwarves in a dark tunnel slowly lose theirs. In a dim dwarf-held hall,
+the goblins still gain a little and the dwarves hold steady.
 
 ### 3. What costs nerve
 
@@ -148,9 +190,14 @@ balance is re-measured with the run probe before approval.
   costs, gains, shaken threshold and penalty, beacon and victory gains),
   leader kits added to `classKits` (`steady`, `banner`, `rally`).
 - `data/enemies.json`: per enemy an optional `move` (`war-horn`,
-  `web-of-fear`); bosses get Dread by zone.
+  `web-of-fear`) and a `species` (an id from personnel.json) or, for
+  beasts, its own `nerve` row; bosses get Dread by zone.
+- `data/personnel.json`: `species.*.side` (`deepkin`/`highfolk`) and
+  `species.*.nerve` {steadiness, light {dark, dim, daylight, sunlight}};
+  the three Highfolk species get table rows (combat stats only as needed
+  by enemies).
 - **Save v15:** each run unit gains `nerve`, `fled` and `fear` (actions
-  left); the run log gains `RunUnitBroke` rows. Older saves load with
+  left); each zone gains `light`; the run log gains `RunUnitBroke` rows. Older saves load with
   full nerve.
 
 ### Edge cases
@@ -163,6 +210,10 @@ balance is re-measured with the run probe before approval.
 - **The Banner-bearer falls:** its allies can break from the next action
   on.
 - **Offline:** unchanged; the run pauses (docs/26 §8).
+- **Light drift** is a nerve loss or gain like any other: when it pushes
+  nerve below the breaking point, the unit breaks on that action.
+- **Town light** (docs/15 light buildings) does not change nerve; it
+  stays a town output modifier.
 
 ## Open questions
 
@@ -179,6 +230,12 @@ balance is re-measured with the run probe before approval.
 - **OQ-7 (outcomes):** a broken squad retreats (partial); a wipe only when
   everyone fell and nobody fled; fights are won when no enemy still
   fights?
+- **OQ-9 (species nerve):** steadiness and the light row per species as
+  in §3a, defaults by side, applied each time the unit acts?
+- **OQ-10 (zone light):** in v1 zones are dark, or dim where Highfolk
+  hold them or at a beacon?
+- **OQ-11 (later):** carried light (torches) as squad gear, to fight
+  Highfolk on their terms — leave for the gear doc?
 - **OQ-8 (docs/26 notes):** with this, drop the docs/26 note 2 options
   and approve docs/26 notes 1, 3–11 as they are?
 
@@ -186,3 +243,6 @@ balance is re-measured with the run probe before approval.
 
 - 2026-12-13 — Initial draft (user request: combat morale from moves,
   debuffs and kills, retreats by rank); OQ-1–OQ-8 opened.
+- 2026-12-13 — §3a species steadiness and light (user request: darkness
+  raises Deepkin nerve and lowers Highfolk nerve, light the reverse, per
+  species); OQ-9–OQ-11 opened.
