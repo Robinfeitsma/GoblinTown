@@ -144,9 +144,13 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    **docs/27 combat morale (nerve) APPROVED and implemented 2026-12-13**
    (breaking points by tier + species steadiness, light drift per
    species, hits/falls/moves/debuffs/kills, leader kits, shaken, broken
-   squad retreats, wipe only when all fell; save v15; 336 tests). Notes
-   1–10 await approval.
-   **RESUME HERE:** docs/27 notes, then world generation / strata
+   squad retreats, wipe only when all fell; save v15; 336 tests; notes
+   1–10 approved).
+   **RESUME HERE (next session):** draft the world generation / strata
+   doc (moving *up* a stratum needs extra conditions — ask the user which;
+   surface runs bring daylight/sunlight, docs/27 §3a). Later: gear doc
+   (torches = carried light, docs/27 OQ-11), followers. First ask the user
+   to try the untested screens (item 5).
    (moving up needs extra conditions, user), gear doc, followers.
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab, the hall's Recruit goblin/orc/troll
@@ -166,7 +170,7 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   stay migration implemented (save v13); docs/26 run system v1 drafted,
   approved (runs pause offline) and implemented (save v14, 327 tests).; docs/26 implemented (save v14);
   docs/27 combat morale drafted (with species light/steadiness), approved
-  and implemented (save v15, 336 tests).
+  and implemented (save v15, 336 tests); all notes approved. Ended here.
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
   morale, leader-group food order, hunting/retrain) and docs/21 personnel

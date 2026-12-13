@@ -242,7 +242,7 @@ for the gear doc; OQ-8: docs/26 notes approved, note 2 settled here).
 - **OQ-8 (docs/26 notes):** with this, drop the docs/26 note 2 options
   and approve docs/26 notes 1, 3–11 as they are?
 
-## Implementation notes (2026-12-13, awaiting approval)
+## Implementation notes (2026-12-13, approved 2026-12-13)
 
 1. **Where the species rows live:** in `data/runs.json` (`nerve.species`),
    not `personnel.json`: dwarves, humans and elves are not recruitable
@@ -288,6 +288,7 @@ for the gear doc; OQ-8: docs/26 notes approved, note 2 settled here).
 
 ## Changelog
 
+- 2026-12-13 — implementation notes 1–10 approved (user).
 - 2026-12-13 — OQ-1–OQ-11 resolved as proposed; approved; implemented (save
   v15); implementation notes 1–10 await approval.
 - 2026-12-13 — Initial draft (user request: combat morale from moves,
