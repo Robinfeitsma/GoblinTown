@@ -147,7 +147,7 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    squad retreats, wipe only when all fell; save v15; 336 tests; notes
    1–10 approved).
    **RESUME HERE: docs/28 world generation v1 DRAFTED 2026-12-13**
-   (six strata, gates = fortified places with garrisons worn down by gate raids (user), up/stay/down; OQ-1–10 open, OQ-4 = the
+   (six strata; settlements per stratum, gate city hidden until enough are taken; raw loot low / refined high; every founding reseeds; OQ-1–10 answered by the user; OQ-4b (climb toll?) and OQ-11 (materials & refining doc first?) open; OQ-4 = the
    user's up conditions, OQ-1 = difficulty direction vs docs/05 wording).
    Previously: draft the world generation / strata
    doc (moving *up* a stratum needs extra conditions — ask the user which;
