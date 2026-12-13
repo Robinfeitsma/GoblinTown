@@ -16,6 +16,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonSubTypes({
         @JsonSubTypes.Type(Command.AssignWorkers.class),
         @JsonSubTypes.Type(Command.BuyBoon.class),
+        @JsonSubTypes.Type(Command.Migrate.class),
         @JsonSubTypes.Type(Command.UnassignWorkers.class),
         @JsonSubTypes.Type(Command.Build.class),
         @JsonSubTypes.Type(Command.CancelSite.class),
@@ -195,6 +196,11 @@ public sealed interface Command {
         public Recruit() {
             this(null);
         }
+    }
+
+    /** Gives up the town and re-founds in the same stratum (docs/25 step B,
+     *  the "stay" migration): needs the town tier in economy.json. */
+    record Migrate() implements Command {
     }
 
     /** Buys the next level of a boon with hoard points (docs/25 §2). */

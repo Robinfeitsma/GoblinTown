@@ -130,6 +130,10 @@ final class ReturnReportText {
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
         }
+        if (event instanceof SimEvent.TownMigrated moved) { // docs/25 step B
+            return "the tribe gave up its town and re-founded: " + moved.scattered() + " scattered, "
+                    + moved.cacheUnits() + " units from the hoard, " + moved.vanguard() + " in the vanguard";
+        }
         if (event instanceof SimEvent.BoonBought boon) { // docs/25
             return "the " + boon.boonId() + " boon reached level " + boon.level()
                     + " (" + String.format("%,d", boon.costPoints()) + " hoard)";
@@ -157,7 +161,10 @@ final class ReturnReportText {
         if (event instanceof SimEvent.MemberJoined joined) {
             return joined.name() + (joined.species() == null ? "" : " the " + joined.species()) // docs/23
                     + " joined ("
-                    + (SimEvent.ROUTE_HALL.equals(joined.route()) ? "recruited at the hall" : "drawn by a free home")
+                    + (SimEvent.ROUTE_HALL.equals(joined.route()) ? "recruited at the hall"
+                    : SimEvent.ROUTE_VANGUARD.equals(joined.route()) ? "came along from the horde"
+                    : SimEvent.ROUTE_RETURN.equals(joined.route()) ? "returned from the scattered"
+                    : "drawn by a free home")
                     + ")";
         }
         if (event instanceof SimEvent.BuildingUpgraded upgraded) {

@@ -325,8 +325,9 @@ public final class Balance {
     /** docs/25: the boons block of economy.json. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Boons(long baseCost, List<BoonDef> list, HordeDefence hordeDefence,
-                        int fodderPerRun, int vanguard, int wipeHoardPercent, int wipeHordeSurvivalPercent) {
-        public static final Boons NONE = new Boons(0, List.of(), null, 0, 0, 0, 0);
+                        int fodderPerRun, int vanguard, int wipeHoardPercent, int wipeHordeSurvivalPercent,
+                        Integer migrationMinTier) {
+        public static final Boons NONE = new Boons(0, List.of(), null, 0, 0, 0, 0, null);
 
         public Boons {
             list = list == null ? List.of() : List.copyOf(list);
@@ -353,6 +354,9 @@ public final class Balance {
                 if (BoonDef.JOINING.equals(b.effect()) && (b.maxPercent() == null || b.maxPercent() >= 100)) {
                     throw new IllegalArgumentException("boon " + b.id() + ": joining needs maxPercent < 100");
                 }
+            }
+            if (vanguard < 0 || (migrationMinTier != null && migrationMinTier < 0)) {
+                throw new IllegalArgumentException("boons: vanguard and migrationMinTier must be ≥ 0");
             }
             if (hordeDefence != null && hordeDefence.membersPerDefence() < 1) {
                 throw new IllegalArgumentException("boons: hordeDefence.membersPerDefence must be ≥ 1");

@@ -26,6 +26,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.MemberBorn.class),
         @JsonSubTypes.Type(SimEvent.HordeJoined.class),
         @JsonSubTypes.Type(SimEvent.BoonBought.class),
+        @JsonSubTypes.Type(SimEvent.TownMigrated.class),
         @JsonSubTypes.Type(SimEvent.MembersHungry.class)
 })
 public sealed interface SimEvent {
@@ -92,6 +93,14 @@ public sealed interface SimEvent {
     record HordeJoined(long tick, String species, String route) implements SimEvent {
     }
 
+    /** The tribe gave up its town and re-founded in the same stratum
+     *  (docs/25 step B): {@code scattered} members left, {@code cacheUnits}
+     *  whole units of the supply cache filled the stores, {@code vanguard}
+     *  horde members came along (their MemberJoined events follow).
+     *  Command-time event. */
+    record TownMigrated(long tick, int scattered, long cacheUnits, int vanguard) implements SimEvent {
+    }
+
     /** A boon reached {@code level}, bought with {@code costPoints} hoard
      *  points (docs/25). Command-time event — not emitted by tickOnce. */
     record BoonBought(long tick, String boonId, int level, long costPoints) implements SimEvent {
@@ -111,6 +120,10 @@ public sealed interface SimEvent {
     String ROUTE_HOME = "home";
     /** Joining route: recruited at the hall for food (docs/16 OQ-2). */
     String ROUTE_HALL = "hall";
+    /** Join route: a horde member that came along at a migration (docs/25 §6). */
+    String ROUTE_VANGUARD = "vanguard";
+    /** Join route: a scattered member returned to a free home (docs/16, docs/25 B-1). */
+    String ROUTE_RETURN = "return";
     /** Horde route: a birth at the member cap (docs/24). */
     String ROUTE_BIRTH = "birth";
 }

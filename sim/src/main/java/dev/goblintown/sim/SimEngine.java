@@ -121,6 +121,8 @@ public final class SimEngine {
     private Long birthWaitTicks;
     /** docs/25: boon id → level bought (tribe layer). */
     private final Map<String, Integer> boons;
+    /** docs/25 B-1: members scattered by a migration, in scatter order. */
+    private final List<Member> scattered;
     private final List<Member> deserters;
     /** docs/20 births: first tick of the current high-morale run, or null. */
     private Long highMoraleSince;
@@ -249,6 +251,7 @@ public final class SimEngine {
         this.hoard = state.hoard();
         this.birthWaitTicks = state.birthWaitTicks();
         this.boons = new LinkedHashMap<>(state.boons());
+        this.scattered = new ArrayList<>(state.scattered());
         this.deserters = new ArrayList<>(state.deserters());
         this.highMoraleSince = state.highMoraleSince();
         if (people.enabled()) {
@@ -292,7 +295,7 @@ public final class SimEngine {
                 nextBuildingSerial, new ArrayList<>(members), nextMemberSerial, recruitDueTick,
                 new ArrayList<>(deserters), highMoraleSince, recruitSpecies,
                 new LinkedHashMap<>(wandererDue), new LinkedHashMap<>(horde), hoard, birthWaitTicks,
-                new LinkedHashMap<>(boons));
+                new LinkedHashMap<>(boons), new ArrayList<>(scattered));
         return command -> {
             try {
                 new SimEngine(balance, buildingsTable, people, probe).execute(command);
@@ -322,7 +325,7 @@ public final class SimEngine {
                 new ArrayList<>(members), nextMemberSerial, recruitDueTick, new ArrayList<>(deserters),
                 highMoraleSince, recruitSpecies, new LinkedHashMap<>(wandererDue),
                 new LinkedHashMap<>(horde), hoard, birthWaitTicks,
-                new LinkedHashMap<>(boons));
+                new LinkedHashMap<>(boons), new ArrayList<>(scattered));
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -355,6 +358,8 @@ public final class SimEngine {
             chooseHeroClasses(choose.mainClassId(), choose.secondClassId());
         } else if (command instanceof Command.AssignMemberToSite toSite) {
             assignMemberToSite(toSite.memberId(), toSite.buildingId());
+        } else if (command instanceof Command.Migrate) {
+            migrate();
         } else if (command instanceof Command.BuyBoon buy) {
             buyBoon(buy.boonId());
         } else if (command instanceof Command.Recruit recruit) {
@@ -903,10 +908,19 @@ public final class SimEngine {
                 continue; // cannot happen: the queue runs only while a slot is free
             }
             Building b = buildSites.get(home);
-            Member m = spawn(species, people.wandererAlignment(), atTick).withHome(b.id());
-            members.add(m);
+            int back = firstScattered(species);
+            Member m;
+            if (back >= 0) {
+                // docs/16 / docs/25 B-1: a scattered member returns before a new wanderer
+                m = scattered.remove(back).withHome(b.id());
+                insertById(m);
+                events.add(joined(atTick, m, SimEvent.ROUTE_RETURN));
+            } else {
+                m = spawn(species, people.wandererAlignment(), atTick).withHome(b.id());
+                members.add(m);
+                events.add(joined(atTick, m, SimEvent.ROUTE_HOME));
+            }
             buildSites.set(home, b.withVacancies(b.vacantSince().subList(1, b.vacantSince().size())));
-            events.add(joined(atTick, m, SimEvent.ROUTE_HOME));
             changed = true;
         }
         if (recruitDueTick != null && recruitDueTick <= atTick) {
@@ -1015,6 +1029,127 @@ public final class SimEngine {
                 wandererDue.put(species, atTick + slowed(people.wandererTicks(species)));
             }
         }
+    }
+
+    /** Index of the first scattered member of {@code species}, or −1. */
+    private int firstScattered(String species) {
+        for (int i = 0; i < scattered.size(); i++) {
+            if (scattered.get(i).species().equals(species)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Adds {@code m} keeping the roster in id order (docs/16). */
+    private void insertById(Member m) {
+        int at = 0;
+        while (at < members.size() && members.get(at).id().compareTo(m.id()) < 0) {
+            at++;
+        }
+        members.add(at, m);
+    }
+
+    // ------------------------------------------------------------------
+    // docs/25 step B: the "stay" migration
+    // ------------------------------------------------------------------
+
+    /** Why the town cannot migrate now, or null. */
+    public String migrationRefusal() {
+        Integer minTier = balance.boons().migrationMinTier();
+        if (!people.enabled() || minTier == null) {
+            return "migration needs the people and boons tables (docs/25)";
+        }
+        if (townTier() < minTier) {
+            return "migration needs town tier " + minTier + " (docs/25 B-3)";
+        }
+        return null;
+    }
+
+    /** Members scattered by migrations, waiting to return (docs/25 B-1). */
+    public List<Member> scattered() {
+        return java.util.Collections.unmodifiableList(scattered);
+    }
+
+    private void migrate() {
+        String refusal = migrationRefusal();
+        if (refusal != null) {
+            throw new IllegalArgumentException(refusal);
+        }
+        // B-1: nobody dies; everyone but the hero scatters (keeps rank,
+        // class, renown, marks); B-2: the hero keeps itself, loses job/home
+        Member hero = null;
+        int scatteredNow = 0;
+        for (Member m : members) {
+            Member free = m.idled(tick).withHome(null).withLeader(null).withSaturation(Member.FULL);
+            if (m.hero()) {
+                hero = free;
+            } else {
+                scattered.add(free);
+                scatteredNow++;
+            }
+        }
+        deserters.clear();
+        members.clear();
+        if (hero != null) {
+            members.add(hero);
+        }
+        // B-2: the town layer resets as at a founding
+        buildSites.clear();
+        builders.clear();
+        helpers.clear();
+        capCache = null;
+        for (Balance.ResourceDef r : balance.resources()) {
+            stockpile.put(r.id(), Math.min(Fixed.fromUnits(balance.foundingSupply(r.id())), effectiveCap(r.id())));
+        }
+        for (Balance.RoleDef role : balance.roles()) {
+            assignments.put(role.id(), 0);
+            roleXp.put(role.id(), 0L);
+            roleLevel.put(role.id(), 1);
+        }
+        recruitDueTick = null;
+        recruitSpecies = null;
+        wandererDue.clear();
+        highMoraleSince = null;
+        birthWaitTicks = null;
+        // §6 supply cache: the hoard fills the stores in table order, up to the caps
+        long cacheUnits = 0;
+        for (Balance.ResourceDef r : balance.resources()) {
+            long points = r.hoardPointsPerUnit();
+            long room = effectiveCap(r.id()) - stockpile.get(r.id());
+            if (points <= 0 || room <= 0) {
+                continue;
+            }
+            long take = Math.min(room, hoard / points);
+            take -= take % Fixed.ONE; // whole units
+            stockpile.put(r.id(), stockpile.get(r.id()) + take);
+            hoard -= take * points;
+            cacheUnits += Fixed.unitsFloor(take);
+        }
+        // §6 vanguard: up to V horde members of a species that can live here now
+        int vanguard = 0;
+        List<Member> arrived = new ArrayList<>();
+        for (String species : queueSpecies()) {
+            long available = horde.getOrDefault(species, 0L);
+            while (available > 0 && vanguard < balance.boons().vanguard() && drawable(species)) {
+                Member m = spawn(species, people.wandererAlignment(), tick).withRank(1);
+                arrived.add(m);
+                members.add(m);
+                available--;
+                vanguard++;
+            }
+            if (available == 0) {
+                horde.remove(species);
+            } else {
+                horde.put(species, available);
+            }
+        }
+        events.add(new SimEvent.TownMigrated(tick, scatteredNow, cacheUnits, vanguard));
+        for (Member m : arrived) {
+            events.add(joined(tick, m, SimEvent.ROUTE_VANGUARD));
+        }
+        settleHomeless(tick); // the hero and the vanguard start digging
+        recount();
     }
 
     private void toHorde(String species, String route, long atTick) {

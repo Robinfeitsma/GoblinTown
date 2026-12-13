@@ -50,6 +50,7 @@ import java.util.List;
  *   --recruit               recruit one goblin at the hall (food, docs/16)
  *   --recruit-species s     recruit an orc or troll at the hall (needs its home, docs/23)
  *   --buy-boon id           buy the next level of a boon with the hoard (docs/25)
+ *   --migrate               give up the town, re-found in the same stratum (docs/25 step B)
  *   --hunt id / --unhunt id a gatherer hunts food at half rate, or stops (docs/20)
  *   --retrain id            retrain a long-time hunter as a Forager (docs/20)
  *   --ticks <n>             advance n ticks one-by-one
@@ -141,6 +142,7 @@ final class HeadlessRunner {
                     }
                     case "--recruit" -> steps.add(new Command.Recruit());
                     case "--recruit-species" -> steps.add(new Command.Recruit(next(args, ++i, arg))); // docs/23
+                    case "--migrate" -> steps.add(new Command.Migrate()); // docs/25 step B
                     case "--buy-boon" -> steps.add(new Command.BuyBoon(next(args, ++i, arg))); // docs/25
                     case "--hunt" -> steps.add(new Command.Hunt(next(args, ++i, arg), true));
                     case "--unhunt" -> steps.add(new Command.Hunt(next(args, ++i, arg), false));

@@ -1,7 +1,7 @@
 ---
 title: Core Game Loop
 status: approved
-updated: 2026-02-11
+updated: 2026-12-13
 placeholders: true
 ---
 
@@ -105,6 +105,7 @@ deliberate, and dramatic. That acceleration *is* the progression.
 
 ## Changelog
 
+- 2026-12-13 — Migration bonus formula and the stay migration defined by docs/25 (approved): migration carries the whole hoard and horde, boons persist, members scatter without deaths; moving up a stratum will need extra conditions (later).
 - 2026-12-12 — Wipe: scattered members persist (docs/16 OQ-5, user-approved).
 - 2026-12-12 — Wipe: alliances persist, weakened one level (docs/13 OQ-4, user-approved).
 - 2026-12-12 — Term rename (user-approved, docs/12 OQ-2): "high-rank follower" → "earned follower"; rules unchanged.

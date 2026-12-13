@@ -201,14 +201,14 @@ starting caps plus a vanguard of up to 5; OQ-8 step A now, step B next.
 5. The CLI gains `--buy-boon id` and prints a `horde … hoard … boons …`
    line once any of them exist; the report has a row per boon bought.
 
-## Step B — "stay" migration (open, 2026-12-13)
+## Step B — "stay" migration (approved 2026-12-13)
 
 User, 2026-12-13: step B is the **stay** form of migration (docs/05):
 the tribe gives up its town and re-founds in the same stratum. Moving
 **up** a stratum will need extra conditions on top of this; those come
 with world generation, in a later doc.
 
-Proposed, awaiting the user:
+Approved by the user 2026-12-13 (with the step A notes 1–5):
 
 - **B-1 (town members):** a migration kills no one (docs/16's 50 % roll
   is for wipes). Every member scatters and comes back first, into free
@@ -220,10 +220,33 @@ Proposed, awaiting the user:
 - **B-4 (scope):** step B also builds docs/16's scattered pool, so a wipe
   can use it later.
 
+Implementation notes (step B, 2026-12-13):
+
+1. `Migrate` is a command; the tier it needs is data
+   (`economy.json boons.migrationMinTier`, 5). The town panel's
+   "Migrate (stay in this stratum)…" button needs a second click to
+   confirm.
+2. Scattered members return through the town-wide wanderer queue of
+   their species (same wait, docs/24), before any new wanderer, oldest
+   scatter first; they keep their ids, so the roster stays in id order.
+   At the member cap they wait in the pool and do not join the horde.
+3. Scattered members keep alignment and renown; their job, home and
+   war-boss are cleared and they come back fed.
+4. Role XP and levels reset with the town (role knowledge, docs/02 L1,
+   is not in the sim yet).
+5. The supply cache fills whole units only. The vanguard rolls name and
+   classes like a wanderer but is rank 1. Orcs and trolls in the horde
+   wait, because no home of theirs stands at a founding.
+6. New event `TownMigrated` (scattered, cache units, vanguard); vanguard
+   and returning members join with the routes `vanguard` and `return`.
+   CLI: `--migrate`. Save v13 (`scattered`).
+
 ## Changelog
+
+- 2026-12-13 — Step A notes 1–5 and B-1–B-4 approved (user); step B
+  implemented (save v13); step B notes 1–6 await approval.
 - 2026-12-13 — Step B scoped to the stay migration (user); moving up needs
   extra conditions, later. B-1–B-4 proposed.
-
 - 2026-12-13 — OQ-1–OQ-8 resolved (user); approved; step A implemented
   (boons, horde defence, save v12); notes 1–5 await approval.
 - 2026-12-13 — Initial draft: boons bought with the hoard, horde defence,

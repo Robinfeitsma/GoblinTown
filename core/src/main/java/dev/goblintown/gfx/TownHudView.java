@@ -386,7 +386,8 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                 }
                 break;
             default:
-                sb.append("|boons").append(model.boons().size());
+                sb.append("|boons").append(model.boons().size())
+                        .append(model.migrate() != null && model.migrate().enabled());
                 for (TownPanelModel.TownRow r : model.town()) {
                     sb.append('|').append(r.id()).append(r.upgrade() != null).append(r.recruits().size())
                             .append(r.note() != null);
@@ -458,6 +459,44 @@ final class TownHudView implements com.badlogic.gdx.Screen {
                         Supplier<TownPanelModel.BoonRow> b = () -> model.boons().get(row);
                         content.add(label(() -> b.get().text(), dimStyle)).left().row();
                         content.add(button(() -> b.get().buy())).left().row();
+                    }
+                    content.add().height(8).row();
+                }
+                if (model.migrate() != null) { // docs/25 step B: two clicks to give the town up
+                    TextButton migrate = new TextButton(model.migrate().label(), buttonStyle);
+                    boolean[] armed = {false};
+                    migrate.addListener(new ChangeListener() {
+                        @Override
+                        public void changed(ChangeEvent event, Actor actor) {
+                            TownPanelModel.Action a = model.migrate();
+                            if (a == null || !a.enabled()) {
+                                return;
+                            }
+                            if (!armed[0]) {
+                                armed[0] = true;
+                                migrate.setText("Click again: give up this town and re-found");
+                            } else {
+                                armed[0] = false;
+                                send(a.command());
+                            }
+                        }
+                    });
+                    updaters.add(() -> {
+                        TownPanelModel.Action a = model.migrate();
+                        if (a != null) {
+                            if (!a.enabled()) {
+                                armed[0] = false;
+                            }
+                            if (!armed[0]) {
+                                migrate.setText(a.label());
+                            }
+                            migrate.setDisabled(!a.enabled());
+                        }
+                    });
+                    content.add(migrate).left().row();
+                    if (!model.migrate().enabled()) {
+                        content.add(label(() -> model.migrate() == null || model.migrate().refusal() == null ? ""
+                                : model.migrate().refusal(), dimStyle)).left().row();
                     }
                     content.add().height(8).row();
                 }

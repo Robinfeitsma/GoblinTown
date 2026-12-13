@@ -131,14 +131,16 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    **docs/25 endgame APPROVED 2026-12-13** (OQ-1–8 yes): boons (tribe-wide,
    Industry/Storehouses/Masonry/Renown, 40k × 2^(L−1)), horde defence,
    fodder (runs), migration 100 % / wipe 50 % carry, head start (cache +
-   vanguard 5). **Step A DONE** (boons + horde defence, save v12, 283 tests;
-   notes 1–5 await approval). **RESUME HERE: step B** — "stay" migration
-   (town reset in the same stratum, carry, head start); needs the open
-   points listed in the session-7 report answered first. Then world-gen /
-   run system (combat morale ±10 %, marks, wounds/rest, fodder).
+   vanguard 5). **Step A DONE** (boons + horde defence, save v12; notes
+   approved). **Step B DONE** (stay migration from tier 5, scattered pool,
+   supply cache, vanguard; save v13; notes 1–6 await approval). Moving
+   *up* a stratum needs extra conditions (user) — with world generation.
+   **RESUME HERE:** next is world-gen / run system (combat morale ±10 %,
+   marks, wounds/rest, fodder, the wipe carry of docs/25 §5).
 5. Untested on a real display: the personnel screen (P key), the new
-   tier buildings in the Build tab and the hall's Recruit goblin/orc/troll
-   buttons — ask the user to try them.
+   tier buildings in the Build tab, the hall's Recruit goblin/orc/troll
+   buttons, the members/horde/hoard line, the boon rows and the Migrate
+   button — ask the user to try them.
 
 ## Session log (one line per session, newest first)
 
@@ -149,7 +151,8 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   docs/24 balance pass drafted, OQ-1–9 answered, approved and implemented
   (save v11, 272 tests; probe tier 5 at 6h23, cap 60 at ≈ 7 h);
   implementation notes 1–5 approved; docs/25 endgame drafted, approved,
-  step A implemented (boons, horde defence, save v12, 283 tests).
+  step A implemented (boons, horde defence, save v12, 283 tests); step B
+  stay migration implemented (save v13).
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and

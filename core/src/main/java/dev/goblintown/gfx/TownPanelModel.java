@@ -36,7 +36,8 @@ record TownPanelModel(
         boolean heroNeedsClasses,
         List<People.ClassDef> heroClasses,
         String population,
-        List<BoonRow> boons) {
+        List<BoonRow> boons,
+        Action migrate) {
 
     /** A button: its label, the command it sends, and why it is disabled
      *  (null when enabled). */
@@ -128,7 +129,10 @@ record TownPanelModel(
                 engine.hungryCount(),
                 engine.defence(), engine.maintainedBuildings().size(), needsClasses,
                 needsClasses ? people.classesOpenTo(hero.species()) : List.of(),
-                population(engine, people), boons(engine, balance));
+                population(engine, people), boons(engine, balance),
+                balance.boons().migrationMinTier() == null ? null
+                        : new Action("Migrate (stay in this stratum)…", new Command.Migrate(),
+                        engine.migrationRefusal()));
     }
 
     /** docs/25: a row per boon; Buy is disabled with the reason. */
