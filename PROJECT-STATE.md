@@ -62,6 +62,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 - DR-0001 validation 4 frame budget (60 fps during cursor stress) — measured
   with the real plan UI in the run-system phase (user decision 2026-12-12).
+- Town size bound (docs/23 §7, user 2026-12-13): diminishing returns on
+  births and wanderers by town size — in the balance pass, no hard cap.
 - Tier 3–5 pacing (docs/22 note 4, user choice a, 2026-12-12): the whole
   hall ladder takes ≈ 5 h instead of ≈ 3 days because free burrows and
   any number of workplaces keep raising income. Fixed in a later balance
@@ -114,10 +116,11 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
    gating; 243 tests green); notes 1–4 approved; pacing of tiers 3–5
    misses OQ-4 (whole ladder ≈ 5 h): deferred to a balance pass that
    bounds population and workplaces (user choice a).
-3. **RESUME HERE:** docs/23 recruitment & population limits DRAFTED
-   2026-12-13 (orc longhouse, troll lair, town room, home-slot population
-   cap, run follower limit). Walk the user through OQ-1–OQ-9, get
-   approval, then implement (save v10).
+3. **RESUME HERE:** docs/23 orcs, trolls & run follower limit DRAFTED
+   2026-12-13 (rev. after user answers: species homes, species work
+   bonuses, war-boss/warband rename, follower slots by hero rank; no
+   population cap — diminishing returns on births/wanderers go to the
+   balance pass). OQ-A–OQ-D open; then implement (save v10).
 4. Then the balance pass (tier pacing, docs/22 OQ-4), then world-gen /
    run system (combat morale ±10 %, marks, wounds/rest).
 5. Untested on a real display: the personnel screen (P key) and the new
@@ -125,8 +128,8 @@ Tests: 117 green repo-wide (`./gradlew check`). Golden seeds in
 
 ## Session log (one line per session, newest first)
 
-- 2026-12-13 (session 7): docs/23 recruitment & population limits drafted
-  (OQ-1–OQ-9 open).
+- 2026-12-13 (session 7): docs/23 drafted; OQ-1–9 answered by the user,
+  doc revised (orc/troll homes, bonuses, war-boss rename); OQ-A–D open.
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
