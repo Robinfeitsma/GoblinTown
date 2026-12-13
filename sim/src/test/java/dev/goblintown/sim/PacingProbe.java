@@ -14,7 +14,8 @@ import java.util.Map;
  * prints when each town tier is reached. A measuring tool, not a gate:
  * runs only with {@code GT_PACING=1}
  * ({@code GT_PACING=1 ./gradlew :sim:test --tests 'dev.goblintown.sim.PacingProbe'}).
- * {@code GT_PACING_HOURS} caps the run (default 96 h).
+ * {@code GT_PACING_HOURS} caps the run (default 96 h); {@code GT_PACING_ON}
+ * keeps running after tier 5; {@code GT_PACING_SEED} picks the seed.
  *
  * <p>Strategy, decided once per game minute: keep the hall upgrading,
  * build what the next hall step requires, add storage when the next price
@@ -40,7 +41,7 @@ class PacingProbe {
         long end = hours * 3600 * Balance.TICKS_PER_SECOND;
         StringBuilder out = new StringBuilder("pacing seed " + seed + "\n");
         long nextHourly = 3600L * Balance.TICKS_PER_SECOND;
-        while (e.tick() < end && tier < 5) {
+        while (e.tick() < end && (tier < 5 || System.getenv().containsKey("GT_PACING_ON"))) {
             decide();
             e.catchUp(STEP);
             if (e.townTier() > tier) {

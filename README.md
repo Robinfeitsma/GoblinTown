@@ -37,6 +37,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/21-personnel-screen.md`](docs/21-personnel-screen.md) | approved | Named member list: rank, class, job, home, loyalty and leader, warnings; assign / unassign by member; deserters tab |
 | [`docs/22-town-tiers.md`](docs/22-town-tiers.md) | approved | Town tiers 2–5: hall steps (costs, requirements), unlocks per tier (house, mansion, step-3 workplaces and stores), tier + building gating, pacing targets |
 | [`docs/23-orcs-trolls-recruitment.md`](docs/23-orcs-trolls-recruitment.md) | approved | Orc and troll homes (draw wanderers, enable hall recruitment ×3/×8), species production bonuses, war-boss/warband rename, run follower slots by hero rank |
+| [`docs/24-balance-pass.md`](docs/24-balance-pass.md) | draft | Balance pass: pacing probe results, hour-scale tier targets, town-wide joining slowdown by size, overspill into the hoard (endgame next) |
 
 ### Archive
 
