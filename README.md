@@ -41,6 +41,7 @@ current progress, pending user actions and the agreed next steps, read
 | [`docs/25-endgame-hoard-horde.md`](docs/25-endgame-hoard-horde.md) | approved | Endgame: boons bought with the hoard (permanent tribe upgrades), horde defence, fodder troops on runs, migration/wipe carry and the next founding's head start (vanguard, supply cache) |
 | [`docs/26-run-system-v1.md`](docs/26-run-system-v1.md) | approved | Run system v1: squad + fodder, generated dungeon by depth, deterministic auto-combat with front/back rows and five class kits, retreat contingencies, loot, deaths, wipe via the migration reset; run clock pauses offline |
 | [`docs/27-combat-morale.md`](docs/27-combat-morale.md) | approved | Combat morale (nerve): hits, fallen allies, frightening moves and debuffs cost nerve, kills restore it; units break and flee below a rank- and species-based breaking point; darkness steadies Deepkin, light steadies Highfolk; a broken squad retreats, a wipe only when all fall |
+| [`docs/28-world-strata.md`](docs/28-world-strata.md) | draft | World generation v1: six authored strata (seed, enemy mix, rank offset, loot), the gatekeeper and passage up, migration up/stay/down with up conditions (OQ-1–8 open) |
 
 ### Archive
 

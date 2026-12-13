@@ -146,7 +146,10 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    species, hits/falls/moves/debuffs/kills, leader kits, shaken, broken
    squad retreats, wipe only when all fell; save v15; 336 tests; notes
    1–10 approved).
-   **RESUME HERE (next session):** draft the world generation / strata
+   **RESUME HERE: docs/28 world generation v1 DRAFTED 2026-12-13**
+   (six strata, gatekeeper/passage, up/stay/down; OQ-1–8 open, OQ-4 = the
+   user's up conditions, OQ-1 = difficulty direction vs docs/05 wording).
+   Previously: draft the world generation / strata
    doc (moving *up* a stratum needs extra conditions — ask the user which;
    surface runs bring daylight/sunlight, docs/27 §3a). Later: gear doc
    (torches = carried light, docs/27 OQ-11), followers. First ask the user
