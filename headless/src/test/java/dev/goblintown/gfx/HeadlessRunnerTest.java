@@ -79,9 +79,9 @@ class HeadlessRunnerTest {
     /**
      * The founding (docs/16 step 2): the hero alone, a Mason (full speed,
      * 3 600 ticks per basic building), digs its home, then builds a
-     * gathering spot and two burrows; each burrow draws a wanderer 10 800
-     * ticks (3 min) after it completes — at 21 600 and 25 200. Both become
-     * gatherers at tick 25 200.
+     * gathering spot and two burrows. Wanderers come one at a time
+     * (docs/24: 3 min × ((N + 20) / 20)²): at 10 800 + 11 907 = 22 707 and
+     * 13 068 later at 35 775. Both become gatherers at tick 35 800.
      */
     private static final String[] FOUNDING = {
             "--hero-classes", "mason,woodcutter",
@@ -94,10 +94,10 @@ class HeadlessRunnerTest {
             "--ticks", "3600",
             "--build", "burrow",
             "--assign-site", "m-000001=burrow-000004",
-            "--ticks", "14400",
+            "--ticks", "25000",
             "--assign", "gatherer=2"};
 
-    private static final long FOUNDING_END = 25_200;
+    private static final long FOUNDING_END = 35_800;
 
     private static People people(Balance balance, Buildings buildings) {
         return People.fromJson(table("/personnel.json"), table("/classes.json"), table("/names.json"), table("/ranks.json"),
@@ -127,7 +127,7 @@ class HeadlessRunnerTest {
         engine.tick(3600);
         engine.execute(new Command.Build("burrow"));
         engine.execute(new Command.AssignMemberToSite("m-000001", "burrow-000004"));
-        engine.tick(14400);
+        engine.tick(25000);
         engine.execute(new Command.AssignWorkers("gatherer", 2));
         return engine;
     }
@@ -346,5 +346,10 @@ class HeadlessRunnerTest {
                 .isEqualTo("Urzul the orc joined (recruited at the hall)");
         assertThat(ReportText.rowText(new SimEvent.MemberDeserted(1, "m-000005", "Snikkit", 3)))
                 .isEqualTo("Snikkit deserted with 3 of its warband");
+        // docs/24: arrivals at the member cap
+        assertThat(ReportText.rowText(new SimEvent.HordeJoined(1, "goblin", SimEvent.ROUTE_HOME)))
+                .isEqualTo("a wandering goblin joined the horde (the town is full)");
+        assertThat(ReportText.rowText(new SimEvent.HordeJoined(1, "orc", SimEvent.ROUTE_HALL)))
+                .isEqualTo("a recruited orc joined the horde (the town is full)");
     }
 }

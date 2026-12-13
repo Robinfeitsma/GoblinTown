@@ -1,7 +1,7 @@
 ---
 title: Economy Balance (Phase 1)
 status: approved
-updated: 2026-12-12
+updated: 2026-12-13
 placeholders: true
 supersedes: ../archive/08-economy-balance-v1.md
 ---
@@ -153,6 +153,7 @@ Resolved 2026-12-12 (user: "go with the proposals for OQ-5 to OQ-7").
 
 ## Changelog
 
+- 2026-12-13 — P4 pacing targets replaced by docs/24 §2; at the member cap, production a full store cannot hold goes to the hoard (`hoardPoints`, docs/24 §4, approved).
 - 2026-12-12 — Forager food row (docs/16 OQ-7, user-approved, `PLACEHOLDER`).
 - 2026-12-12 — Builder row added (docs/09 rev. 2 OQ-9, user-approved): no production,
   XP at the gatherer's rate and curve (`PLACEHOLDER`).

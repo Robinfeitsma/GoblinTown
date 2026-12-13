@@ -252,6 +252,7 @@ Tarnok, Wumbrol.
 
 ## Changelog
 
+- 2026-12-13 — §7 town size resolved by docs/24 (approved): one wanderer queue per species, slowed by size; recruit time slowed the same way; member cap 60 with horde overflow.
 - 2026-12-13 — Implementation notes 1, 3–8 approved (note 2 as revised).
 - 2026-12-13 — User: orcs and trolls cannot live in goblin homes; troll
   2-slot rule dropped; homeless orcs/trolls wait for a slot of their own

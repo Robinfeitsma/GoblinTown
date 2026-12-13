@@ -96,14 +96,17 @@ class JoiningTest {
         GameState done = engine.snapshot();
         assertThat(done.buildings().get(1).vacantSince()).containsExactly(7_200L);
 
-        engine.tick((int) WANDERER_TICKS - 1);
+        long wait = TestSupport.people().slowedBySize(WANDERER_TICKS, 1); // docs/24: town of 1
+        assertThat(wait).isEqualTo(WANDERER_TICKS * 21 * 21 / 400);
+        assertThat(done.wandererDue()).containsEntry("goblin", 7_200L + wait);
+        engine.tick((int) wait - 1);
         assertThat(engine.snapshot().members()).hasSize(1);
         engine.tick(1);
         GameState s = engine.snapshot();
         assertThat(s.members()).hasSize(2);
         Member w = s.members().get(1);
         assertThat(events(s, SimEvent.MemberJoined.class)).containsExactly(
-                new SimEvent.MemberJoined(7_200L + WANDERER_TICKS, "m-000002", w.name(), SimEvent.ROUTE_HOME));
+                new SimEvent.MemberJoined(7_200L + wait, "m-000002", w.name(), SimEvent.ROUTE_HOME));
         assertThat(w.homeId()).isEqualTo("burrow-000002");
         assertThat(w.idle()).isTrue();
         assertThat(w.species()).isEqualTo("goblin");
@@ -162,11 +165,12 @@ class JoiningTest {
         SimEngine engine = hallTown(120, "woodcutter");
         engine.execute(new Command.Recruit());
         assertThat(Fixed.unitsFloor(engine.snapshot().stockpile().get("food"))).isEqualTo(70);
-        assertThat(engine.snapshot().recruitDueTick()).isEqualTo(RECRUIT_TICKS);
+        long due = TestSupport.people().slowedBySize(RECRUIT_TICKS, 2); // docs/24: town of 2
+        assertThat(engine.snapshot().recruitDueTick()).isEqualTo(due);
         assertThatThrownBy(() -> engine.execute(new Command.Recruit()))
                 .hasMessageContaining("already on the way");
 
-        engine.tick((int) RECRUIT_TICKS);
+        engine.tick((int) due);
         GameState s = engine.snapshot();
         Member recruit = s.members().get(s.members().size() - 1);
         assertThat(events(s, SimEvent.MemberJoined.class)).extracting(SimEvent.MemberJoined::route)
@@ -199,7 +203,7 @@ class JoiningTest {
         engine.execute(new Command.AssignMemberToSite(TestSupport.HERO, "burrow-000003"));
         engine.tick(1_800); // hero without a builder class: helper speed; not done yet
         engine.execute(new Command.Recruit());
-        engine.tick(5_400); // burrow done at 7 200; the recruit arrived at 5 400 and dug
+        engine.tick(5_400); // burrow done at 7 200; the recruit arrived first (1 800 + slowed 1 min) and dug
         GameState s = engine.snapshot();
         assertThat(s.members()).hasSize(2);
         // second case: a free slot exists when the recruit arrives
@@ -208,7 +212,7 @@ class JoiningTest {
         housed.execute(new Command.AssignMemberToSite(TestSupport.HERO, "burrow-000003"));
         housed.tick(7_200);
         housed.execute(new Command.Recruit());
-        housed.tick((int) RECRUIT_TICKS);
+        housed.tick((int) (housed.snapshot().recruitDueTick() - housed.tick()));
         GameState h = housed.snapshot();
         Member recruit = h.members().get(1);
         assertThat(recruit.homeId()).isEqualTo("burrow-000003");

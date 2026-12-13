@@ -82,6 +82,12 @@ final class ReturnReportText {
         if (report.births() > 0) {
             parts.add(report.births() + " born");
         }
+        if (report.hordeJoined() > 0) {
+            parts.add(report.hordeJoined() + " joined the horde"); // docs/24
+        }
+        if (report.hoardGained() > 0) {
+            parts.add("hoard +" + report.hoardGained());
+        }
         if (report.wentHungry() > 0) {
             parts.add(report.wentHungry() + " went hungry");
         }
@@ -123,6 +129,12 @@ final class ReturnReportText {
         }
         if (event instanceof SimEvent.StockpileFull full) {
             return full.resourceId() + " storage full";
+        }
+        if (event instanceof SimEvent.HordeJoined horde) { // docs/24
+            String who = SimEvent.ROUTE_BIRTH.equals(horde.route()) ? "a newborn " + horde.species()
+                    : SimEvent.ROUTE_HALL.equals(horde.route()) ? "a recruited " + horde.species()
+                    : "a wandering " + horde.species();
+            return who + " joined the horde (the town is full)";
         }
         if (event instanceof SimEvent.MemberBorn born) {
             return born.name() + " was born"; // docs/20

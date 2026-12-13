@@ -111,6 +111,14 @@ public final class SimEngine {
     private Long recruitDueTick;
     /** docs/23: species of the pending hall recruit, null = goblin. */
     private String recruitSpecies;
+    /** docs/24: species → tick its town-wide queue's next wanderer arrives. */
+    private final Map<String, Long> wandererDue;
+    /** docs/24: species → members that arrived at the cap (counts only). */
+    private final Map<String, Long> horde;
+    /** docs/24: material overflow at the cap, Q32.32 points. */
+    private long hoard;
+    /** docs/24: the birth interval fixed when the birth countdown started. */
+    private Long birthWaitTicks;
     private final List<Member> deserters;
     /** docs/20 births: first tick of the current high-morale run, or null. */
     private Long highMoraleSince;
@@ -234,6 +242,10 @@ public final class SimEngine {
         }
         this.recruitDueTick = state.recruitDueTick();
         this.recruitSpecies = state.recruitSpecies();
+        this.wandererDue = new LinkedHashMap<>(state.wandererDue());
+        this.horde = new LinkedHashMap<>(state.horde());
+        this.hoard = state.hoard();
+        this.birthWaitTicks = state.birthWaitTicks();
         this.deserters = new ArrayList<>(state.deserters());
         this.highMoraleSince = state.highMoraleSince();
         if (people.enabled()) {
@@ -247,6 +259,12 @@ public final class SimEngine {
             relocate(tick);
         }
         recount();
+        if (people.enabled()) {
+            if (highMoraleSince != null && birthWaitTicks == null) {
+                birthWaitTicks = slowed(birthBaseTicks()); // pre-v11 save: the wait starts now
+            }
+            syncQueues(tick);
+        }
     }
 
     /** The state with the engine's role-completed assignment map (roles
@@ -269,7 +287,8 @@ public final class SimEngine {
                 new LinkedHashMap<>(roleXp), new LinkedHashMap<>(roleLevel), rngState, List.of(),
                 new ArrayList<>(buildSites), new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers),
                 nextBuildingSerial, new ArrayList<>(members), nextMemberSerial, recruitDueTick,
-                new ArrayList<>(deserters), highMoraleSince, recruitSpecies);
+                new ArrayList<>(deserters), highMoraleSince, recruitSpecies,
+                new LinkedHashMap<>(wandererDue), new LinkedHashMap<>(horde), hoard, birthWaitTicks);
         return command -> {
             try {
                 new SimEngine(balance, buildingsTable, people, probe).execute(command);
@@ -297,7 +316,8 @@ public final class SimEngine {
                 new ArrayList<>(events), new ArrayList<>(buildSites),
                 new LinkedHashMap<>(builders), new LinkedHashMap<>(helpers), nextBuildingSerial,
                 new ArrayList<>(members), nextMemberSerial, recruitDueTick, new ArrayList<>(deserters),
-                highMoraleSince, recruitSpecies);
+                highMoraleSince, recruitSpecies, new LinkedHashMap<>(wandererDue),
+                new LinkedHashMap<>(horde), hoard, birthWaitTicks);
     }
 
     /** Applies a command at the current tick (command list drives H1).
@@ -338,6 +358,9 @@ public final class SimEngine {
             retrain(retrain.memberId());
         } else {
             throw new IllegalArgumentException("unknown command: " + command);
+        }
+        if (people.enabled()) {
+            syncQueues(tick); // docs/24: a command may open or fill slots
         }
     }
 
@@ -573,11 +596,13 @@ public final class SimEngine {
         long cap = effectiveCap(resource.id());
         long amount = stockpile.get(resource.id());
         if (amount >= cap) {
+            toHoard(resource.id(), gainPerTick);
             return;
         }
         long next = amount + gainPerTick;
         if (next >= cap) {
             events.add(new SimEvent.StockpileFull(tick, resource.id()));
+            toHoard(resource.id(), next - cap);
             next = cap;
         }
         stockpile.put(resource.id(), next);
@@ -739,10 +764,14 @@ public final class SimEngine {
         Balance.ResourceDef resource = balance.resource(resourceId);
         long cap = effectiveCap(resource.id());
         long amount = stockpile.get(resource.id());
+        if (amount >= cap && gainPerTick > 0) {
+            toHoard(resource.id(), Math.multiplyExact(gainPerTick, length));
+        }
         if (amount < cap && gainPerTick > 0) {
             long fillOffset = Fixed.ceilDiv(cap - amount, gainPerTick);
             if (fillOffset <= length) {
                 events.add(new SimEvent.StockpileFull(segmentStart + fillOffset, resource.id()));
+                toHoard(resource.id(), amount + Math.multiplyExact(gainPerTick, length) - cap);
                 stockpile.put(resource.id(), cap);
             } else {
                 stockpile.put(resource.id(), amount + gainPerTick * length);
@@ -757,11 +786,8 @@ public final class SimEngine {
             return Long.MAX_VALUE;
         }
         long earliest = Long.MAX_VALUE;
-        for (Building b : buildSites) {
-            if (!b.vacantSince().isEmpty()) {
-                long wait = people.wandererTicks(drawnSpecies(b));
-                earliest = Math.min(earliest, b.vacantSince().get(0) + wait - tick);
-            }
+        for (long due : wandererDue.values()) {
+            earliest = Math.min(earliest, due - tick);
         }
         if (recruitDueTick != null) {
             earliest = Math.min(earliest, recruitDueTick - tick);
@@ -784,30 +810,42 @@ public final class SimEngine {
             return;
         }
         boolean changed = false;
-        for (int i = 0; i < buildSites.size(); i++) {
-            Building b = buildSites.get(i);
-            String species = drawnSpecies(b);
-            long wait = people.wandererTicks(species);
-            List<Long> vacant = new ArrayList<>(b.vacantSince());
-            while (!vacant.isEmpty() && vacant.get(0) + wait <= atTick) {
-                vacant.remove(0);
-                Member m = spawn(species, people.wandererAlignment(), atTick).withHome(b.id());
-                members.add(m);
-                events.add(joined(atTick, m, SimEvent.ROUTE_HOME));
+        // docs/24: one wanderer per species queue, town-wide; at the member
+        // cap it joins the horde instead
+        for (String species : queueSpecies()) {
+            Long due = wandererDue.get(species);
+            if (due == null || due > atTick) {
+                continue;
+            }
+            wandererDue.remove(species);
+            if (atCap()) {
+                toHorde(species, SimEvent.ROUTE_HOME, atTick);
                 changed = true;
+                continue;
             }
-            if (changed) {
-                buildSites.set(i, b.withVacancies(vacant));
+            int home = oldestFreeSlot(species);
+            if (home < 0) {
+                continue; // cannot happen: the queue runs only while a slot is free
             }
+            Building b = buildSites.get(home);
+            Member m = spawn(species, people.wandererAlignment(), atTick).withHome(b.id());
+            members.add(m);
+            buildSites.set(home, b.withVacancies(b.vacantSince().subList(1, b.vacantSince().size())));
+            events.add(joined(atTick, m, SimEvent.ROUTE_HOME));
+            changed = true;
         }
         if (recruitDueTick != null && recruitDueTick <= atTick) {
             recruitDueTick = null;
             String species = recruitSpecies == null ? Personnel.GOBLIN : recruitSpecies;
             recruitSpecies = null;
-            Member m = spawn(species, people.recruitAlignment(), atTick);
-            members.add(m);
-            events.add(joined(atTick, m, SimEvent.ROUTE_HALL));
-            settleHomeless(atTick);
+            if (atCap()) {
+                toHorde(species, SimEvent.ROUTE_HALL, atTick);
+            } else {
+                Member m = spawn(species, people.recruitAlignment(), atTick);
+                members.add(m);
+                events.add(joined(atTick, m, SimEvent.ROUTE_HALL));
+                settleHomeless(atTick);
+            }
             changed = true;
         }
         if (births(atTick)) {
@@ -818,13 +856,121 @@ public final class SimEngine {
             relocate(atTick);
             recount();
         }
+        syncQueues(atTick);
     }
 
-    /** The species a free slot of {@code b} draws (docs/23): a species
-     *  home's own, else goblins. */
-    private String drawnSpecies(Building b) {
-        String species = buildingsTable.type(b.type()).homeSpecies();
-        return species == null ? Personnel.GOBLIN : species;
+    // ------------------------------------------------------------------
+    // docs/24: town-wide joining queue, member cap, horde and hoard
+    // ------------------------------------------------------------------
+
+    /** True when the town holds the member cap: arrivals go to the horde. */
+    private boolean atCap() {
+        return people.enabled() && members.size() >= people.memberCap();
+    }
+
+    /** {@code base} ticks slowed by the town's size now (docs/24). */
+    private long slowed(long base) {
+        return people.slowedBySize(base, members.size());
+    }
+
+    /** Species with a wanderer queue, table order (goblin first). */
+    private List<String> queueSpecies() {
+        List<String> ids = people.speciesIds();
+        return ids.isEmpty() ? List.of(Personnel.GOBLIN) : ids;
+    }
+
+    /** Free slots in complete homes {@code species} may live in. */
+    private int freeSlots(String species) {
+        int n = 0;
+        for (Building b : buildSites) {
+            if (b.complete() && buildingsTable.type(b.type()).houses(species)) {
+                n += b.vacantSince().size();
+            }
+        }
+        return n;
+    }
+
+    /** Index of the home with the oldest free slot {@code species} may
+     *  take (ties: building order), or −1. */
+    private int oldestFreeSlot(String species) {
+        int best = -1;
+        long since = Long.MAX_VALUE;
+        for (int i = 0; i < buildSites.size(); i++) {
+            Building b = buildSites.get(i);
+            if (b.complete() && !b.vacantSince().isEmpty() && buildingsTable.type(b.type()).houses(species)
+                    && b.vacantSince().get(0) < since) {
+                best = i;
+                since = b.vacantSince().get(0);
+            }
+        }
+        return best;
+    }
+
+    /** A species can still be drawn at the cap: goblins always, orcs and
+     *  trolls while a complete home of theirs stands. */
+    private boolean drawable(String species) {
+        if (Personnel.GOBLIN.equals(species)) {
+            return true;
+        }
+        for (Building b : buildSites) {
+            if (b.complete() && species.equals(buildingsTable.type(b.type()).homeSpecies())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Starts or stops each species' countdown (docs/24): it runs while a
+     * slot is free for that species (at the cap: while it can be drawn at
+     * all). A new countdown's wait is fixed now, from the town's size now.
+     */
+    private void syncQueues(long atTick) {
+        if (!people.enabled()) {
+            return;
+        }
+        boolean cap = atCap();
+        for (String species : queueSpecies()) {
+            boolean active = cap ? drawable(species) : freeSlots(species) > 0;
+            if (!active) {
+                wandererDue.remove(species);
+            } else if (!wandererDue.containsKey(species)) {
+                wandererDue.put(species, atTick + slowed(people.wandererTicks(species)));
+            }
+        }
+    }
+
+    private void toHorde(String species, String route, long atTick) {
+        horde.merge(species, 1L, Long::sum);
+        events.add(new SimEvent.HordeJoined(atTick, species, route));
+    }
+
+    /** Material overflow (docs/24): {@code overflow} Q32.32 units of a
+     *  resource no store can hold go to the hoard while at the cap. */
+    private void toHoard(String resourceId, long overflow) {
+        if (overflow > 0 && atCap()) {
+            hoard += overflow * balance.resource(resourceId).hoardPointsPerUnit();
+        }
+    }
+
+    /** The hoard in Q32.32 points (docs/24). Derived view for the UI. */
+    public long hoardFixed() {
+        return hoard;
+    }
+
+    /** Horde counts per species (docs/24). */
+    public Map<String, Long> horde() {
+        return java.util.Collections.unmodifiableMap(horde);
+    }
+
+    /** The member cap (docs/24). */
+    public int memberCap() {
+        return people.memberCap();
+    }
+
+    /** Tick the next wanderer of {@code species} arrives, or null. */
+    public Long wandererDue(String species) {
+        return wandererDue.get(species);
     }
 
     /** The join event; goblins keep the pre-docs/23 shape (no species). */
@@ -1743,12 +1889,18 @@ public final class SimEngine {
                 && morale() >= people.morale().highFrom();
         if (!high) {
             highMoraleSince = null;
+            birthWaitTicks = null;
         } else if (highMoraleSince == null) {
             highMoraleSince = atTick;
+            birthWaitTicks = slowed(birthBaseTicks()); // docs/24: fixed now
         }
     }
 
     private long birthTicks() {
+        return birthWaitTicks != null ? birthWaitTicks : slowed(birthBaseTicks());
+    }
+
+    private long birthBaseTicks() {
         return people.morale().birthEverySeconds() * Balance.TICKS_PER_SECOND;
     }
 
@@ -1768,6 +1920,12 @@ public final class SimEngine {
         }
         People.Morale rules = people.morale();
         String species = Personnel.GOBLIN;
+        if (atCap()) {
+            toHorde(species, SimEvent.ROUTE_BIRTH, atTick); // docs/24
+            highMoraleSince = atTick + 1;
+            birthWaitTicks = slowed(birthBaseTicks());
+            return true;
+        }
         String name = rollName(species);
         String main = rollClass(species);
         String second = rollSecondClass(species, main);
@@ -1779,6 +1937,7 @@ public final class SimEngine {
         members.add(born);
         events.add(new SimEvent.MemberBorn(atTick, born.id(), born.name()));
         highMoraleSince = atTick + 1;
+        birthWaitTicks = slowed(birthBaseTicks()); // docs/24: the next countdown, fixed now
         return true;
     }
 
@@ -2489,7 +2648,7 @@ public final class SimEngine {
             }
         }
         pay(people.recruitCost(kind), "recruit");
-        recruitDueTick = tick + people.recruitTicks(kind);
+        recruitDueTick = tick + slowed(people.recruitTicks(kind)); // docs/24
         recruitSpecies = Personnel.GOBLIN.equals(kind) ? null : kind;
     }
 
@@ -2772,6 +2931,12 @@ public final class SimEngine {
         if (event instanceof SimEvent.MemberBorn) {
             return Integer.MAX_VALUE / 2 + 2; // births: after the other arrivals
         }
+        if (event instanceof SimEvent.HordeJoined horde) {
+            // wanderers and recruits join the horde in the arrivals pass,
+            // births after them (docs/24)
+            return SimEvent.ROUTE_BIRTH.equals(horde.route()) ? Integer.MAX_VALUE / 2 + 3
+                    : Integer.MAX_VALUE / 2 + 1;
+        }
         return Integer.MAX_VALUE; // SiteCancelled (command-time, last resort)
     }
 
@@ -2809,6 +2974,9 @@ public final class SimEngine {
         if (event instanceof SimEvent.MemberBorn) {
             return 8;
         }
+        if (event instanceof SimEvent.HordeJoined) {
+            return 9;
+        }
         return 4; // SiteCancelled
     }
 
@@ -2831,6 +2999,10 @@ public final class SimEngine {
             id = deserted.memberId(); // rolls run in serial order
         } else if (event instanceof SimEvent.MemberBorn born) {
             id = born.memberId();
+        } else if (event instanceof SimEvent.HordeJoined horde) {
+            // arrivals pass: species queues in table order, then the recruit
+            int species = queueSpecies().indexOf(horde.species());
+            return SimEvent.ROUTE_HALL.equals(horde.route()) ? 1000 + species : species;
         } else if (event instanceof SimEvent.StockpileFull full) {
             // one role may fill two resources in a tick (Forager): the role
             // loop produces them in resource-table order

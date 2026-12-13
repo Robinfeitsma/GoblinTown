@@ -66,11 +66,12 @@ class OrcsTrollsTest {
         // docs/23 §2: 150 food (×3), 3 min (×3)
         assertThat(engine.snapshot().stockpile().get("food")).isEqualTo(Fixed.fromUnits(350));
         assertThat(engine.snapshot().recruitSpecies()).isEqualTo("orc");
-        assertThat(engine.snapshot().recruitDueTick()).isEqualTo(3 * MINUTE);
+        long due = TestSupport.people().slowedBySize(3 * MINUTE, 1); // docs/24: town of 1
+        assertThat(engine.snapshot().recruitDueTick()).isEqualTo(due);
         assertThatThrownBy(() -> engine.execute(new Command.Recruit("troll")))
                 .hasMessageContaining("already on the way");
 
-        engine.tick((int) (3 * MINUTE) - 1);
+        engine.tick((int) due - 1);
         assertThat(ofSpecies(engine, "orc")).isEmpty();
         engine.tick(1);
         List<Member> orcs = ofSpecies(engine, "orc");
@@ -82,7 +83,7 @@ class OrcsTrollsTest {
         assertThat(orc.rank()).isBetween(2, 6); // docs/13 orc odds
         assertThat(orc.homeId()).isEqualTo("orc-den-000002"); // own species' home first
         assertThat(engine.snapshot().events()).contains(new SimEvent.MemberJoined(
-                3 * MINUTE, orc.id(), orc.name(), SimEvent.ROUTE_HALL, "orc"));
+                due, orc.id(), orc.name(), SimEvent.ROUTE_HALL, "orc"));
         assertThat(engine.snapshot().recruitSpecies()).isNull();
     }
 
@@ -91,11 +92,11 @@ class OrcsTrollsTest {
         SimEngine engine = town(500, List.of(done("goblin-hall", 1), done("orc-den", 2), done("troll-cave", 3)));
         engine.execute(new Command.Recruit("troll"));
         assertThat(engine.snapshot().stockpile().get("food")).isEqualTo(Fixed.fromUnits(100)); // 400 food
-        assertThat(engine.snapshot().recruitDueTick()).isEqualTo(8 * MINUTE);
+        assertThat(engine.snapshot().recruitDueTick()).isEqualTo(TestSupport.people().slowedBySize(8 * MINUTE, 1));
         SimEngine goblin = town(500, List.of(done("goblin-hall", 1)));
         goblin.execute(new Command.Recruit());
         assertThat(goblin.snapshot().stockpile().get("food")).isEqualTo(Fixed.fromUnits(450));
-        assertThat(goblin.snapshot().recruitDueTick()).isEqualTo(MINUTE);
+        assertThat(goblin.snapshot().recruitDueTick()).isEqualTo(TestSupport.people().slowedBySize(MINUTE, 1));
         assertThat(goblin.snapshot().recruitSpecies()).isNull();
     }
 
@@ -103,23 +104,30 @@ class OrcsTrollsTest {
     void speciesHomesDrawTheirOwnSpeciesSlower() {
         SimEngine engine = town(0, List.of(done("heros-burrow", 1), done("orc-den", 2),
                 done("troll-cave", 3), done("burrow", 4)));
-        engine.tick((int) (3 * MINUTE));
-        assertThat(ofSpecies(engine, "goblin")).hasSize(2); // hero + the burrow's wanderer (3 min)
-        engine.tick((int) (6 * MINUTE) - 1);
+        // docs/23 ×3 / ×8, docs/24: one queue per species, waits fixed now (town of 1)
+        People people = TestSupport.people();
+        long goblin = people.slowedBySize(3 * MINUTE, 1);
+        long orc = people.slowedBySize(9 * MINUTE, 1);
+        long troll = people.slowedBySize(24 * MINUTE, 1);
+        assertThat(engine.snapshot().wandererDue())
+                .containsEntry("goblin", goblin).containsEntry("orc", orc).containsEntry("troll", troll);
+        engine.tick((int) goblin);
+        assertThat(ofSpecies(engine, "goblin")).hasSize(2); // hero + the burrow's wanderer
+        engine.tick((int) (orc - goblin) - 1);
         assertThat(ofSpecies(engine, "orc")).isEmpty();
-        engine.tick(1); // 9 min (×3)
-        assertThat(ofSpecies(engine, "orc")).hasSize(2)
-                .allSatisfy(o -> assertThat(o.homeId()).isEqualTo("orc-den-000002"));
-        engine.tick((int) (15 * MINUTE) - 1);
+        engine.tick(1);
+        assertThat(ofSpecies(engine, "orc")).singleElement() // one at a time, town-wide
+                .satisfies(o -> assertThat(o.homeId()).isEqualTo("orc-den-000002"));
+        engine.tick((int) (troll - orc) - 1);
         assertThat(ofSpecies(engine, "troll")).isEmpty();
-        engine.tick(1); // 24 min (×8)
+        engine.tick(1);
         assertThat(ofSpecies(engine, "troll")).singleElement()
                 .satisfies(t -> assertThat(t.homeId()).isEqualTo("troll-cave-000003"));
         SimEvent.MemberJoined trollJoined = engine.snapshot().events().stream()
                 .filter(e -> e instanceof SimEvent.MemberJoined j && "troll".equals(j.species()))
                 .map(e -> (SimEvent.MemberJoined) e).findFirst().orElseThrow();
         assertThat(trollJoined.route()).isEqualTo(SimEvent.ROUTE_HOME);
-        assertThat(trollJoined.tick()).isEqualTo(24 * MINUTE);
+        assertThat(trollJoined.tick()).isEqualTo(troll);
     }
 
     @Test

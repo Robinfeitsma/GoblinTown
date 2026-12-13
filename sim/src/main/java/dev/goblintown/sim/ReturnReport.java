@@ -37,6 +37,8 @@ import java.util.Map;
  *                          (balance-table order)
  * @param tierBefore        town tier of {@code before} (derived, docs/09)
  * @param tierAfter         town tier of {@code after}
+ * @param hordeJoined       count of {@link SimEvent.HordeJoined} in {@code events} (docs/24)
+ * @param hoardGained       whole hoard points gained (floor of each side, docs/24)
  */
 public record ReturnReport(
         long elapsedTicks,
@@ -52,7 +54,19 @@ public record ReturnReport(
         int wentHungry,
         Map<String, FullSince> storageFull,
         int tierBefore,
-        int tierAfter) {
+        int tierAfter,
+        int hordeJoined,
+        long hoardGained) {
+
+    /** Pre-docs/24 shape: no horde, no hoard. */
+    public ReturnReport(long elapsedTicks, Map<String, Long> stockpileDelta, List<SimEvent> events,
+                        int buildingsFinished, int buildingsUpgraded, int levelUps, int membersJoined,
+                        int promotions, int desertions, int births, int wentHungry,
+                        Map<String, FullSince> storageFull, int tierBefore, int tierAfter) {
+        this(elapsedTicks, stockpileDelta, events, buildingsFinished, buildingsUpgraded, levelUps,
+                membersJoined, promotions, desertions, births, wentHungry, storageFull, tierBefore, tierAfter,
+                0, 0L);
+    }
 
     public ReturnReport {
         stockpileDelta = Collections.unmodifiableMap(new LinkedHashMap<>(stockpileDelta));
@@ -115,6 +129,7 @@ public record ReturnReport(
         int desertions = 0;
         int births = 0;
         int wentHungry = 0;
+        int horde = 0;
         Map<String, Long> lastFill = new LinkedHashMap<>();
         for (SimEvent event : span) {
             if (event instanceof SimEvent.BuildingFinished) {
@@ -131,6 +146,8 @@ public record ReturnReport(
                 desertions++;
             } else if (event instanceof SimEvent.MemberBorn) {
                 births++;
+            } else if (event instanceof SimEvent.HordeJoined) {
+                horde++;
             } else if (event instanceof SimEvent.MembersHungry hungry) {
                 wentHungry += hungry.count();
             } else if (event instanceof SimEvent.StockpileFull full) {
@@ -152,6 +169,7 @@ public record ReturnReport(
         }
 
         return new ReturnReport(after.tick() - before.tick(), delta, span, finished, upgraded, levelUps,
-                joined, promotions, desertions, births, wentHungry, storageFull, beforeView.townTier(), afterView.townTier());
+                joined, promotions, desertions, births, wentHungry, storageFull, beforeView.townTier(),
+                afterView.townTier(), horde, Fixed.unitsFloor(after.hoard()) - Fixed.unitsFloor(before.hoard()));
     }
 }

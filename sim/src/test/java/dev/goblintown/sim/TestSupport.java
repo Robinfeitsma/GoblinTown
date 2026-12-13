@@ -134,9 +134,10 @@ final class TestSupport {
      * Golden scenario with joining (docs/16 step 2), from {@link #foundedTown}:
      * the hero (Mason, so full speed: 3 600 ticks per basic building) digs
      * its home, then builds a gathering spot, burrows and a lean-to alone.
-     * Each burrow opens a free slot that draws a wanderer 10 800 ticks later
-     * (3 min); the first arrives on the very tick the third burrow completes
-     * (construction before arrivals).
+     * Wanderers come one at a time, town-wide (docs/24): 3 min ×
+     * ((N + 20) / 20)². The first burrow frees at 10 800 → m-000002 at
+     * 10 800 + 11 907 = 22 707; then (N = 2) 13 068 later → m-000003 at
+     * 35 775.
      */
     static final List<ScenarioStep> PEOPLE_SCENARIO = List.of(
             new ScenarioStep(new Command.ChooseHeroClasses("mason", "woodcutter"), 3_600),
@@ -149,10 +150,10 @@ final class TestSupport {
             new ScenarioStep(new Command.Build("builders-lean-to"), 0),
             new ScenarioStep(new Command.AssignMemberToSite(HERO, "builders-lean-to-000005"), 3_600),
             new ScenarioStep(new Command.Build("burrow"), 0),
-            new ScenarioStep(new Command.AssignMemberToSite(HERO, "burrow-000006"), 3_600),
-            // tick 21 600: burrow-000006 done, m-000002 drawn by burrow-000003
-            new ScenarioStep(new Command.AssignWorkers("gatherer", 1), 3_600),
-            // tick 25 200: m-000003 drawn by burrow-000004
+            new ScenarioStep(new Command.AssignMemberToSite(HERO, "burrow-000006"), 1_200 + 3_600),
+            // tick 22 800: burrow-000006 done, m-000002 drawn at 22 707
+            new ScenarioStep(new Command.AssignWorkers("gatherer", 1), 13_000),
+            // tick 35 800: m-000003 drawn at 35 775
             new ScenarioStep(new Command.AssignMember("m-000003", "builder"), 600),
             new ScenarioStep(new Command.Build("rubble-wall"), 0),
             new ScenarioStep(new Command.AssignBuilders("rubble-wall-000007", 1), 0),

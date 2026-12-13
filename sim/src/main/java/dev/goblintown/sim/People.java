@@ -124,8 +124,14 @@ public final class People {
         }
     }
 
+    /** docs/24: joining slows town-wide with size. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Joining(int sizeK, int power, Integer memberCap) {
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     static final class PersonnelRaw {
+        public Joining joining;
         public Map<String, SpeciesDef> species;
         public Allegiance allegiance;
         public Housing housing;
@@ -167,6 +173,7 @@ public final class People {
     private Morale morale;
     private Hunting hunting;
     private Map<String, SpeciesDef> species = Map.of();
+    private Joining joining;
 
     private People(boolean enabled, String homelessDigs, Route wanderer, Route hallRecruit,
                    Map<String, Map<Integer, Integer>> rankOdds,
@@ -243,6 +250,7 @@ public final class People {
             people.hunting = p.hunting;
             people.species = p.species == null ? Map.of()
                     : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(p.species));
+            people.joining = p.joining;
             people.validate(balance, buildings);
             return people;
         } catch (IOException e) {
@@ -332,6 +340,12 @@ public final class People {
                 throw new IllegalArgumentException("home " + def.id() + " houses unknown species "
                         + def.homeSpecies());
             }
+        }
+        if (joining != null && (joining.sizeK() < 1 || joining.power() < 0 || joining.power() > 4)) {
+            throw new IllegalArgumentException("joining: sizeK ≥ 1 and power 0..4");
+        }
+        if (joining != null && joining.memberCap() != null && joining.memberCap() < 2) {
+            throw new IllegalArgumentException("joining: memberCap must be ≥ 2");
         }
         if (ranks.isEmpty()) {
             throw new IllegalArgumentException("ranks: the ladder is empty");
@@ -425,6 +439,27 @@ public final class People {
 
     public List<Buildings.CostEntry> recruitCost() {
         return hallRecruit.cost();
+    }
+
+    /** docs/24: {@code base} ticks × ((n + K) / K)^power, one truncation;
+     *  {@code base} unchanged without a joining block. */
+    public long slowedBySize(long base, int n) {
+        if (joining == null || joining.power() == 0) {
+            return base;
+        }
+        java.math.BigInteger num = java.math.BigInteger.valueOf(base);
+        java.math.BigInteger den = java.math.BigInteger.ONE;
+        for (int i = 0; i < joining.power(); i++) {
+            num = num.multiply(java.math.BigInteger.valueOf((long) n + joining.sizeK()));
+            den = den.multiply(java.math.BigInteger.valueOf(joining.sizeK()));
+        }
+        return Math.max(1, num.divide(den).longValueExact());
+    }
+
+    /** docs/24: members a town holds before arrivals overflow into the
+     *  horde; no limit without one in the joining block. */
+    public int memberCap() {
+        return joining == null || joining.memberCap() == null ? Integer.MAX_VALUE : joining.memberCap();
     }
 
     /** docs/23: the rules of {@code speciesId} (neutral when the table has

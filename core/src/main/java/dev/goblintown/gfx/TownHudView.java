@@ -537,6 +537,8 @@ final class TownHudView implements com.badlogic.gdx.Screen {
             strip.add(button(() -> r.get().add())).width(28).padRight(12);
         }
         strip.row();
+        strip.add(label(() -> model.population(), dimStyle)).colspan(4 * model.roles().size()).left().padTop(4);
+        strip.row();
         strip.add(label(() -> "idle " + model.idle() + "   morale " + model.morale()
                 + (model.hungry() > 0 ? "   hungry " + model.hungry() : "") + "   defence "
                 + model.defence() + "   maintained " + model.maintained() + "   " + model.production(),

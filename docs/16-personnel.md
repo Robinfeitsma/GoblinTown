@@ -1,7 +1,7 @@
 ---
 title: Personnel
 status: approved
-updated: 2026-12-12
+updated: 2026-12-13
 placeholders: true
 supersedes:
 ---
@@ -322,6 +322,7 @@ did not fix:
 
 ## Changelog
 
+- 2026-12-13 — Wanderers now come one at a time per species, town-wide, slowed by town size, and the town caps at 60 members (docs/24 §3–§4, approved). The per-slot 3-min draw described here is the *base* wait of that queue.
 - 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Step 4 implementation notes 1–6 approved.
 - 2026-12-12 — Step 4 implemented (allegiance: leaders, drift, desertion; save v8);

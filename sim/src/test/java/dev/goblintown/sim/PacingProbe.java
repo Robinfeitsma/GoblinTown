@@ -65,12 +65,12 @@ class PacingProbe {
             }
         }
         return String.format("members %d, homes %d, buildings %d, gatherer %d/%d miner %d/%d builder %d/%d, "
-                        + "wood %d stone %d food %d",
+                        + "wood %d stone %d food %d, horde %s hoard %d",
                 s.members().size(), homes, s.buildings().size(),
                 s.assignments().get("gatherer"), e.roleCapacity("gatherer"),
                 s.assignments().get("miner"), e.roleCapacity("miner"),
                 s.assignments().get("builder"), e.roleCapacity("builder"),
-                units(s, "wood"), units(s, "stone"), units(s, "food"));
+                units(s, "wood"), units(s, "stone"), units(s, "food"), s.horde(), Fixed.unitsFloor(s.hoard()));
     }
 
     private static long units(GameState s, String r) {

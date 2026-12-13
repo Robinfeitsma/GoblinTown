@@ -113,19 +113,22 @@ class MoraleTest {
     }
 
     @Test
-    void highMoraleWithFoodBringsABirthEveryHour() {
+    void highMoraleWithFoodBringsABirthEveryHourSlowedBySize() {
         // two idle builders maintain the hero's burrow (+1) and the lean-to:
         // 2 of 4 complete buildings, half maintained (+5), fed (+5) = 11
         SimEngine e = town(800, List.of("builders-lean-to"), new Goblin(3, "builder", "mason"), new Goblin(3, "builder", "carpenter"));
         assertThat(e.morale()).isEqualTo(11);
-        e.tick((int) HOUR - 1);
+        // docs/24: 1 h × ((3 + 20) / 20)² for a town of 3
+        long wait = TestSupport.people().slowedBySize(HOUR, 3);
+        assertThat(wait).isEqualTo(HOUR * 23 * 23 / 400);
+        e.tick((int) wait - 1);
         assertThat(e.snapshot().members()).hasSize(3);
         e.tick(1);
         GameState s = e.snapshot();
         assertThat(s.members()).hasSize(4);
         Member born = s.members().get(3);
         assertThat(s.events()).filteredOn(ev -> ev instanceof SimEvent.MemberBorn)
-                .containsExactly(new SimEvent.MemberBorn(HOUR, born.id(), born.name()));
+                .containsExactly(new SimEvent.MemberBorn(wait, born.id(), born.name()));
         assertThat(born.rank()).isEqualTo(1);
         assertThat(born.alignmentUnits()).isBetween(60, 80);
         assertThat(born.homeId()).isNull();

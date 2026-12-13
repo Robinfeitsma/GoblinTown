@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(SimEvent.CharacterPromoted.class),
         @JsonSubTypes.Type(SimEvent.MemberDeserted.class),
         @JsonSubTypes.Type(SimEvent.MemberBorn.class),
+        @JsonSubTypes.Type(SimEvent.HordeJoined.class),
         @JsonSubTypes.Type(SimEvent.MembersHungry.class)
 })
 public sealed interface SimEvent {
@@ -84,6 +85,12 @@ public sealed interface SimEvent {
     record MemberDeserted(long tick, String memberId, String name, int followers) implements SimEvent {
     }
 
+    /** At the member cap (docs/24) an arrival joined the horde instead of
+     *  the town: {@code route} is {@link #ROUTE_HOME} (a wanderer),
+     *  {@link #ROUTE_HALL} (a recruit) or {@link #ROUTE_BIRTH}. */
+    record HordeJoined(long tick, String species, String route) implements SimEvent {
+    }
+
     /** A goblin was born at {@code tick} (docs/20: high town morale and
      *  nobody hungry for a full birth interval). */
     record MemberBorn(long tick, String memberId, String name) implements SimEvent {
@@ -98,4 +105,6 @@ public sealed interface SimEvent {
     String ROUTE_HOME = "home";
     /** Joining route: recruited at the hall for food (docs/16 OQ-2). */
     String ROUTE_HALL = "hall";
+    /** Horde route: a birth at the member cap (docs/24). */
+    String ROUTE_BIRTH = "birth";
 }

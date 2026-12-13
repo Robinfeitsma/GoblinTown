@@ -1,6 +1,6 @@
 ---
 title: Balance Pass — Town Size, Hoard and Horde
-status: draft
+status: approved
 updated: 2026-12-13
 placeholders: true
 supersedes:
@@ -84,7 +84,9 @@ The hall prices and building costs of docs/22 stay unchanged.
 - **Town-wide queue:** wanderers no longer arrive per slot. The town
   draws **one wanderer at a time**: the next arrives `wait(N)` after the
   later of (the previous wanderer's arrival, the oldest free slot's
-  `vacantSince`), into that oldest slot. This changes docs/16 ("every
+  `vacantSince`), into that oldest slot. If no slot is free any more when
+  it would arrive (a recruit or a birth took it), the countdown stops; it
+  starts afresh when a slot falls free. This changes docs/16 ("every
   free slot draws a wanderer after 3 min") on approval.
 - **Size factor:** `factor(N) = ((N + K) / K)²`, N = members now (hero
   included), K = 20 `PLACEHOLDER`, computed in integers:
@@ -153,8 +155,9 @@ a wipe they are lost with the town (the endgame doc may change that).
 ### Data and save
 
 - `data/personnel.json`: `joining.sizeK` (20), `joining.power` (2),
-  `joining.memberCap` (60).
-- `data/economy.json`: hoard points per unit per resource (1).
+  `joining.memberCap` (60). The cap is data only: it may move to 120 or
+  240 later (OQ-7) without code changes.
+- `data/economy.json`: `resources[].hoardPoints` (1 each).
 - **Save v11:** the state gains the town-wide queue's next due tick per
   species, `horde` (count per species) and `hoard` (Q32.32). Migration:
   queues start at the load tick, horde and hoard empty. A save already
@@ -183,15 +186,38 @@ bonus fodder troops in combat and similar buffs (next doc); OQ-5 member
 overflow counts too — the main goal is a capped town that still feels
 like progress; OQ-6 **hoard** for material, **horde** for personnel.
 
-New, proposed with the answers above:
+Resolved 2026-12-13 (user): OQ-7 the cap stays at **60**, hero
+included, but stays a data value so it can move to 120 or 240; OQ-8 yes,
+wanderers, births and hall recruits at the cap all go to the horde
+(counts per species, no records; recruits still cost food); OQ-9 yes,
+1 hoard point per unit of wood, stone and food.
 
-- **OQ-7 (cap):** a member cap of 60, the hero included?
-- **OQ-8 (arrivals at the cap):** wanderers, births and hall recruits
-  all go to the horde, counted per species, with no individual records;
-  recruits still cost their food?
-- **OQ-9 (hoard rate):** 1 point per unit of wood, stone and food alike?
+## Implementation results (2026-12-13)
+
+Pacing probe after implementation (seed 20260211, greedy bot,
+`GT_PACING=1 GT_PACING_HOURS=24 GT_PACING_ON=1`):
+
+| | target (§2) | measured | members |
+|---|---|---|---|
+| tier 1 | ≈ 1 h | 1h30 | 15 |
+| tier 2 | ≈ 2 h | 2h34 | 31 |
+| tier 3 | ≈ 4 h | 3h48 | 43 |
+| tier 4 | ≈ 6 h | 5h50 | 56 |
+| tier 5 | 6–8 h | 6h23 | 59 |
+| cap reached | — | ≈ 7 h | 60 |
+| 12 h | — | horde 27, hoard ≈ 215 k | 60 |
+| 24 h | — | horde 87, hoard ≈ 695 k | 60 |
+
+The horde grows at about 5 an hour because the bot recruits whenever it
+has the food; a town that only waits gains about 1.25 an hour (one
+wanderer per 48 min). With every store full the hoard grows by roughly
+the town's whole production, about 40 k an hour.
 
 ## Changelog
+
+- 2026-12-13 — OQ-7–OQ-9 resolved (user); approved; implemented (save
+  v11). Clarified that a wanderer countdown stops when no slot is free;
+  probe results recorded.
 
 - 2026-12-13 — OQ-1–OQ-6 resolved (user); member cap, horde (personnel
   overflow) and hoard (material overflow) from the cap; OQ-7–OQ-9 opened.

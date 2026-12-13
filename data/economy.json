@@ -1,11 +1,30 @@
 {
-  "$comment": "Phase-1/2a economy table. Values approved per docs/08-economy-balance.md (rev. 2, 2026-12-12): pacing targets P1-P4, overflow = clamp + StockpileFull event, XP continues while stockpile is full. Rates are whole units per MINUTE per goblin (docs/08 rev. 2; independent of tick rate); the sim converts to per-tick Q32.32 fixed-point once at load (DR-0003, TICKS_PER_SECOND=60). XP is whole XP per second per ROLE with at least one worker; level n completes at the cumulative S(n) = n*base + growth*n(n-1)/2. 'capacity' is in whole units. 'foundingSupplies' (docs/09 rev. 2 OQ-6): every founding starts from zero; free basic buildings carry the first minutes. 'builder' (docs/09 rev. 2 OQ-9) produces nothing and earns XP at the gatherer's rate. A role with no 'produces' consumes nothing and produces nothing in Phase 1. 'rankWeightProduction': percent of a member's rank multiplier above/below 100 % that reaches its output (docs/12 OQ-6, PLACEHOLDER); absent = 0.",
-  "foundingSupplies": { "food": 0, "wood": 0, "stone": 0 },
-  "offline": { "reportThresholdSeconds": 300, "absenceCapSeconds": 604800 },
+  "$comment": "Phase-1/2a economy table. Values approved per docs/08-economy-balance.md (rev. 2, 2026-12-12): pacing targets P1-P4, overflow = clamp + StockpileFull event, XP continues while stockpile is full. Rates are whole units per MINUTE per goblin (docs/08 rev. 2; independent of tick rate); the sim converts to per-tick Q32.32 fixed-point once at load (DR-0003, TICKS_PER_SECOND=60). XP is whole XP per second per ROLE with at least one worker; level n completes at the cumulative S(n) = n*base + growth*n(n-1)/2. 'capacity' is in whole units. 'foundingSupplies' (docs/09 rev. 2 OQ-6): every founding starts from zero; free basic buildings carry the first minutes. 'builder' (docs/09 rev. 2 OQ-9) produces nothing and earns XP at the gatherer's rate. A role with no 'produces' consumes nothing and produces nothing in Phase 1. 'rankWeightProduction': percent of a member's rank multiplier above/below 100 % that reaches its output (docs/12 OQ-6, PLACEHOLDER); absent = 0. docs/24 (user-approved 2026-12-13): resources[].hoardPoints — points per unit that a full store cannot hold while the town is at the member cap (personnel.json joining.memberCap). PLACEHOLDER.",
+  "foundingSupplies": {
+    "food": 0,
+    "wood": 0,
+    "stone": 0
+  },
+  "offline": {
+    "reportThresholdSeconds": 300,
+    "absenceCapSeconds": 604800
+  },
   "resources": [
-    { "id": "food",  "capacity": 800 },
-    { "id": "wood",  "capacity": 900 },
-    { "id": "stone", "capacity": 600 }
+    {
+      "id": "food",
+      "capacity": 800,
+      "hoardPoints": 1
+    },
+    {
+      "id": "wood",
+      "capacity": 900,
+      "hoardPoints": 1
+    },
+    {
+      "id": "stone",
+      "capacity": 600,
+      "hoardPoints": 1
+    }
   ],
   "roles": [
     {

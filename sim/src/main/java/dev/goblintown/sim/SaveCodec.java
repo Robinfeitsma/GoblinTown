@@ -67,8 +67,12 @@ public final class SaveCodec {
      * {@code recruitSpecies} (pending hall recruit; absent = goblin) and
      * {@code MemberJoined} events an optional {@code species}. Both absent
      * in older saves, which load unchanged.
+     * v11 (2026-12-13): docs/24 — the state gains the optional
+     * {@code wandererDue}, {@code horde}, {@code hoard} and
+     * {@code birthWaitTicks}; older saves load with none (queues and the
+     * birth wait start at load, horde and hoard empty).
      */
-    public static final int SAVE_VERSION = 10;
+    public static final int SAVE_VERSION = 11;
 
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             // canonical output: sorted map entries, stable record field order,
@@ -293,7 +297,8 @@ public final class SaveCodec {
         GameState migrated = new GameState(s.tick(), s.stockpile(), s.assignments(), s.roleXp(),
                 levels, s.rngState(), s.events(), s.buildings(), s.builderAssignments(),
                 s.helperAssignments(), s.nextBuildingSerial(), s.members(), s.nextMemberSerial(),
-                s.recruitDueTick(), s.deserters(), s.highMoraleSince(), s.recruitSpecies());
+                s.recruitDueTick(), s.deserters(), s.highMoraleSince(), s.recruitSpecies(),
+                s.wandererDue(), s.horde(), s.hoard(), s.birthWaitTicks());
         return new SaveEnvelope(envelope.version(), migrated, envelope.savedAtEpochMillis());
     }
 

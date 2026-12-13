@@ -34,7 +34,8 @@ record TownPanelModel(
         int defence,
         int maintained,
         boolean heroNeedsClasses,
-        List<People.ClassDef> heroClasses) {
+        List<People.ClassDef> heroClasses,
+        String population) {
 
     /** A button: its label, the command it sends, and why it is disabled
      *  (null when enabled). */
@@ -120,7 +121,37 @@ record TownPanelModel(
         return new TownPanelModel(build, sites, town, roles, production.toString(), idle, engine.morale(),
                 engine.hungryCount(),
                 engine.defence(), engine.maintainedBuildings().size(), needsClasses,
-                needsClasses ? people.classesOpenTo(hero.species()) : List.of());
+                needsClasses ? people.classesOpenTo(hero.species()) : List.of(),
+                population(engine, people));
+    }
+
+    /** docs/24: "members 42/60", plus horde and hoard once there are any,
+     *  and the next wanderer's countdown. */
+    static String population(SimEngine engine, People people) {
+        if (!people.enabled()) {
+            return "";
+        }
+        GameState s = engine.snapshot();
+        StringBuilder sb = new StringBuilder("members " + s.members().size());
+        if (engine.memberCap() != Integer.MAX_VALUE) {
+            sb.append('/').append(engine.memberCap());
+        }
+        long horde = 0;
+        for (long n : engine.horde().values()) {
+            horde += n;
+        }
+        if (horde > 0) {
+            sb.append("   horde ").append(horde);
+        }
+        long hoard = Fixed.unitsFloor(engine.hoardFixed());
+        if (hoard > 0) {
+            sb.append("   hoard ").append(hoard);
+        }
+        Long due = engine.wandererDue("goblin");
+        if (due != null) {
+            sb.append("   next wanderer in ").append(duration(due - s.tick()));
+        }
+        return sb.toString();
     }
 
     private static SiteRow siteRow(Building b, GameState s, Buildings table, Member hero,

@@ -32,7 +32,25 @@ public final class Balance {
 
     /** A stockpile resource: id + storage cap (whole units → fixed at load). */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record ResourceDef(String id, long capacity) {
+    public record ResourceDef(String id, long capacity, Integer hoardPoints) {
+
+        public ResourceDef {
+            if (hoardPoints != null && hoardPoints < 0) {
+                throw new IllegalArgumentException("resource " + id + ": hoardPoints must be ≥ 0 (docs/24)");
+            }
+        }
+
+        /** Without hoard points (synthetic tables): overflow is worth 0. */
+        public ResourceDef(String id, long capacity) {
+            this(id, capacity, null);
+        }
+
+        /** docs/24: hoard points per unit that overflows a full store at
+         *  the member cap. */
+        public long hoardPointsPerUnit() {
+            return hoardPoints == null ? 0 : hoardPoints;
+        }
+
         public long capFixed() {
             return Fixed.fromUnits(capacity);
         }

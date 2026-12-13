@@ -120,19 +120,18 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    2026-12-13 (species homes, species recruits ×3/×8, orcs/trolls only in their own homes,
    species work/build/maintenance bonuses, war-boss/warband rename,
    save v10; 262 tests green). Notes 1–8 approved (note 2 revised by the user).
-4. **RESUME HERE: balance pass docs/24 DRAFTED 2026-12-13** — user:
-   the ladder may stay fast, surplus ("overspill") feeds an endgame;
-   tier 1 ≈ 1 h accepted. Draft: town-wide joining queue with wait ×
-   ((N+20)/20)² (wanderers, births, hall-recruit time), new targets
-   (tier 5 ≈ 6–8 h). User resolved OQ-1–6: overspill from a member cap;
-   horde = personnel overflow, hoard = material overflow; endgame buys a
-   head start, fodder troops, buffs (next doc). Proposed OQ-7–9 (cap 60,
-   all arrivals at the cap → horde per species, hoard 1 pt/unit) open. Prototype engine patch (measurement only) kept outside
-   the repo; reimplement after approval. Next doc: the endgame (what the
-   hoard buys). Pacing probe:
-   `GT_PACING=1 ./gradlew :sim:test --tests 'dev.goblintown.sim.PacingProbe'`.
-   Then world-gen /
-   run system (combat morale ±10 %, marks, wounds/rest).
+4. **docs/24 balance pass APPROVED and implemented 2026-12-13** (town-wide
+   joining queue per species, wait × ((N+20)/20)² for wanderers, births and
+   hall-recruit time; member cap 60 in `personnel.json joining.memberCap`,
+   may move to 120/240; horde = personnel overflow, hoard = material
+   overflow at the cap; save v11; 272 tests green). Probe: tiers at
+   1h30 / 2h34 / 3h48 / 5h50 / 6h23, cap at ≈ 7 h. Implementation notes
+   awaiting approval (see session 7 report). Pacing probe:
+   `GT_PACING=1 GT_PACING_ON=1 ./gradlew :sim:test --tests 'dev.goblintown.sim.PacingProbe' -i --rerun`.
+   **RESUME HERE: next doc = the endgame** (what hoard and horde buy: a
+   head start for the next founding, bonus fodder troops in combat,
+   similar buffs; what a wipe does to them). Then world-gen / run system
+   (combat morale ±10 %, marks, wounds/rest).
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab and the hall's Recruit goblin/orc/troll
    buttons — ask the user to try them.
@@ -143,7 +142,9 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   doc revised (orc/troll homes, bonuses, war-boss rename); approved and
   implemented (save v10, 262 tests); user revised note 2 (orcs/trolls
   only in their own homes); all notes approved; pacing probe added;
-  docs/24 balance pass drafted (OQ-1–6 open).
+  docs/24 balance pass drafted, OQ-1–9 answered, approved and implemented
+  (save v11, 272 tests; probe tier 5 at 6h23, cap 60 at ≈ 7 h);
+  implementation notes 1–5 await approval.
 
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and

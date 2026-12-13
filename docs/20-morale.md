@@ -1,7 +1,7 @@
 ---
 title: Morale and Food Upkeep
 status: approved
-updated: 2026-12-12
+updated: 2026-12-13
 placeholders: true
 supersedes:
 ---
@@ -236,6 +236,7 @@ Landed 2026-12-12. Choices the doc did not fix:
 
 ## Changelog
 
+- 2026-12-13 — The birth interval is slowed by town size (×((N + 20) / 20)², fixed when the countdown starts); births at the member cap join the horde (docs/24 §3–§4, approved).
 - 2026-12-13 — Term rename (user-approved, docs/23 §5): a docs/17 "leader" is a **war-boss**, its followers its **warband**; "follower" now means only the hero's run retinue. Rules unchanged; code keeps `leaderId`.
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — Morale also buffs/debuffs combat (user); OQs still open.

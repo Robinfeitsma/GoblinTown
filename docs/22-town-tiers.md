@@ -1,7 +1,7 @@
 ---
 title: Town Tier Content
 status: approved
-updated: 2026-12-12
+updated: 2026-12-13
 placeholders: true
 supersedes:
 ---
@@ -151,6 +151,7 @@ All resolved 2026-12-12 per the proposals (user):
 
 ## Changelog
 
+- 2026-12-13 — OQ-4 pacing targets replaced by docs/24 §2 (tier 1 ≈ 1 h … tier 5 ≈ 6–8 h); hall-recruit time slowed by town size, recruits at the cap join the horde (docs/24, approved).
 - 2026-12-12 — Initial draft.
 - 2026-12-12 — OQ-1–8 resolved per proposals; approved by the user.
 - 2026-12-12 — Implemented; notes 1–4 await approval (pacing choice open).
