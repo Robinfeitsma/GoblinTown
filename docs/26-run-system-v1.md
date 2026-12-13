@@ -233,6 +233,9 @@ doc.
 
 ## Open questions
 
+Resolved 2026-12-13 (user): OQ-1–OQ-10 as proposed. OQ-11 is being
+clarified (does pausing runs offline hurt the idle loop?).
+
 - **OQ-1 (v1 scope):** sim, CLI and a minimal text run panel now; gear,
   followers, shrines, hazards, hand-drawn routes and the isometric dungeon
   view later?
@@ -259,6 +262,7 @@ doc.
 
 ## Changelog
 
+- 2026-12-13 — OQ-1–OQ-10 resolved as proposed (user); OQ-11 in discussion.
 - 2026-12-13 — Initial draft: v1 slice of docs/04 (squad, generated
   dungeon by depth, deterministic auto-combat, retreat contingencies,
   loot, deaths, wipe); OQ-1–OQ-11 opened.
