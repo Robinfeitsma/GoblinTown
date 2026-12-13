@@ -120,7 +120,14 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    2026-12-13 (species homes, species recruits ×3/×8, orcs/trolls only in their own homes,
    species work/build/maintenance bonuses, war-boss/warband rename,
    save v10; 262 tests green). Notes 1–8 approved (note 2 revised by the user).
-4. Then the balance pass (tier pacing, docs/22 OQ-4), then world-gen /
+4. **Balance pass (docs/24, NOT drafted yet).** Pacing probe landed:
+   `GT_PACING=1 ./gradlew :sim:test --tests 'dev.goblintown.sim.PacingProbe'`
+   (greedy bot; seed 20260211: tier 1 0h55, 2 1h22, 3 1h50, 4 2h42,
+   5 3h44, 173 members). Finding: one worker ≈ 1,000 units/h, the whole
+   ladder ≈ 40 worker-hours, so slowing joining alone cannot reach 3 days.
+   User 2026-12-13: tier 1 ≈ 1 h is accepted (docs/08 P4 to change);
+   main lever answer "overspill growth number to end game mechanism" —
+   meaning being clarified. Then world-gen /
    run system (combat morale ±10 %, marks, wounds/rest).
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab and the hall's Recruit goblin/orc/troll
