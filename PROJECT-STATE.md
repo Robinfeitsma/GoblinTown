@@ -146,19 +146,24 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    species, hits/falls/moves/debuffs/kills, leader kits, shaken, broken
    squad retreats, wipe only when all fell; save v15; 336 tests; notes
    1–10 approved).
-   **RESUME HERE: docs/29 materials & refining DRAFTED 2026-12-13** (user:
-   do it now; OQ-1–7 open). docs/28 waits on it (toll = Ascent Camp
-   building, paid in refined goods; user). Proposed order: docs/29 (save
-   v16), then docs/28 (save v17).
-   docs/28 world generation v1 DRAFTED 2026-12-13
-   (six strata; settlements per stratum, gate city hidden until enough are taken; raw loot low / refined high; every founding reseeds; OQ-1–10 answered by the user; OQ-4b (climb toll?) and OQ-11 (materials & refining doc first?) open; OQ-4 = the
-   user's up conditions, OQ-1 = difficulty direction vs docs/05 wording).
-   Previously: draft the world generation / strata
-   doc (moving *up* a stratum needs extra conditions — ask the user which;
-   surface runs bring daylight/sunlight, docs/27 §3a). Later: gear doc
-   (torches = carried light, docs/27 OQ-11), followers. First ask the user
-   to try the untested screens (item 5).
-   (moving up needs extra conditions, user), gear doc, followers.
+   **RESUME HERE (next session): docs/29 materials & refining is DRAFTED
+   and waits for the user's answers to OQ-1–7** (goods list; miner veins +
+   Prospector + hide from hunting; crafter role with smelter / tannery /
+   glow-kiln / smithy recipes, stalling; Smith / Tanner / Gemcutter
+   classes; refined parts in tier-3+ costs; raw/refined loot split, refined
+   at 1/3 units; order of work). Start by asking for those answers, then
+   approve and implement docs/29 (save v16; re-run the docs/24 pacing
+   probe, tier 5 now needs refining).
+   **Then docs/28 world generation v1 (DRAFT)**: user answered OQ-1–10,
+   OQ-4b (toll = Ascent Camp building paid in refined goods) and OQ-11
+   (materials doc first). Remaining before approval: settlement/garrison
+   numbers (user unsure, PLACEHOLDER), then approve and implement
+   (save v17): six strata, settlements raided until the hidden gate city
+   is found, gate raids, up = settlements + gate taken + Ascent Camp,
+   down/stay as stay migration, every founding reseeds, deeper strata
+   later as endgame (user).
+   Later: gear doc (torches = carried light, docs/27 OQ-11), followers,
+   the surface doc.
 5. Untested on a real display: the personnel screen (P key), the new
    tier buildings in the Build tab, the hall's Recruit goblin/orc/troll
    buttons, the members/horde/hoard line, the boon rows, the Migrate
@@ -177,7 +182,11 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
   stay migration implemented (save v13); docs/26 run system v1 drafted,
   approved (runs pause offline) and implemented (save v14, 327 tests).; docs/26 implemented (save v14);
   docs/27 combat morale drafted (with species light/steadiness), approved
-  and implemented (save v15, 336 tests); all notes approved. Ended here.
+  and implemented (save v15, 336 tests); all notes approved; docs/28 world
+  generation drafted and revised with the user (gates as places,
+  settlements before the gate, raw→refined loot, reseed per founding,
+  Ascent Camp toll); docs/29 materials & refining drafted (OQ-1–7 open).
+  Ended here.
 - 2026-12-12 (session 6): construction notes 1–10 approved, screen checked
   on desktop; docs/19 housing, docs/20 morale (per-member saturation and
   morale, leader-group food order, hunting/retrain) and docs/21 personnel
