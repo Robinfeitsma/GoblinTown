@@ -1,12 +1,12 @@
 ---
-title: Balance Pass — Town Size and Overspill
+title: Balance Pass — Town Size, Hoard and Horde
 status: draft
 updated: 2026-12-13
 placeholders: true
 supersedes:
 ---
 
-# Balance Pass — Town Size and Overspill
+# Balance Pass — Town Size, Hoard and Horde
 
 ## Summary
 
@@ -19,9 +19,14 @@ founding moves to an **endgame**, fed by what the town produces beyond
 its needs (**overspill**). This doc does three things. (1) It replaces
 docs/22's day-scale tier targets with measured hour-scale ones, and
 docs/08 P4 with ≈ 1 h to tier 1. (2) It **slows joining as the town
-grows**, town-wide, so a town stays in the hundreds, not the thousands.
-(3) It starts collecting overspill in one number, the **hoard**; what
-the hoard buys is the next design doc. All numbers are `PLACEHOLDER`.
+grows**, town-wide, so growth stays slow. (3) Once the town reaches a
+**member cap**, growth overspills instead of piling up: new members go
+to the **horde** (personnel overflow) and production that no store can
+hold goes to the **hoard** (material overflow). The town stays capped,
+yet both numbers keep rising, which keeps a feeling of progress at the
+cap. What hoard and horde buy (a head start for the next founding,
+bonus fodder troops in combat, other buffs) is the next design doc. All
+numbers are `PLACEHOLDER`.
 
 ## Links
 
@@ -39,8 +44,9 @@ the hoard buys is the next design doc. All numbers are `PLACEHOLDER`.
 |---|---|---|
 | Keeps homes free in a small town | a wanderer arrives every few minutes | `MemberJoined` rows as today |
 | Grows the town large | the wait between wanderers (and births, hall recruits) grows with the town's size | town panel: "next wanderer in ~40 min"; fewer join rows per hour |
-| Fills a store to its cap | production of that resource beyond the cap flows into the hoard instead of being lost | hoard counter on the town panel rises; `StockpileFull` row once, as today |
-| Reaches tier 5 | nothing new yet | the hoard is the number to watch; the endgame doc decides what it buys |
+| Reaches the member cap | the town stops growing; arrivals go to the horde | town panel: "Members 60/60 · Horde 14"; `HordeJoined` rows |
+| Fills a store while at the cap | production beyond the store's cap flows into the hoard instead of being lost | "Hoard 12,400" on the town panel; `StockpileFull` row once, as today |
+| Recruits at the hall while at the cap | food paid, the recruit joins the horde | horde +1 |
 
 ## Design
 
@@ -69,7 +75,7 @@ mansions draw in parallel); only a **town-wide** queue does.
 | tier 3 | ~8 h | ~4 h | 3h49 |
 | tier 4 | ~1 day | ~6 h | 5h46 |
 | tier 5 | ~3 days | ~6–8 h: one long session plus an evening | 6h22 |
-| the founding's long goal | tier 5 | the endgame, fed by the hoard (§4) | — |
+| the founding's long goal | tier 5 | the endgame, fed by the hoard and the horde (§4) | — |
 
 The hall prices and building costs of docs/22 stay unchanged.
 
@@ -104,64 +110,90 @@ The hall prices and building costs of docs/22 stay unchanged.
 - Worst case for H2: ~160 members after 3 days of greedy play, inside
   docs/16's 300-member estimate.
 
-### 4. Overspill and the hoard
+### 4. Member cap, horde and hoard (user, 2026-12-13)
 
-- From **tier 5** (`PLACEHOLDER`, OQ-3), production a store can no longer
-  hold — today simply lost at the cap (docs/08) — flows into the
-  **hoard**: one number per founding, 1 point per unit of wood, stone or
-  food (`PLACEHOLDER`).
-- Food overspill is what production adds beyond eating while the food
-  store is full.
+**Member cap.** A town holds at most **60 members** `PLACEHOLDER`
+(the hero included; about the size measured at tier 5, §1). Overspill
+starts when the town reaches it (OQ-3 resolved: after a number of
+members, not at a tier).
+
+**Horde — personnel overflow.**
+
+- At the cap, every arrival that would join the town — a wanderer, a
+  birth, a hall recruit — joins the **horde** instead: one counter per
+  species, no individual record (no names, ranks or upkeep, so it costs
+  nothing per tick and H2 stays bounded).
+- The joining queue keeps running at the cap with N = the cap, so the
+  horde grows at a steady pace: at 60 members, one goblin wanderer per
+  48 min, one birth per 16 h; recruits as fast as food allows (one per
+  16 min). Free home slots are not needed for the horde.
+- A recruit ordered at the cap still costs its food: the hall turns food
+  into horde.
+- When the town drops below the cap (desertion), arrivals join the town
+  again; the horde never flows back into the town.
+
+**Hoard — material overflow.**
+
+- At the cap, production a store can no longer hold — today simply lost
+  (docs/08) — flows into the **hoard**: one number, 1 point per unit of
+  wood, stone or food `PLACEHOLDER`. Food counts what production adds
+  beyond eating while the food store is full.
 - The hoard rises linearly between events (production and eating are
-  constant between them), so catch-up stays exact; the tick a store
-  fills is already a split point.
-- The town panel and the return report show it ("Hoard +12,400").
-- **What the hoard is for** is the next doc (OQ-4). Candidates already in
-  the design: voluntary migration to a deeper stratum with a head start
-  (docs/05), conquest of the stratum, a prestige carried into the next
-  founding (docs/02 persistent layer), tribute that raises alliances
-  (docs/13).
-- Members beyond a size as overspill (settlers leaving to found
-  outposts) — OQ-5; not in this doc unless approved.
+  constant between them); the tick a store fills is already a split
+  point, so catch-up stays exact.
+
+**Shown:** town panel ("Members 60/60 · Horde 14 · Hoard 12,400") and the
+return report (headline part and rows).
+
+**What they buy** is the endgame doc (next; OQ-4 resolved): a **head
+start** for the next founding, **bonus fodder troops** in combat, and
+other buffs like those. Until it lands, hoard and horde only count; on
+a wipe they are lost with the town (the endgame doc may change that).
 
 ### Data and save
 
 - `data/personnel.json`: `joining.sizeK` (20), `joining.power` (2),
-  `joining.appliesTo` (wanderer, birth, hallRecruit).
-- `data/economy.json`: `overspill.fromTier` (5), points per unit per
-  resource.
-- **Save v11:** the state gains `nextWandererTick` per species (the
-  town-wide queue) and `hoard` (Q32.32). Migration: queues start at the
-  load tick (the oldest free slot waits again from there), hoard 0.
+  `joining.memberCap` (60).
+- `data/economy.json`: hoard points per unit per resource (1).
+- **Save v11:** the state gains the town-wide queue's next due tick per
+  species, `horde` (count per species) and `hoard` (Q32.32). Migration:
+  queues start at the load tick, horde and hoard empty. A save already
+  above the cap keeps its members; arrivals go to the horde.
 
 ### Edge cases
 
 - **Offline:** arrivals, births and recruits are known ticks; the hoard
   grows linearly; catch-up stays exact.
-- **Wipe:** the hoard of the wiped town — lost, kept or partly kept is
-  decided with the endgame doc (OQ-4); until then it is lost with the
-  town.
-- **Tier lost** (hall destroyed): overspill stops; the hoard stays.
+- **Wipe:** hoard and horde of the wiped town — lost, kept or partly
+  kept is decided with the endgame doc; until then they are lost with
+  the town.
+- **Tier lost** (hall destroyed): nothing changes for overspill; it
+  depends on members, not tiers.
+- **Births and recruits at the cap** join the horde; the birth clock and
+  recruit countdown run as below the cap.
 - **Desertion shrinks the town:** the next countdown uses the smaller N;
   a running countdown keeps its wait.
 
 ## Open questions
 
-- **OQ-1 (size factor):** `((N + 20) / 20)²`, town-wide, also for births
-  and hall-recruit time (measured best of four)? Or the milder
-  `(N + 40) / 40` (~600 members after 3 days)?
-- **OQ-2 (targets):** the new pacing table of §2 (tier 5 ≈ 6–8 h)?
-- **OQ-3 (overspill start):** from tier 5 only, or from the start of a
-  founding?
-- **OQ-4 (endgame):** draft the endgame doc next — what the hoard buys.
-  Which candidate(s) to start from: migration with a head start,
-  stratum conquest, prestige for the next founding, tribute for
-  alliances?
-- **OQ-5 (member overspill):** also count members beyond a size (e.g.
-  settlers who leave when the queue is very long), or resources only?
-- **OQ-6 (name):** "hoard"?
+Resolved 2026-12-13 (user): OQ-1 `((N + 20) / 20)²` town-wide, also for
+births and hall-recruit time; OQ-2 the new targets of §2; OQ-3 overspill
+starts after a number of members; OQ-4 the endgame buys a head start,
+bonus fodder troops in combat and similar buffs (next doc); OQ-5 member
+overflow counts too — the main goal is a capped town that still feels
+like progress; OQ-6 **hoard** for material, **horde** for personnel.
+
+New, proposed with the answers above:
+
+- **OQ-7 (cap):** a member cap of 60, the hero included?
+- **OQ-8 (arrivals at the cap):** wanderers, births and hall recruits
+  all go to the horde, counted per species, with no individual records;
+  recruits still cost their food?
+- **OQ-9 (hoard rate):** 1 point per unit of wood, stone and food alike?
 
 ## Changelog
 
+- 2026-12-13 — OQ-1–OQ-6 resolved (user); member cap, horde (personnel
+  overflow) and hoard (material overflow) from the cap; OQ-7–OQ-9 opened.
 - 2026-12-13 — Initial draft: probe measurements, new pacing targets,
   town-wide joining slowdown, overspill into the hoard; OQ-1–OQ-6 opened.

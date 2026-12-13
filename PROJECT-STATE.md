@@ -124,8 +124,10 @@ Tests: 262 green repo-wide (2026-12-13) (`./gradlew check`). Golden seeds in
    the ladder may stay fast, surplus ("overspill") feeds an endgame;
    tier 1 ≈ 1 h accepted. Draft: town-wide joining queue with wait ×
    ((N+20)/20)² (wanderers, births, hall-recruit time), new targets
-   (tier 5 ≈ 6–8 h), overspill at full stores → the hoard (save v11).
-   OQ-1–OQ-6 open. Prototype engine patch (measurement only) kept outside
+   (tier 5 ≈ 6–8 h). User resolved OQ-1–6: overspill from a member cap;
+   horde = personnel overflow, hoard = material overflow; endgame buys a
+   head start, fodder troops, buffs (next doc). Proposed OQ-7–9 (cap 60,
+   all arrivals at the cap → horde per species, hoard 1 pt/unit) open. Prototype engine patch (measurement only) kept outside
    the repo; reimplement after approval. Next doc: the endgame (what the
    hoard buys). Pacing probe:
    `GT_PACING=1 ./gradlew :sim:test --tests 'dev.goblintown.sim.PacingProbe'`.
